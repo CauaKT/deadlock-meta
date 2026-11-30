@@ -7,9 +7,15 @@ import {
   useEffect,
   useMemo,
   useState,
+  useRef,
   type CSSProperties,
+  type MouseEvent,
   type ReactNode,
+  type RefObject,
 } from "react";
+import { createPortal } from "react-dom";
+import AbilityBar from "@/app/heroes/[id]/AbilityBar";
+import { getHeroAbilities } from "./actions";
 import DeadlockLoadingLogo from "@/components/ui/DeadlockLoadingLogo";
 import { getPatchNoteTranslation } from "@/lib/backend/client";
 import type { PatchNoteTranslationResponse } from "@/lib/backend/types";
@@ -19,6 +25,7 @@ import type {
   PatchNoteBlock,
   PatchNoteInline,
   SteamPatchNote,
+  HeroAbilityFull,
 } from "@/lib/deadlock";
 
 export interface PatchHeroRef {
@@ -26,11 +33,13 @@ export interface PatchHeroRef {
   name: string;
   image: string | null;
   portrait: string | null;
+  art: string | null;
   gloatImage: string | null;
   critImage: string | null;
   bg: string | null;
   rgb: [number, number, number] | null;
   abilities: PatchHeroAbilityRef[];
+  items?: Record<string, string>;
 }
 
 export interface PatchItemRef {
@@ -92,6 +101,7 @@ interface PatchImpactBand {
   headerClass: string;
   borderClass: string;
   ringClass: string;
+  fadeClass: string;
   heroes: HighlightHeroEntry[];
   itemsBySlot: Record<"weapon" | "vitality" | "spirit", HighlightItemEntry[]>;
   itemsCount: number;
@@ -104,6 +114,7 @@ const BAND_META: Record<
     headerClass: string;
     borderClass: string;
     ringClass: string;
+    fadeClass: string;
   }
 > = {
   nerf: {
@@ -111,24 +122,28 @@ const BAND_META: Record<
     headerClass: "border-rose-500/30 bg-rose-500/12 text-rose-400",
     borderClass: "border-rose-500/30",
     ringClass: "border-rose-500/70",
+    fadeClass: "bg-gradient-to-br from-rose-500/[0.07] via-rose-500/[0.02] to-transparent",
   },
   adj: {
     title: "Ajustes",
     headerClass: "border-amber-500/30 bg-amber-500/10 text-amber-400",
     borderClass: "border-amber-500/30",
     ringClass: "border-amber-500/70",
+    fadeClass: "bg-gradient-to-br from-amber-500/[0.07] via-amber-500/[0.02] to-transparent",
   },
   buff: {
     title: "Buffs",
     headerClass: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
     borderClass: "border-emerald-500/30",
     ringClass: "border-emerald-500/70",
+    fadeClass: "bg-gradient-to-br from-emerald-500/[0.07] via-emerald-500/[0.02] to-transparent",
   },
   new: {
     title: "Novos Heróis",
     headerClass: "border-amber-400/35 bg-amber-400/12 text-amber-300",
     borderClass: "border-amber-400/35",
     ringClass: "border-amber-400/80",
+    fadeClass: "bg-gradient-to-br from-amber-400/[0.07] via-amber-400/[0.02] to-transparent",
   },
 };
 
@@ -441,14 +456,19 @@ function ArrowRightSvg({ className = "mx-1.5 inline h-3 w-3 text-amber-400" }: {
   );
 }
 
+function expandTierLabels(text: string): string {
+  return text.replace(/\bT([123])\b/g, "Tier $1");
+}
+
 function renderStatTransitions(text: string, highlight: string): ReactNode {
-  // Destaca transições explícitas (ex: 57.8%->54.7%, from 28s to 29s, de 28s para 29s)
+  const source = expandTierLabels(text);
+  // Destaca transições explícitas (ex: 57.8%->54.7%, from 28s to 29s, de 28s para 29s, +1s -> +1,25s, 26 -> 18 + 0,3)
   const regex =
-    /(\d[\d.,/%]*[a-zA-Z%]*)\s*(?:->|⇒)\s*(\d[\d.,/%]*[a-zA-Z%]*)|(\b(?:from|de)\s+)([+\-~0-9"][^.,;()]{0,34}?)\s+(?:to|para)\s+((?:~?[+\-]?\d[\d.,/+%\w\s-]{0,28}?|["“][^"”]{2,45}["”]))(?=$|[.,;)\s])/gi;
+    /([+\-~]?\d[\d.,/%]*(?:\s*\+\s*\d[\d.,/%]*)?[a-zA-Z%]*)\s*(?:->|⇒)\s*([+\-~]?\d[\d.,/%]*(?:\s*\+\s*\d[\d.,/%]*)?[a-zA-Z%]*)|(\b(?:from|de)\s+)([+\-~0-9"][^;()\-]{0,40}?(?=\s+(?:to|para)\b))\s+(?:to|para)\s+((?:~?[+\-]?\d[\d.,/+\%\w\s-]*?(?:\s*\+\s*\d[\d.,/%]*[a-zA-Z%]*)?(?=$|(?![.,]\d)[.,;)\s]|(?=\s+(?:em|no|na|durante|por|quando|para|de)\b))|["“][^"”]{2,45}["”]))(?=$|(?![.,]\d)[.,;)\s]|(?=\s+(?:em|no|na|durante|por|quando|para|de)\b))/gi;
 
   const nodes: ReactNode[] = [];
   let lastIndex = 0;
-  let match: RegExpExecArray | null = regex.exec(text);
+  let match: RegExpExecArray | null = regex.exec(source);
 
   while (match !== null) {
     const start = match.index;
@@ -458,12 +478,12 @@ function renderStatTransitions(text: string, highlight: string): ReactNode {
       if (start > lastIndex) {
         nodes.push(
           <Fragment key={`t-${lastIndex}`}>
-            {renderHighlightedText(text.slice(lastIndex, start), highlight)}
+            {renderHighlightedText(source.slice(lastIndex, start), highlight)}
           </Fragment>,
         );
       }
       nodes.push(
-        <span key={`d-${start}`} className="inline-flex flex-wrap items-baseline">
+        <span key={`d-${start}`} className="inline-flex items-center whitespace-nowrap">
           <span className="text-neutral-400">
             {renderHighlightedText(match[1], highlight)}
           </span>
@@ -474,7 +494,7 @@ function renderStatTransitions(text: string, highlight: string): ReactNode {
         </span>,
       );
       lastIndex = end;
-      match = regex.exec(text);
+      match = regex.exec(source);
       continue;
     }
 
@@ -487,70 +507,54 @@ function renderStatTransitions(text: string, highlight: string): ReactNode {
       !/\bup$/i.test(oldVal);
 
     if (!validOld || !newVal) {
-      match = regex.exec(text);
+      match = regex.exec(source);
       continue;
     }
 
     if (start > lastIndex) {
       nodes.push(
         <Fragment key={`t-${lastIndex}`}>
-          {renderHighlightedText(text.slice(lastIndex, start), highlight)}
+          {renderHighlightedText(source.slice(lastIndex, start), highlight)}
         </Fragment>,
       );
     }
 
+    const keepTogether = oldVal.length + newVal.length <= 24;
     nodes.push(
       <Fragment key={`f-${start}`}>
         {renderHighlightedText(prep, highlight)}
-        <span className="text-neutral-400">
-          {renderHighlightedText(oldVal, highlight)}
+        <span
+          className={
+            keepTogether ? "inline-flex items-center whitespace-nowrap" : "inline"
+          }
+        >
+          <span className="text-neutral-400">
+            {renderHighlightedText(oldVal, highlight)}
+          </span>
+          <ArrowRightSvg />
+          <strong className="font-bold text-[#f4efe6]">
+            {renderHighlightedText(newVal, highlight)}
+          </strong>
         </span>
-        <ArrowRightSvg />
-        <strong className="font-bold text-[#f4efe6]">
-          {renderHighlightedText(newVal, highlight)}
-        </strong>
       </Fragment>,
     );
 
     lastIndex = end;
-    match = regex.exec(text);
+    match = regex.exec(source);
   }
 
-  if (lastIndex === 0) return renderHighlightedText(text, highlight);
-  if (lastIndex < text.length) {
+  if (lastIndex === 0) return renderHighlightedText(source, highlight);
+  if (lastIndex < source.length) {
     nodes.push(
       <Fragment key={`t-${lastIndex}`}>
-        {renderHighlightedText(text.slice(lastIndex), highlight)}
+        {renderHighlightedText(source.slice(lastIndex), highlight)}
       </Fragment>,
     );
   }
   return nodes;
 }
 
-const TIER_PILL_CLASSES: Record<string, string> = {
-  T1: "border-amber-500/45 bg-amber-500/15 text-amber-300",
-  T2: "border-emerald-500/45 bg-emerald-500/15 text-emerald-300",
-  T3: "border-sky-500/45 bg-sky-500/15 text-sky-300",
-};
-
 function renderFormattedLine(text: string, highlight: string): ReactNode {
-  const tierMatch = text.match(/^(T[123])(?:\b|:|\s*-)\s*(.+)$/);
-  if (tierMatch) {
-    const tag = tierMatch[1];
-    const body = tierMatch[2];
-    return (
-      <>
-        <span
-          className={`mr-1.5 inline-flex items-center rounded-[3px] border px-1.5 py-0.5 align-baseline font-deadlock text-[10px] font-black tracking-wider ${
-            TIER_PILL_CLASSES[tag] ?? TIER_PILL_CLASSES.T1
-          }`}
-        >
-          {tag}
-        </span>
-        {renderStatTransitions(body, highlight)}
-      </>
-    );
-  }
   return renderStatTransitions(text, highlight);
 }
 
@@ -629,7 +633,7 @@ function HighlightTip({
 
   return (
     <div
-      className="pointer-events-none absolute bottom-full left-1/2 isolate z-30 mb-2 w-80 -translate-x-1/2 overflow-hidden rounded-[6px] border border-white/15 bg-[#0b0e0d] text-left shadow-[0_18px_40px_rgba(0,0,0,0.7)]"
+      className="lp-tip-open pointer-events-none absolute bottom-full left-1/2 isolate z-30 mb-2 w-80 overflow-hidden rounded-[6px] border border-white/15 bg-[#0b0e0d] text-left shadow-[0_18px_40px_rgba(0,0,0,0.7)]"
       style={
         {
           borderTopColor: accent,
@@ -638,23 +642,9 @@ function HighlightTip({
           borderTopWidth: "2px",
           borderLeftWidth: "2px",
           borderRightWidth: "2px",
-          "--tip-accent": accent,
-          animation:
-            "tip-open 380ms cubic-bezier(0.16, 1, 0.3, 1) backwards",
         } as CSSProperties
       }
     >
-      <style>{`
-        @keyframes tip-open {
-          from { opacity: 0; translate: -50% 14px; clip-path: inset(100% -80px -80px -80px); }
-          to { clip-path: inset(-80px); }
-        }
-        @keyframes tip-border {
-          0% { border-top-color: transparent; border-left-color: transparent; border-right-color: transparent; box-shadow: 0 18px 40px rgba(0,0,0,0.7); }
-          45% { box-shadow: 0 18px 40px rgba(0,0,0,0.7), 0 0 22px var(--tip-accent); }
-          100% { border-top-color: var(--tip-accent); border-left-color: var(--tip-accent); border-right-color: var(--tip-accent); box-shadow: 0 18px 40px rgba(0,0,0,0.7); }
-        }
-      `}</style>
       <span
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10 opacity-15"
@@ -715,17 +705,11 @@ function HighlightTip({
               );
             })()}
             <div
-              className={`min-w-0 flex-1 line-clamp-3 border-x-2 px-2.5 ${
+              className={`min-w-0 flex-1 line-clamp-3 border-l-2 pl-2.5 ${
                 p.impact ? WIKI_BADGE_META[p.impact].ringClass : "border-white/15"
               }`}
             >
-              {p.impact && (
-                <WikiChangeIcon
-                  kind={p.impact}
-                  className={`mr-1 inline h-2 w-2 ${WIKI_BADGE_META[p.impact].titleClass}`}
-                />
-              )}
-              {renderStatTransitions(p.text.replace(/^T[123](?:\b|:|\s*-)\s*/, ""), "")}
+              {renderFormattedLine(p.text, "")}
             </div>
           </li>
         ))}
@@ -744,6 +728,30 @@ function HighlightTip({
           </span>
         </div>
       )}
+    </div>
+  );
+}
+
+function HighlightTileBox({
+  style,
+  tooltip,
+  children,
+}: {
+  style?: CSSProperties;
+  tooltip: ReactNode;
+  children: ReactNode;
+}) {
+  const [hovered, setHovered] = useState(false);
+
+  return (
+    <div
+      className="group relative w-[84px]"
+      style={style}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      {children}
+      {hovered && tooltip}
     </div>
   );
 }
@@ -767,12 +775,168 @@ export default function PatchNotesClient({
   const [noteSearch, setNoteSearch] = useState("");
   const [copied, setCopied] = useState(false);
   const [lang, setLang] = useState<LanguageMode>("pt");
-  const [hoveredTip, setHoveredTip] = useState<string | null>(null);
   const [translationsByGid, setTranslationsByGid] = useState<
     Record<string, PatchNoteTranslationResponse>
   >(() => initialTranslations ?? {});
   const [failedGids, setFailedGids] = useState<Record<string, boolean>>({});
   const [delayedLoadingGid, setDelayedLoadingGid] = useState<string | null>(null);
+
+  const [activeAbility, setActiveAbility] = useState<{
+    hero: PatchHeroRef;
+    ability: PatchHeroAbilityRef;
+    x: number;
+    y: number;
+    closing: boolean;
+  } | null>(null);
+  const [abilitiesCache, setAbilitiesCache] = useState<Record<number, HeroAbilityFull[]>>({});
+  const abilityCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const abilityTooltipRef = useRef<HTMLDivElement | null>(null);
+
+  const [highlightedTarget, setHighlightedTarget] = useState<{
+    id: string;
+    token: number;
+  } | null>(null);
+  const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearCardHighlight = () => {
+    if (highlightTimerRef.current) {
+      clearTimeout(highlightTimerRef.current);
+      highlightTimerRef.current = null;
+    }
+    setHighlightedTarget(null);
+  };
+
+  const handleJumpToPatchCard = (
+    e: MouseEvent<HTMLAnchorElement>,
+    targetId: string,
+  ) => {
+    if (typeof window === "undefined") return;
+    const targetEl = document.getElementById(targetId);
+    if (!targetEl) return;
+
+    e.preventDefault();
+    if (highlightTimerRef.current) {
+      clearTimeout(highlightTimerRef.current);
+      highlightTimerRef.current = null;
+    }
+
+    // Remove qualquer destaque anterior imediatamente
+    setHighlightedTarget(null);
+    window.history.replaceState(null, "", `#${targetId}`);
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    targetEl.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
+
+    if (reduceMotion) {
+      // Sem animação de scroll, ativa o brilho após 500ms
+      highlightTimerRef.current = setTimeout(() => {
+        setHighlightedTarget({ id: targetId, token: Date.now() });
+        highlightTimerRef.current = setTimeout(() => {
+          setHighlightedTarget(null);
+          highlightTimerRef.current = null;
+        }, 2200);
+      }, 500);
+    } else {
+      // Estima a duração do scroll suave com base na distância (ex: ~400ms a 700ms)
+      const distance = Math.abs(targetEl.getBoundingClientRect().top);
+      const scrollDuration = Math.min(700, Math.max(350, distance * 0.4));
+
+      // Termina o scroll + 500ms de atraso solicitado
+      const totalDelay = scrollDuration + 500;
+
+      highlightTimerRef.current = setTimeout(() => {
+        setHighlightedTarget({ id: targetId, token: Date.now() });
+        highlightTimerRef.current = setTimeout(() => {
+          setHighlightedTarget(null);
+          highlightTimerRef.current = null;
+        }, 2200);
+      }, totalDelay);
+    }
+  };
+
+  const closeAbilityTooltip = () => {
+    if (abilityCloseTimerRef.current) {
+      clearTimeout(abilityCloseTimerRef.current);
+    }
+    setActiveAbility((prev) => (prev && !prev.closing ? { ...prev, closing: true } : prev));
+    abilityCloseTimerRef.current = setTimeout(() => {
+      setActiveAbility(null);
+      abilityCloseTimerRef.current = null;
+    }, 140);
+  };
+
+  const handleAbilityClick = async (
+    hero: PatchHeroRef,
+    ab: PatchHeroAbilityRef,
+    el: HTMLElement,
+  ) => {
+    const isSameOpen =
+      activeAbility &&
+      !activeAbility.closing &&
+      activeAbility.hero.id === hero.id &&
+      activeAbility.ability.nameEn === ab.nameEn;
+
+    if (isSameOpen) {
+      closeAbilityTooltip();
+      return;
+    }
+
+    if (abilityCloseTimerRef.current) {
+      clearTimeout(abilityCloseTimerRef.current);
+      abilityCloseTimerRef.current = null;
+    }
+
+    const rect = el.getBoundingClientRect();
+    setActiveAbility({
+      hero,
+      ability: ab,
+      x: rect.left + rect.width / 2,
+      y: rect.top,
+      closing: false,
+    });
+
+    if (!abilitiesCache[hero.id]) {
+      try {
+        const data = await getHeroAbilities(hero.id, hero.items);
+        setAbilitiesCache((prev) => ({ ...prev, [hero.id]: data }));
+      } catch (err) {
+        console.error("Failed to fetch abilities", err);
+      }
+    }
+  };
+
+  const hasActiveAbility = activeAbility !== null;
+  useEffect(() => {
+    if (!hasActiveAbility) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (abilityTooltipRef.current?.contains(target)) return;
+      if (target instanceof Element && target.closest("[data-ability-trigger]")) return;
+      closeAbilityTooltip();
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeAbilityTooltip();
+    };
+    window.addEventListener("scroll", closeAbilityTooltip, { passive: true });
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("scroll", closeAbilityTooltip);
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [hasActiveAbility]);
+
+  useEffect(() => {
+    return () => {
+      if (abilityCloseTimerRef.current) clearTimeout(abilityCloseTimerRef.current);
+      if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+    };
+  }, []);
 
   const filteredNotes = useMemo(() => {
     const q = listSearch.trim().toLowerCase();
@@ -844,9 +1008,18 @@ export default function PatchNotesClient({
 
   const sections = useMemo(() => {
     if (!activeNote) return [];
-    return activeNote.blocks.filter(
+    const raw = activeNote.blocks.filter(
       (b): b is Extract<PatchNoteBlock, { type: "section" }> => b.type === "section",
     );
+
+    const getOrder = (title: string) => {
+      const t = title.toLowerCase();
+      if (t.includes("hero") || t.includes("heró")) return 2;
+      if (t.includes("item") || t.includes("ite")) return 3;
+      return 1;
+    };
+
+    return [...raw].sort((a, b) => getOrder(a.title) - getOrder(b.title));
   }, [activeNote]);
 
   const visibleBlocks = useMemo(() => {
@@ -1094,6 +1267,7 @@ export default function PatchNotesClient({
         headerClass: meta.headerClass,
         borderClass: meta.borderClass,
         ringClass: meta.ringClass,
+        fadeClass: meta.fadeClass,
         heroes: [],
         itemsBySlot: { weapon: [], vitality: [], spirit: [] },
         itemsCount: 0,
@@ -1131,9 +1305,7 @@ export default function PatchNotesClient({
     for (const band of Object.values(bandMap)) {
       for (const slot of ["weapon", "vitality", "spirit"] as const) {
         band.itemsBySlot[slot].sort((a, b) => {
-          const nameA = lang === "pt" ? a.item.name : a.item.nameEn;
-          const nameB = lang === "pt" ? b.item.name : b.item.nameEn;
-          return nameA.localeCompare(nameB, "pt-BR");
+          return a.item.nameEn.localeCompare(b.item.nameEn, "en");
         });
       }
     }
@@ -1155,7 +1327,11 @@ export default function PatchNotesClient({
   const editorialNodes = useMemo((): EditorialNode[] => {
     if (!activeNote) return [];
 
-    const nodes: EditorialNode[] = [];
+    const generalNodes: EditorialNode[] = [];
+    const heroesNodes: EditorialNode[] = [];
+    const itemsNodes: EditorialNode[] = [];
+    let currentBucket = generalNodes;
+
     const coverImg = activeNote.heroImage;
     let skippedCoverImg = false;
     let seenStructure = false;
@@ -1169,7 +1345,7 @@ export default function PatchNotesClient({
 
       const flushPlainRun = () => {
         if (plainRun.length > 0) {
-          nodes.push({ kind: "bullet-panel", entries: plainRun });
+          currentBucket.push({ kind: "bullet-panel", entries: plainRun });
           plainRun = [];
         }
       };
@@ -1193,7 +1369,7 @@ export default function PatchNotesClient({
 
           if (primaryCount >= 2) {
             flushPlainRun();
-            nodes.push({
+            currentBucket.push({
               kind: "topic-card",
               topic,
               entries: entries.slice(idx, end),
@@ -1239,7 +1415,7 @@ export default function PatchNotesClient({
         if (introBlocks.length >= 2) break;
       }
       if (introBlocks.length > 0) {
-        nodes.push({ kind: "quote", blocks: introBlocks });
+        generalNodes.push({ kind: "quote", blocks: introBlocks });
       }
     }
 
@@ -1248,20 +1424,28 @@ export default function PatchNotesClient({
 
       if (b.type === "section") {
         seenStructure = true;
-        nodes.push({ kind: "section", id: b.id, title: b.title });
+        const t = b.title.toLowerCase();
+        if (t.includes("hero") || t.includes("heró")) {
+          currentBucket = heroesNodes;
+        } else if (t.includes("item") || t.includes("ite")) {
+          currentBucket = itemsNodes;
+        } else {
+          currentBucket = generalNodes;
+        }
+        currentBucket.push({ kind: "section", id: b.id, title: b.title });
         i += 1;
         continue;
       }
 
       if (b.type === "heading") {
         seenStructure = true;
-        nodes.push({ kind: "heading", text: b.text });
+        currentBucket.push({ kind: "heading", text: b.text });
         i += 1;
         continue;
       }
 
       if (b.type === "divider") {
-        nodes.push({ kind: "divider" });
+        currentBucket.push({ kind: "divider" });
         i += 1;
         continue;
       }
@@ -1272,7 +1456,7 @@ export default function PatchNotesClient({
           i += 1;
           continue;
         }
-        nodes.push({ kind: "image", src: b.src, alt: b.alt, href: b.href });
+        currentBucket.push({ kind: "image", src: b.src, alt: b.alt, href: b.href });
         i += 1;
         continue;
       }
@@ -1280,9 +1464,9 @@ export default function PatchNotesClient({
       if (b.type === "paragraph") {
         const plain = getRunsPlainText(b.runs).trim();
         if (!seenStructure && !noteSearch.trim() && i < 2 && plain.length < 480) {
-          nodes.push({ kind: "quote", blocks: [b] });
+          generalNodes.push({ kind: "quote", blocks: [b] });
         } else {
-          nodes.push({ kind: "paragraph", block: b });
+          currentBucket.push({ kind: "paragraph", block: b });
         }
         i += 1;
         continue;
@@ -1349,7 +1533,7 @@ export default function PatchNotesClient({
           i += 1;
         }
 
-        nodes.push({
+        heroesNodes.push({
           kind: "hero-card",
           hero: matchedHero,
           baseEntries,
@@ -1394,7 +1578,7 @@ export default function PatchNotesClient({
           i += 1;
         }
 
-        nodes.push({ kind: "item-card", item: matchedItem, entries });
+        itemsNodes.push({ kind: "item-card", item: matchedItem, entries });
         continue;
       }
 
@@ -1426,10 +1610,11 @@ export default function PatchNotesClient({
       pushGeneralEntries(generalRun);
     }
 
-    return nodes;
+    return [...generalNodes, ...heroesNodes, ...itemsNodes];
   }, [activeNote, visibleBlocks, noteSearch, heroLinks, itemLinks]);
 
   const selectPatch = (id: string) => {
+    clearCardHighlight();
     setSelectedId(id);
     setNoteSearch("");
     setCopied(false);
@@ -1638,7 +1823,7 @@ export default function PatchNotesClient({
           {activeNote && (
             <article className="min-w-0 space-y-6">
               {/* CABEÇALHO EDITORIAL + BANNER OPCIONAL */}
-              <div className="dl-noise relative overflow-hidden rounded-[5px] border border-white/12 bg-[#0a0d0c]/95 shadow-[0_18px_40px_rgba(0,0,0,0.65)]">
+              <div className="relative overflow-hidden rounded-[5px] border border-white/12 bg-[#060807]/95 shadow-[0_18px_40px_rgba(0,0,0,0.65)]">
                 {activeNote.heroImage && (
                   <div className="relative h-44 sm:h-60 w-full overflow-hidden border-b border-white/10">
                     <img
@@ -1646,7 +1831,7 @@ export default function PatchNotesClient({
                       alt={activeDisplayTitle}
                       className="h-full w-full object-cover object-center"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0a0d0c] via-[#0a0d0c]/55 to-black/20" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#060807] via-[#060807]/55 to-black/20" />
                   </div>
                 )}
 
@@ -1741,6 +1926,7 @@ export default function PatchNotesClient({
                         <a
                           key={band.kind}
                           href={`#band-${band.kind}`}
+                          onClick={(e) => handleJumpToPatchCard(e, `band-${band.kind}`)}
                           className={`inline-flex items-center gap-2 rounded-[4px] border px-3 py-1.5 font-deadlock text-[11px] font-black uppercase tracking-wider shadow-[0_2px_10px_rgba(0,0,0,0.35)] transition-[transform,filter] duration-150 hover:-translate-y-px hover:brightness-125 ${band.headerClass}`}
                         >
                           <WikiChangeIcon kind={band.kind} className="h-2.5 w-2.5" />
@@ -1764,6 +1950,7 @@ export default function PatchNotesClient({
                         <a
                           key={sec.id}
                           href={`#${sec.id}`}
+                          onClick={(e) => handleJumpToPatchCard(e, sec.id)}
                           className="rounded-[4px] border border-neutral-700/80 bg-[#070807] px-3 py-1.5 font-deadlock text-[11px] font-black uppercase tracking-wider text-neutral-300 shadow-[0_2px_10px_rgba(0,0,0,0.35)] transition-[color,border-color,transform] duration-150 hover:-translate-y-px hover:border-amber-500/60 hover:text-amber-300"
                         >
                           {translateText(sec.title) ?? sec.title}
@@ -1808,16 +1995,12 @@ export default function PatchNotesClient({
                   {/* DESTAQUES DO PATCH (FAIXAS NERFS / AJUSTES / BUFFS COM HEROIS + ITENS) */}
                   {showHighlights && (
                 <section className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-4 flex-1 min-w-[220px]">
-                      <h3 className="font-deadlock text-lg sm:text-xl font-black uppercase italic tracking-wider text-amber-400">
-                        Destaques do Patch
-                      </h3>
-                      <div className="h-px flex-1 bg-gradient-to-r from-amber-500/45 via-white/15 to-transparent" />
-                    </div>
-                    <p className="text-[11px] font-medium text-neutral-400">
-                      {patchHighlights.heroesCount} heróis • {patchHighlights.itemsCount} itens • clique para ir ao card
-                    </p>
+                  <div className="flex items-center gap-4">
+                    <div className="h-px flex-1 bg-gradient-to-l from-amber-500/45 via-white/15 to-transparent" />
+                    <h3 className="font-deadlock text-lg sm:text-xl font-black uppercase italic tracking-wider text-amber-400 text-center">
+                      Destaques do Patch
+                    </h3>
+                    <div className="h-px flex-1 bg-gradient-to-r from-amber-500/45 via-white/15 to-transparent" />
                   </div>
 
                   <div className="space-y-3">
@@ -1833,23 +2016,33 @@ export default function PatchNotesClient({
                         <div
                           key={band.kind}
                           id={`band-${band.kind}`}
-                          className={`dl-noise dl-halftone relative isolate scroll-mt-6 rounded-[5px] border bg-[#0a0d0c]/95 ${band.borderClass} ${
-                            hoveredTip?.startsWith(`${band.kind}-`) ? "z-20" : ""
-                          }`}
+                          className={`dl-noise dl-halftone relative isolate scroll-mt-6 rounded-[5px] border bg-[#060807]/95 hover:z-20 focus-within:z-20 ${band.borderClass}`}
                         >
+                          {highlightedTarget?.id === `band-${band.kind}` && (
+                            <span
+                              key={highlightedTarget.token}
+                              aria-hidden
+                              className="lp-patch-card-glow pointer-events-none absolute inset-0 z-20 rounded-[inherit]"
+                              style={
+                                {
+                                  "--hl":
+                                    band.kind === "buff"
+                                      ? "#10b981"
+                                      : band.kind === "nerf"
+                                        ? "#f43f5e"
+                                        : "#f59e0b",
+                                } as CSSProperties
+                              }
+                            />
+                          )}
                           <span
                             aria-hidden
                             className="pointer-events-none absolute inset-0 -z-10 rounded-[5px] shadow-[0_14px_34px_rgba(0,0,0,0.48)]"
                             style={{ clipPath: "inset(-40px -40px -12px -40px)" }}
                           />
-                          <div
+                          <span
                             aria-hidden
-                            className="pointer-events-none absolute inset-0 -z-10 rounded-[5px] opacity-[0.22] mix-blend-screen"
-                            style={{
-                              backgroundImage: `url(${PATCH_TEXTURES.panel})`,
-                              backgroundSize: "cover",
-                              filter: "invert(1)",
-                            }}
+                            className={`pointer-events-none absolute inset-0 -z-10 rounded-[5px] ${band.fadeClass}`}
                           />
                           <div
                             className={`relative isolate flex items-center justify-between gap-2 rounded-t-[4px] border-b px-3.5 py-2 ${band.headerClass}`}
@@ -1916,80 +2109,87 @@ export default function PatchNotesClient({
                                         ? entry.hero.rgb.join(" ")
                                         : "245 158 11",
                                     } as CSSProperties;
-                                    const tipId = `${band.kind}-h-${entry.key}`;
                                     const tile = (
-                                      <div
-                                        className="group relative w-[84px]"
+                                      <HighlightTileBox
                                         style={hcVar}
-                                        onMouseEnter={() => setHoveredTip(tipId)}
-                                        onMouseLeave={() =>
-                                          setHoveredTip((cur) => (cur === tipId ? null : cur))
+                                        tooltip={
+                                          entry.previews.length > 0 ? (
+                                            <HighlightTip
+                                              title={entry.name}
+                                              titleStyle={{ color: "rgb(var(--hc))" }}
+                                              thumb={imgUrl}
+                                              accent="rgb(var(--hc))"
+                                              counters={entry.counters}
+                                              previews={entry.previews}
+                                            />
+                                          ) : null
                                         }
                                       >
-                                        <div
-                                          className={`flex flex-col overflow-hidden rounded-[6px] border bg-[#0c0f0e] transition-[transform,box-shadow] duration-150 group-hover:scale-[1.03] group-hover:ring-2 group-hover:ring-[color:color-mix(in_srgb,rgb(var(--hc))_65%,white)] group-hover:shadow-[0_0_16px_0_rgb(var(--hc)_/_0.6)] ${
-                                            entry.hero?.rgb ? "" : band.ringClass
-                                          }`}
-                                          style={
-                                            entry.hero?.rgb
-                                              ? { borderColor: "rgb(var(--hc))" }
-                                              : undefined
-                                          }
-                                        >
-                                          <div className="hero-card-art relative aspect-square w-full overflow-hidden">
-                                            {heroBg && (
-                                              <Image
-                                                src={heroBg}
-                                                alt=""
-                                                fill
-                                                sizes="96px"
-                                                draggable={false}
-                                                className="object-cover opacity-90"
-                                              />
-                                            )}
-                                            {imgUrl ? (
-                                              <img
-                                                src={imgUrl}
-                                                alt={entry.name}
-                                                loading="lazy"
-                                                decoding="async"
-                                                className="relative z-[1] h-full w-full object-cover object-center"
-                                              />
-                                            ) : (
-                                              <div className="relative z-[1] flex h-full w-full items-center justify-center font-deadlock text-sm font-black text-neutral-400">
-                                                {entry.name.slice(0, 2).toUpperCase()}
-                                              </div>
-                                            )}
+                                        <div className="relative transition-transform duration-150 ease-out group-hover:scale-[1.03]">
+                                          <span
+                                            aria-hidden
+                                            className="pointer-events-none absolute inset-0 rounded-[6px] opacity-0 ring-2 ring-[color:color-mix(in_srgb,rgb(var(--hc))_65%,white)] shadow-[0_0_16px_0_rgb(var(--hc)_/_0.6)] transition-opacity duration-150 ease-out group-hover:opacity-100"
+                                          />
+                                          <div
+                                            className={`flex flex-col overflow-hidden rounded-[6px] border bg-[#0c0f0e] ${
+                                              entry.hero?.rgb ? "" : band.ringClass
+                                            }`}
+                                            style={
+                                              entry.hero?.rgb
+                                                ? { borderColor: "rgb(var(--hc))" }
+                                                : undefined
+                                            }
+                                          >
+                                            <div className="hero-card-art relative aspect-square w-full overflow-hidden">
+                                              {heroBg && (
+                                                <Image
+                                                  src={heroBg}
+                                                  alt=""
+                                                  fill
+                                                  sizes="96px"
+                                                  draggable={false}
+                                                  className="object-cover opacity-90"
+                                                />
+                                              )}
+                                              {imgUrl ? (
+                                                <img
+                                                  src={imgUrl}
+                                                  alt={entry.name}
+                                                  loading="lazy"
+                                                  decoding="async"
+                                                  className="relative z-[1] h-full w-full object-cover object-center"
+                                                />
+                                              ) : (
+                                                <div className="relative z-[1] flex h-full w-full items-center justify-center font-deadlock text-sm font-black text-neutral-400">
+                                                  {entry.name.slice(0, 2).toUpperCase()}
+                                                </div>
+                                              )}
+                                            </div>
                                           </div>
                                         </div>
 
-                                        <p className="mt-1.5 min-h-[2.3em] px-0.5 text-center text-[11px] font-semibold leading-[1.15] text-neutral-100 transition-colors group-hover:text-amber-300 line-clamp-2">
+                                        <p className="mt-1.5 min-h-[2.3em] px-0.5 text-center text-[11px] font-semibold leading-[1.15] text-neutral-100 origin-top transition-[transform,color] duration-150 ease-out group-hover:scale-105 group-hover:text-amber-300 line-clamp-2">
                                           {entry.name}
                                         </p>
-
-                                        {hoveredTip === tipId && entry.previews.length > 0 && (
-                                          <HighlightTip
-                                            title={entry.name}
-                                            titleStyle={{ color: "rgb(var(--hc))" }}
-                                            thumb={imgUrl}
-                                            accent="rgb(var(--hc))"
-                                            counters={entry.counters}
-                                            previews={entry.previews}
-                                          />
-                                        )}
-                                      </div>
+                                      </HighlightTileBox>
                                     );
 
                                     if (entry.hero && entry.inPatchBody) {
+                                      const targetId = `hero-${entry.hero.id}`;
                                       return (
-                                        <a key={entry.key} href={`#hero-${entry.hero.id}`}>
+                                        <a
+                                          key={entry.key}
+                                          href={`#${targetId}`}
+                                          onClick={(e) => handleJumpToPatchCard(e, targetId)}
+                                          className="block"
+                                        >
                                           {tile}
                                         </a>
                                       );
                                     }
                                     if (entry.hero) {
                                       return (
-                                        <Link key={entry.key} href={`/heroes/${entry.hero.id}`}>
+                                        <Link key={entry.key} href={`/heroes/${entry.hero.id}`} className="block">
                                           {tile}
                                         </Link>
                                       );
@@ -2001,61 +2201,62 @@ export default function PatchNotesClient({
                             )}
 
                             {band.itemsCount > 0 && (
-                              <div className="p-3.5 sm:p-4 bg-[#070908]/45">
+                              <div className="p-3.5 sm:p-4 bg-[#040505]/50 rounded-b-[4px] xl:rounded-bl-none">
                                 <div className="flex flex-wrap gap-2.5">
                                   {slotOrder.flatMap((slot) => {
                                     const slotStyle = SLOT_META[slot];
                                     return band.itemsBySlot[slot].map(({ item: it, previews, counters }) => {
-                                      const itemLabel = lang === "pt" ? it.name : it.nameEn;
-                                      const itemTipId = `${band.kind}-i-${it.className}`;
+                                      const itemLabel = it.nameEn;
+                                      const targetId = `item-${it.className}`;
                                       return (
                                         <a
                                           key={it.className}
-                                          href={`#item-${it.className}`}
-                                          className="group relative w-[84px]"
-                                          onMouseEnter={() => setHoveredTip(itemTipId)}
-                                          onMouseLeave={() =>
-                                            setHoveredTip((cur) =>
-                                              cur === itemTipId ? null : cur,
-                                            )
-                                          }
+                                          href={`#${targetId}`}
+                                          onClick={(e) => handleJumpToPatchCard(e, targetId)}
+                                          className="block"
                                         >
-                                          <div
-                                            className="flex flex-col overflow-hidden rounded-[6px] border bg-[#0e1211] transition-[transform,box-shadow] duration-150 group-hover:scale-[1.03] group-hover:ring-2 group-hover:ring-[color:color-mix(in_srgb,var(--glow)_65%,white)] group-hover:shadow-[0_0_16px_0_color-mix(in_srgb,var(--glow)_60%,transparent)]"
-                                            style={
-                                              {
-                                                borderColor: slotStyle.accent,
-                                                "--glow": slotStyle.accent,
-                                              } as CSSProperties
+                                          <HighlightTileBox
+                                            style={{ "--glow": slotStyle.accent } as CSSProperties}
+                                            tooltip={
+                                              previews.length > 0 ? (
+                                                <HighlightTip
+                                                  title={itemLabel}
+                                                  titleClass={slotStyle.colorClass}
+                                                  thumb={it.image}
+                                                  accent={slotStyle.accent}
+                                                  counters={counters}
+                                                  previews={previews}
+                                                />
+                                              ) : null
                                             }
                                           >
-                                            <div className="aspect-square w-full overflow-hidden bg-black/75">
-                                              {it.image && (
-                                                <img
-                                                  src={it.image}
-                                                  alt={itemLabel}
-                                                  loading="lazy"
-                                                  decoding="async"
-                                                  className="h-full w-full object-cover"
-                                                />
-                                              )}
+                                            <div className="relative transition-transform duration-150 ease-out group-hover:scale-[1.03]">
+                                              <span
+                                                aria-hidden
+                                                className="pointer-events-none absolute inset-0 rounded-[6px] opacity-0 ring-2 ring-[color:color-mix(in_srgb,var(--glow)_65%,white)] shadow-[0_0_16px_0_color-mix(in_srgb,var(--glow)_60%,transparent)] transition-opacity duration-150 ease-out group-hover:opacity-100"
+                                              />
+                                              <div
+                                                className="flex flex-col overflow-hidden rounded-[6px] border bg-[#0e1211]"
+                                                style={{ borderColor: slotStyle.accent }}
+                                              >
+                                                <div className="aspect-square w-full overflow-hidden bg-black/75">
+                                                  {it.image && (
+                                                    <img
+                                                      src={it.image}
+                                                      alt={itemLabel}
+                                                      loading="lazy"
+                                                      decoding="async"
+                                                      className="h-full w-full object-cover"
+                                                    />
+                                                  )}
+                                                </div>
+                                              </div>
                                             </div>
-                                          </div>
 
-                                          <p className="mt-1.5 min-h-[2.3em] px-0.5 text-center text-[11px] font-semibold leading-[1.15] text-neutral-100 origin-top transition-[transform,color,filter] duration-150 group-hover:scale-110 group-hover:text-amber-300 group-hover:[filter:drop-shadow(0_0_6px_currentColor)] line-clamp-2">
-                                            {itemLabel}
-                                          </p>
-
-                                          {hoveredTip === itemTipId && previews.length > 0 && (
-                                            <HighlightTip
-                                              title={itemLabel}
-                                              titleClass={slotStyle.colorClass}
-                                              thumb={it.image}
-                                              accent={slotStyle.accent}
-                                              counters={counters}
-                                              previews={previews}
-                                            />
-                                          )}
+                                            <p className="mt-1.5 min-h-[2.3em] px-0.5 text-center text-[11px] font-semibold leading-[1.15] text-neutral-100 origin-top transition-[transform,color] duration-150 ease-out group-hover:scale-105 group-hover:text-amber-300 line-clamp-2">
+                                              {itemLabel}
+                                            </p>
+                                          </HighlightTileBox>
                                         </a>
                                       );
                                     });
@@ -2092,7 +2293,7 @@ export default function PatchNotesClient({
                       return (
                         <blockquote
                           key={`q-${idx}`}
-                          className="relative overflow-hidden rounded-[5px] border border-white/12 border-l-2 border-l-amber-500/75 bg-[#070908]/95 px-6 py-5 shadow-[0_10px_28px_rgba(0,0,0,0.4)]"
+                          className="dl-noise dl-halftone relative overflow-hidden rounded-[5px] border border-white/12 border-l-2 border-l-amber-500/75 bg-[#070908]/95 px-6 py-5 shadow-[0_10px_28px_rgba(0,0,0,0.4)]"
                         >
                           <span
                             aria-hidden
@@ -2131,7 +2332,8 @@ export default function PatchNotesClient({
                           id={node.id}
                           className="scroll-mt-6 flex items-center gap-4 pt-5 first:pt-1"
                         >
-                          <h3 className="font-deadlock text-xl sm:text-2xl font-black uppercase italic tracking-wider text-amber-400">
+                          <div className="h-px flex-1 bg-gradient-to-l from-amber-500/45 via-white/15 to-transparent" />
+                          <h3 className="font-deadlock text-xl sm:text-2xl font-black uppercase italic tracking-wider text-amber-400 text-center">
                             {translateText(node.title) ?? node.title}
                           </h3>
                           <div className="h-px flex-1 bg-gradient-to-r from-amber-500/45 via-white/15 to-transparent" />
@@ -2167,7 +2369,7 @@ export default function PatchNotesClient({
                       return (
                         <div
                           key={`img-${idx}`}
-                          className="rounded-[5px] border border-neutral-800/90 bg-[#0a0d0c]/92 p-4 flex justify-center"
+                          className="rounded-[5px] border border-neutral-800/90 bg-[#0a0d0c] p-4 flex justify-center"
                         >
                           {node.href ? (
                             <a
@@ -2191,7 +2393,7 @@ export default function PatchNotesClient({
                       return (
                         <div
                           key={`p-${idx}`}
-                          className="rounded-[5px] border border-neutral-800/80 bg-[#0a0d0c]/90 px-5 py-4 space-y-1.5"
+                          className="dl-noise dl-halftone relative overflow-hidden rounded-[5px] border border-neutral-800/80 bg-[#0a0d0c] px-5 py-4 space-y-1.5"
                         >
                           <p className="text-sm leading-relaxed text-neutral-300">
                             {pt
@@ -2214,55 +2416,126 @@ export default function PatchNotesClient({
                           : heroKinds.includes("nerf") && !heroKinds.includes("buff")
                             ? (hero.critImage ?? hero.portrait ?? hero.image)
                             : (hero.portrait ?? hero.image);
-                      const cardBorder = rgb
-                        ? { borderColor: `rgba(${rgb.join(", ")}, 0.32)` }
-                        : undefined;
-                      const cardGlow = rgb
-                        ? {
-                            background: `radial-gradient(ellipse at top left, rgba(${rgb.join(", ")}, 0.16), transparent 58%)`,
-                          }
-                        : undefined;
+                      const cardBorder = {
+                        borderColor: rgb
+                          ? `color-mix(in srgb, ${heroColor} 45%, #1b2621)`
+                          : "rgba(255, 255, 255, 0.16)",
+                        boxShadow:
+                          "inset 0 0 36px rgba(0,0,0,0.65), 0 16px 40px rgba(0,0,0,0.75)",
+                      };
+
+                      const heroTargetId = `hero-${hero.id}`;
+                      const isHighlighted = highlightedTarget?.id === heroTargetId;
 
                       return (
                         <section
                           key={`hero-${hero.id}-${idx}`}
-                          id={`hero-${hero.id}`}
+                          id={heroTargetId}
                           style={cardBorder}
-                          className="scroll-mt-6 relative overflow-hidden rounded-[5px] border border-white/12 bg-[#0a0d0c]/95 shadow-[0_14px_34px_rgba(0,0,0,0.5)] [content-visibility:auto] [contain-intrinsic-size:auto_240px]"
+                          className="dl-noise dl-halftone scroll-mt-6 relative overflow-hidden rounded-[3px_8px_3px_6px] border-2 bg-[#070908]"
                         >
-                          {cardGlow && (
+                          {isHighlighted && (
+                            <span
+                              key={highlightedTarget.token}
+                              aria-hidden
+                              className="lp-patch-card-glow pointer-events-none absolute inset-0 z-20 rounded-[inherit]"
+                              style={{ "--hl": heroColor } as CSSProperties}
+                            />
+                          )}
+                          {/* Luz e gradiente ambiente do herói */}
+                          <div
+                            aria-hidden
+                            className="pointer-events-none absolute inset-0"
+                            style={{
+                              background: rgb
+                                ? `radial-gradient(ellipse at 85% 20%, color-mix(in srgb, ${heroColor} 18%, transparent), transparent 60%)`
+                                : undefined,
+                            }}
+                          />
+
+                          {/* Cabeçalho do Card do Herói */}
+                          <div
+                            className="relative flex min-h-[108px] sm:min-h-[120px] flex-wrap items-center justify-between gap-4 overflow-hidden border-b px-5 py-4"
+                            style={{
+                              borderBottomColor: rgb
+                                ? `color-mix(in srgb, ${heroColor} 30%, rgba(255,255,255,0.08))`
+                                : "rgba(255, 255, 255, 0.12)",
+                              background: rgb
+                                ? `linear-gradient(135deg, color-mix(in srgb, ${heroColor} 14%, #0c1110), #080a0a 75%)`
+                                : "linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(0,0,0,0.6) 100%)",
+                            }}
+                          >
+                            {hero.bg && (
+                              <div
+                                aria-hidden
+                                className="pointer-events-none absolute inset-0 overflow-hidden opacity-100 [mask-image:linear-gradient(to_top_left,transparent_14%,rgba(0,0,0,0.26)_34%,rgba(0,0,0,0.86)_58%,black_78%,rgba(0,0,0,0.72)_100%)] [-webkit-mask-image:linear-gradient(to_top_left,transparent_14%,rgba(0,0,0,0.26)_34%,rgba(0,0,0,0.86)_58%,black_78%,rgba(0,0,0,0.72)_100%)]"
+                              >
+                                <Image
+                                  src={hero.bg}
+                                  alt=""
+                                  fill
+                                  sizes="640px"
+                                  draggable={false}
+                                  className="-scale-x-100 object-cover object-center brightness-110 contrast-[1.04]"
+                                />
+                                <div
+                                  className="absolute inset-0"
+                                  style={{
+                                    background:
+                                      "linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.02) 38%, rgba(0,0,0,0.68) 100%)",
+                                  }}
+                                />
+                              </div>
+                            )}
+
+                            {/* Luz de topo, profundidade inferior e brilho sutil na cor do herói */}
                             <div
                               aria-hidden
                               className="pointer-events-none absolute inset-0"
-                              style={cardGlow}
+                              style={{
+                                background: rgb
+                                  ? `linear-gradient(180deg, rgba(${rgb.join(", ")}, 0.12) 0%, transparent 45%, rgba(0,0,0,0.48) 100%), radial-gradient(circle at 92% 72%, rgba(${rgb.join(", ")}, 0.16), transparent 46%)`
+                                  : "linear-gradient(180deg, rgba(255,255,255,0.06) 0%, transparent 45%, rgba(0,0,0,0.48) 100%)",
+                              }}
                             />
-                          )}
-
-                          {hero.bg && (
                             <div
                               aria-hidden
-                              className="pointer-events-none absolute right-0 top-0 h-24 w-2/5 overflow-hidden opacity-40 [mask-image:linear-gradient(to_left,black,transparent)] [-webkit-mask-image:linear-gradient(to_left,black,transparent)]"
-                            >
-                              <Image
-                                src={hero.bg}
-                                alt=""
-                                fill
-                                sizes="360px"
-                                draggable={false}
-                                className="object-cover object-top"
-                              />
-                            </div>
-                          )}
+                              className="pointer-events-none absolute inset-x-0 top-0 h-px"
+                              style={{
+                                background: rgb
+                                  ? `linear-gradient(90deg, ${heroColor} 0%, rgba(255,255,255,0.2) 40%, transparent 80%)`
+                                  : "linear-gradient(90deg, rgba(245,158,11,0.65) 0%, rgba(255,255,255,0.16) 38%, transparent 78%)",
+                              }}
+                            />
 
-                          {/* Cabeçalho do Card do Herói */}
-                          <div className="relative flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
-                            <div className="flex items-center gap-3.5">
+                            {hero.art && (
+                              <div
+                                aria-hidden
+                                className="pointer-events-none absolute inset-y-0 right-0 z-[1] flex w-40 sm:w-52 md:w-60 items-end justify-end overflow-hidden opacity-40 sm:opacity-100"
+                              >
+                                <img
+                                  src={hero.art}
+                                  alt=""
+                                  loading="lazy"
+                                  decoding="async"
+                                  onError={(e) => {
+                                    e.currentTarget.style.display = "none";
+                                  }}
+                                  className="h-full w-full object-contain object-right-bottom drop-shadow-[0_8px_22px_rgba(0,0,0,0.95)]"
+                                />
+                              </div>
+                            )}
+
+                            <div className="relative z-[2] flex items-center gap-4">
                               <Link
                                 href={`/heroes/${hero.id}`}
-                                className="hero-card-art relative h-16 w-12 shrink-0 overflow-hidden rounded-[5px] border transition-transform hover:scale-[1.03]"
+                                className="hero-card-art relative aspect-[3/4] h-[76px] w-[57px] shrink-0 overflow-hidden rounded-[4px] border-2 shadow-[0_6px_20px_rgba(0,0,0,0.7)] transition-transform hover:scale-[1.04]"
                                 style={
                                   {
                                     borderColor: heroColor,
+                                    boxShadow: rgb
+                                      ? `0 0 20px rgba(${rgb.join(", ")}, 0.35), 0 6px 18px rgba(0,0,0,0.7)`
+                                      : undefined,
                                     "--hc": rgb ? rgb.join(" ") : "245 158 11",
                                   } as CSSProperties
                                 }
@@ -2287,11 +2560,12 @@ export default function PatchNotesClient({
                                   />
                                 )}
                               </Link>
-                              <div className="space-y-0.5">
-                                <div className="flex flex-wrap items-center gap-2">
+
+                              <div className="space-y-1">
+                                <div className="flex flex-wrap items-center gap-2.5">
                                   <Link
                                     href={`/heroes/${hero.id}`}
-                                    className="font-deadlock text-xl sm:text-2xl font-black tracking-tight transition-opacity hover:opacity-85"
+                                    className="font-deadlock text-2xl sm:text-3xl font-black uppercase tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] transition-opacity hover:opacity-85"
                                     style={{ color: heroColor }}
                                   >
                                     {hero.name}
@@ -2301,38 +2575,66 @@ export default function PatchNotesClient({
                                     return (
                                       <span
                                         key={kind}
-                                        className={`inline-flex items-center gap-1 rounded-[3px] border px-1.5 py-0.5 font-deadlock text-[9px] font-black uppercase tracking-wider ${meta.badgeClass}`}
+                                        className={`-skew-x-6 inline-flex items-center gap-1 rounded-[3px] border px-2 py-0.5 font-deadlock text-[9.5px] font-black uppercase tracking-wider shadow-md ${meta.badgeClass}`}
                                       >
-                                        <WikiChangeIcon kind={kind} className="h-2.5 w-2.5" />
-                                        <span>{meta.label}</span>
+                                        <span className="skew-x-6 inline-flex items-center gap-1">
+                                          <WikiChangeIcon kind={kind} className="h-2.5 w-2.5" />
+                                          <span>{meta.label}</span>
+                                        </span>
                                       </span>
                                     );
                                   })}
                                 </div>
-                                <p className="text-[11px] font-medium text-neutral-400">
-                                  {totalCount}{" "}
-                                  {totalCount === 1 ? "alteração registrada" : "alterações registradas"}
-                                </p>
+                                <div className="flex items-center gap-2">
+                                  <span className="font-deadlock text-xs font-black uppercase tracking-wider text-neutral-300 bg-black/60 border border-white/10 px-2.5 py-0.5 rounded-[3px] backdrop-blur-sm">
+                                    {totalCount}{" "}
+                                    {totalCount === 1 ? "alteração registrada" : "alterações registradas"}
+                                  </span>
+                                </div>
                               </div>
                             </div>
-
-                            <Link
-                              href={`/heroes/${hero.id}`}
-                              className="inline-flex items-center gap-1.5 rounded-[4px] border border-white/12 bg-black/45 px-2.5 py-1.5 font-deadlock text-[10px] font-black uppercase tracking-wider text-neutral-300 transition-colors hover:border-amber-500/50 hover:text-amber-300"
-                            >
-                              <span>Ver Herói</span>
-                              <ArrowRightSvg className="h-3 w-3" />
-                            </Link>
                           </div>
 
                           {/* Conteúdo interno: Status Base & Sub-blocos por Habilidade */}
-                          <div className="relative divide-y divide-white/8 px-5 py-2">
+                          <div
+                            className="relative space-y-3 p-4 sm:p-5 shadow-[inset_0_16px_32px_rgba(0,0,0,0.42)]"
+                            style={{
+                              background: rgb
+                                ? `linear-gradient(180deg, rgba(${rgb.join(", ")}, 0.09) 0%, rgba(11,14,13,0.92) 32%, rgba(6,8,7,0.98) 100%), linear-gradient(to top left, rgba(4,6,5,0.92) 10%, rgba(10,13,12,0.6) 55%, rgba(${rgb.join(", ")}, 0.12) 100%)`
+                                : "linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(11,14,13,0.94) 32%, rgba(6,8,7,0.98) 100%)",
+                            }}
+                          >
                             {baseEntries.length > 0 && (
-                              <div className="py-3.5 space-y-2.5">
-                                <p className="font-deadlock text-[11px] font-black uppercase tracking-widest text-neutral-400">
-                                  Status Base &amp; Geral
-                                </p>
-                                <ul className="space-y-2">
+                              <div
+                                className="relative overflow-hidden rounded-[3px_7px_3px_5px] border p-4 sm:p-4.5 shadow-[inset_0_2px_12px_rgba(0,0,0,0.65)]"
+                                style={{
+                                  borderColor: rgb
+                                    ? `color-mix(in srgb, ${heroColor} 25%, rgba(255,255,255,0.08))`
+                                    : "rgba(255, 255, 255, 0.08)",
+                                  borderLeftWidth: "3px",
+                                  borderLeftColor: heroColor,
+                                  background: rgb
+                                    ? `linear-gradient(135deg, color-mix(in srgb, ${heroColor} 10%, #0d1110), #070908 65%)`
+                                    : "linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(5,7,6,0.8) 100%)",
+                                }}
+                              >
+                                <div className="mb-3.5 flex items-center justify-between gap-3 border-b border-white/[0.08] pb-2.5">
+                                  <div className="flex items-center gap-2.5">
+                                    <span
+                                      aria-hidden
+                                      className="h-3.5 w-1 rounded-full shadow-[0_0_8px_currentColor]"
+                                      style={{ backgroundColor: heroColor, color: heroColor }}
+                                    />
+                                    <h4 className="font-deadlock text-xs sm:text-sm font-black uppercase tracking-widest text-[#f4efe6]">
+                                      Status Base &amp; Geral
+                                    </h4>
+                                  </div>
+                                  <span className="font-deadlock text-[10px] font-black tracking-wider uppercase text-neutral-300 bg-black/70 border border-white/12 px-2 py-0.5 rounded-[3px] shadow-inner">
+                                    {baseEntries.length}{" "}
+                                    {baseEntries.length === 1 ? "ajuste" : "ajustes"}
+                                  </span>
+                                </div>
+                                <ul className="space-y-2.5 pl-0.5">
                                   {baseEntries.map((entry, eIdx) => {
                                     const ptFull = translateText(entry.originalPlain);
                                     const ptText = ptFull
@@ -2341,12 +2643,17 @@ export default function PatchNotesClient({
                                     return (
                                       <li
                                         key={eIdx}
-                                        className="flex items-start gap-2.5 text-sm leading-relaxed text-neutral-300"
+                                        className="group flex items-start gap-3 text-sm leading-relaxed text-neutral-200/95 transition-colors hover:bg-white/[0.02] p-1 -mx-1 rounded-[4px]"
                                       >
                                         <span
                                           aria-hidden
-                                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full"
-                                          style={{ backgroundColor: heroColor }}
+                                          className="mt-[7px] h-2 w-2 shrink-0 rotate-45 rounded-[1px] border border-white/20 transition-transform group-hover:scale-125"
+                                          style={{
+                                            backgroundColor: heroColor,
+                                            boxShadow: rgb
+                                              ? `0 0 10px rgba(${rgb.join(", ")}, 0.65)`
+                                              : undefined,
+                                          }}
                                         />
                                         <div className="min-w-0 flex-1 space-y-1">
                                           <p>
@@ -2367,25 +2674,60 @@ export default function PatchNotesClient({
                               const ab = grp.ability!;
                               const abTitle = lang === "pt" ? ab.namePt : ab.nameEn;
                               return (
-                                <div key={`${ab.nameEn}-${gIdx}`} className="py-3.5 space-y-2.5">
-                                  <div className="flex items-center gap-2.5">
-                                    {ab.image && (
+                                <div
+                                  key={`${ab.nameEn}-${gIdx}`}
+                                  className="relative overflow-hidden rounded-[3px_7px_3px_5px] border p-4 sm:p-4.5 shadow-[inset_0_2px_12px_rgba(0,0,0,0.65)]"
+                                  style={{
+                                    borderColor: rgb
+                                      ? `color-mix(in srgb, ${heroColor} 25%, rgba(255,255,255,0.08))`
+                                      : "rgba(255, 255, 255, 0.08)",
+                                    borderLeftWidth: "3px",
+                                    borderLeftColor: heroColor,
+                                    background: rgb
+                                      ? `linear-gradient(135deg, color-mix(in srgb, ${heroColor} 10%, #0d1110), #070908 65%)`
+                                      : "linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(5,7,6,0.8) 100%)",
+                                  }}
+                                >
+                                  <div className="mb-3.5 flex items-center justify-between gap-3 border-b border-white/[0.08] pb-2.5">
+                                    <button
+                                      type="button"
+                                      data-ability-trigger
+                                      aria-expanded={Boolean(
+                                        activeAbility &&
+                                          !activeAbility.closing &&
+                                          activeAbility.hero.id === hero.id &&
+                                          activeAbility.ability.nameEn === grp.ability!.nameEn
+                                      )}
+                                      className="group/ab-tip flex cursor-pointer items-center gap-3 min-w-0 text-left outline-none"
+                                      onClick={(e) => handleAbilityClick(hero, grp.ability!, e.currentTarget)}
+                                    >
+                                      {ab.image && (
                                         <img
                                           src={ab.image}
                                           alt={abTitle}
                                           loading="lazy"
                                           decoding="async"
-                                          className="h-9 w-9 shrink-0 rounded-[4px] border border-white/15 bg-black/75 object-contain p-0.5"
+                                          className="h-10 w-10 shrink-0 rounded-[4px] border-2 bg-black/90 object-contain p-0.5 shadow-[0_4px_14px_rgba(0,0,0,0.8)] transition-transform group-hover/ab-tip:scale-105"
+                                          style={{
+                                            borderColor: rgb
+                                              ? `color-mix(in srgb, ${heroColor} 50%, rgba(255,255,255,0.2))`
+                                              : "rgba(255, 255, 255, 0.2)",
+                                          }}
                                         />
                                       )}
-                                    <div className="min-w-0">
-                                      <h4 className="font-deadlock text-sm sm:text-base font-black tracking-wide text-[#f4efe6]">
-                                        {abTitle}
-                                      </h4>
-                                    </div>
+                                      <div className="min-w-0">
+                                        <h4 className="truncate font-deadlock text-base sm:text-lg font-black tracking-wide text-[#f4efe6] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] transition-colors group-hover/ab-tip:text-white">
+                                          {abTitle}
+                                        </h4>
+                                      </div>
+                                    </button>
+                                    <span className="shrink-0 font-deadlock text-[10px] font-black tracking-wider uppercase text-neutral-300 bg-black/70 border border-white/12 px-2 py-0.5 rounded-[3px] shadow-inner">
+                                      {grp.entries.length}{" "}
+                                      {grp.entries.length === 1 ? "alteração" : "alterações"}
+                                    </span>
                                   </div>
 
-                                  <ul className="space-y-2 pl-1">
+                                  <ul className="space-y-2.5 pl-0.5">
                                     {grp.entries.map((entry, eIdx) => {
                                       const ptFull = translateText(entry.originalPlain);
                                       const ptText = ptFull
@@ -2394,12 +2736,17 @@ export default function PatchNotesClient({
                                       return (
                                         <li
                                           key={eIdx}
-                                          className="flex items-start gap-2.5 text-sm leading-relaxed text-neutral-300"
+                                          className="group flex items-start gap-3 text-sm leading-relaxed text-neutral-200/95 transition-colors hover:bg-white/[0.02] p-1 -mx-1 rounded-[4px]"
                                         >
                                           <span
                                             aria-hidden
-                                            className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full"
-                                            style={{ backgroundColor: heroColor }}
+                                            className="mt-[7px] h-2 w-2 shrink-0 rotate-45 rounded-[1px] border border-white/20 transition-transform group-hover:scale-125"
+                                            style={{
+                                              backgroundColor: heroColor,
+                                              boxShadow: rgb
+                                                ? `0 0 10px rgba(${rgb.join(", ")}, 0.65)`
+                                                : undefined,
+                                            }}
                                           />
                                           <div className="min-w-0 flex-1 space-y-1">
                                             <p>
@@ -2424,20 +2771,71 @@ export default function PatchNotesClient({
                     if (node.kind === "item-card") {
                       const { item, entries } = node;
                       const slotStyle = SLOT_META[item.slot];
-                      const itemTitle = lang === "pt" ? item.name : item.nameEn;
+                      const itemTitle = item.nameEn;
+                      const itemTargetId = `item-${item.className}`;
+                      const isHighlighted = highlightedTarget?.id === itemTargetId;
+                      const itemColor = slotStyle.accent;
 
                       return (
                         <section
                           key={`item-${item.className}-${idx}`}
-                          id={`item-${item.className}`}
-                          className="scroll-mt-6 overflow-hidden rounded-[5px] border border-white/12 bg-[#0a0d0c]/95 shadow-[0_12px_30px_rgba(0,0,0,0.45)] [content-visibility:auto] [contain-intrinsic-size:auto_180px]"
-                          style={{ borderLeftWidth: "3px", borderLeftColor: slotStyle.accent }}
+                          id={itemTargetId}
+                          style={{
+                            borderColor: `color-mix(in srgb, ${itemColor} 45%, #1b2621)`,
+                            boxShadow: "inset 0 0 36px rgba(0,0,0,0.65), 0 16px 40px rgba(0,0,0,0.75)",
+                          }}
+                          className="dl-noise dl-halftone scroll-mt-6 relative overflow-hidden rounded-[3px_8px_3px_6px] border-2 bg-[#070908]"
                         >
-                          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-3.5">
-                            <div className="flex items-center gap-3">
+                          {isHighlighted && (
+                            <span
+                              key={highlightedTarget.token}
+                              aria-hidden
+                              className="lp-patch-card-glow pointer-events-none absolute inset-0 z-20 rounded-[inherit]"
+                              style={{ "--hl": itemColor } as CSSProperties}
+                            />
+                          )}
+
+                          {/* Luz e gradiente ambiente do item */}
+                          <div
+                            aria-hidden
+                            className="pointer-events-none absolute inset-0"
+                            style={{
+                              background: `radial-gradient(ellipse at 85% 20%, color-mix(in srgb, ${itemColor} 18%, transparent), transparent 60%)`,
+                            }}
+                          />
+
+                          {/* Cabeçalho do Card do Item */}
+                          <div
+                            className="relative flex min-h-[100px] flex-wrap items-center justify-between gap-4 overflow-hidden border-b px-5 py-4"
+                            style={{
+                              borderBottomColor: `color-mix(in srgb, ${itemColor} 30%, rgba(255,255,255,0.08))`,
+                              background: `linear-gradient(135deg, color-mix(in srgb, ${itemColor} 14%, #0c1110), #080a0a 75%)`,
+                            }}
+                          >
+                            {/* Luz de topo e brilho sutil */}
+                            <div
+                              aria-hidden
+                              className="pointer-events-none absolute inset-0"
+                              style={{
+                                background: `linear-gradient(180deg, color-mix(in srgb, ${itemColor} 12%, transparent) 0%, transparent 45%, rgba(0,0,0,0.48) 100%), radial-gradient(circle at 92% 72%, color-mix(in srgb, ${itemColor} 16%, transparent), transparent 46%)`,
+                              }}
+                            />
+                            <div
+                              aria-hidden
+                              className="pointer-events-none absolute inset-x-0 top-0 h-px"
+                              style={{
+                                background: `linear-gradient(90deg, ${itemColor} 0%, rgba(255,255,255,0.2) 40%, transparent 80%)`,
+                              }}
+                            />
+
+                            <div className="relative z-[2] flex items-center gap-4">
                               <Link
                                 href={`/items/${item.className}`}
-                                className={`h-11 w-11 shrink-0 overflow-hidden rounded-[5px] border bg-black/65 transition-transform hover:scale-[1.04] ${slotStyle.borderClass}`}
+                                className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[6px] border-2 shadow-[0_6px_20px_rgba(0,0,0,0.7)] transition-transform hover:scale-[1.04]"
+                                style={{
+                                  borderColor: itemColor,
+                                  boxShadow: `0 0 20px color-mix(in srgb, ${itemColor} 35%, transparent), 0 6px 18px rgba(0,0,0,0.7)`,
+                                }}
                               >
                                 {item.image && (
                                   <img
@@ -2449,11 +2847,13 @@ export default function PatchNotesClient({
                                   />
                                 )}
                               </Link>
-                              <div className="space-y-0.5">
-                                <div className="flex flex-wrap items-center gap-2">
+
+                              <div className="space-y-1">
+                                <div className="flex flex-wrap items-center gap-2.5">
                                   <Link
                                     href={`/items/${item.className}`}
-                                    className={`font-deadlock text-lg sm:text-xl font-black tracking-tight transition-opacity hover:opacity-85 ${slotStyle.colorClass}`}
+                                    className="font-deadlock text-2xl sm:text-3xl font-black uppercase tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] transition-opacity hover:opacity-85"
+                                    style={{ color: itemColor }}
                                   >
                                     {itemTitle}
                                   </Link>
@@ -2474,73 +2874,75 @@ export default function PatchNotesClient({
                                     const meta = WIKI_BADGE_META[badgeKind];
                                     return (
                                       <span
-                                        className={`inline-flex items-center gap-1 rounded-[3px] border px-1.5 py-0.5 font-deadlock text-[9px] font-black uppercase tracking-wider ${meta.badgeClass}`}
+                                        className={`-skew-x-6 inline-flex items-center gap-1 rounded-[3px] border px-2 py-0.5 font-deadlock text-[9.5px] font-black uppercase tracking-wider shadow-md ${meta.badgeClass}`}
                                       >
-                                        <WikiChangeIcon kind={badgeKind} className="h-2.5 w-2.5" />
-                                        <span>{meta.label}</span>
+                                        <span className="skew-x-6 inline-flex items-center gap-1">
+                                          <WikiChangeIcon kind={badgeKind} className="h-2.5 w-2.5" />
+                                          <span>{meta.label}</span>
+                                        </span>
                                       </span>
                                     );
                                   })()}
                                 </div>
-                                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                                  <span
-                                    className={`rounded-[3px] border px-1.5 py-0.5 font-deadlock text-[9px] font-black uppercase tracking-wider ${slotStyle.badgeClass}`}
-                                  >
-                                    {slotStyle.label} • T{item.tier}
-                                  </span>
-                                  <span className="font-mono text-neutral-400">
-                                    {item.cost.toLocaleString("pt-BR")} Almas
+                                <div className="flex items-center gap-2">
+                                  <span className="font-deadlock text-xs font-black uppercase tracking-wider text-neutral-300 bg-black/60 border border-white/10 px-2.5 py-0.5 rounded-[3px] backdrop-blur-sm">
+                                    {slotStyle.label} • Tier {item.tier} • {item.cost.toLocaleString("pt-BR")} Almas
                                   </span>
                                 </div>
                               </div>
                             </div>
 
-                            <Link
-                              href={`/items/${item.className}`}
-                              className="inline-flex items-center gap-1.5 rounded-[4px] border border-white/12 bg-black/45 px-2.5 py-1.5 font-deadlock text-[10px] font-black uppercase tracking-wider text-neutral-300 transition-colors hover:border-amber-500/50 hover:text-amber-300"
-                            >
-                              <span>Ver Item</span>
-                              <ArrowRightSvg className="h-3 w-3" />
-                            </Link>
+
                           </div>
 
-                          <ul className="space-y-2 px-5 py-4">
-                            {entries.map((entry, eIdx) => {
-                              const ptFull = translateText(entry.originalPlain);
-                              const ptText = ptFull
-                                ? entry.nested
-                                  ? ptFull
-                                  : stripLeadingPrefix(ptFull)
-                                : null;
+                          {/* Conteúdo interno */}
+                          <div
+                            className="relative space-y-3 p-4 sm:p-5 shadow-[inset_0_16px_32px_rgba(0,0,0,0.42)]"
+                            style={{
+                              background: `linear-gradient(180deg, color-mix(in srgb, ${itemColor} 9%, transparent) 0%, rgba(11,14,13,0.92) 32%, rgba(6,8,7,0.98) 100%), linear-gradient(to top left, rgba(4,6,5,0.92) 10%, rgba(10,13,12,0.6) 55%, color-mix(in srgb, ${itemColor} 12%, transparent) 100%)`,
+                            }}
+                          >
+                            <ul className="space-y-2.5">
+                              {entries.map((entry, eIdx) => {
+                                const ptFull = translateText(entry.originalPlain);
+                                const ptText = ptFull
+                                  ? entry.nested
+                                    ? ptFull
+                                    : stripLeadingPrefix(ptFull)
+                                  : null;
 
-                              return (
-                                <li
-                                  key={eIdx}
-                                  className={`flex items-start gap-2.5 text-sm leading-relaxed text-neutral-300 ${
-                                    entry.nested ? "pl-6 text-[13px] text-neutral-400" : ""
-                                  }`}
-                                >
-                                  <span
-                                    aria-hidden
-                                    className={`mt-2 shrink-0 rounded-full ${
-                                      entry.nested
-                                        ? "h-1.5 w-1.5 border border-neutral-500 bg-transparent"
-                                        : "h-1.5 w-1.5"
+                                return (
+                                  <li
+                                    key={eIdx}
+                                    className={`group flex items-start gap-3 text-sm leading-relaxed text-neutral-200/95 transition-colors hover:bg-white/[0.02] p-1 -mx-1 rounded-[4px] ${
+                                      entry.nested ? "pl-6 text-[13px] text-neutral-400" : ""
                                     }`}
-                                    style={entry.nested ? undefined : { backgroundColor: slotStyle.accent }}
-                                  />
-                                  <div className="min-w-0 flex-1 space-y-1">
-                                    <p>
-                                      {ptText
-                                        ? renderFormattedLine(ptText, highlight)
-                                        : renderRuns(entry.block.runs, highlight, entry.skipChars)}
-                                    </p>
-                                    {ptText && renderInlineLinksRow(entry.block.runs)}
-                                  </div>
-                                </li>
-                              );
-                            })}
-                          </ul>
+                                  >
+                                    <span
+                                      aria-hidden
+                                      className={`shrink-0 ${
+                                        entry.nested
+                                          ? "mt-2 h-1.5 w-1.5 rounded-full border border-neutral-500 bg-transparent"
+                                          : "mt-[7px] h-2 w-2 rotate-45 rounded-[1px] border border-white/20 transition-transform group-hover:scale-125"
+                                      }`}
+                                      style={!entry.nested ? {
+                                        backgroundColor: itemColor,
+                                        boxShadow: `0 0 10px color-mix(in srgb, ${itemColor} 65%, transparent)`,
+                                      } : undefined}
+                                    />
+                                    <div className="min-w-0 flex-1 space-y-1">
+                                      <p>
+                                        {ptText
+                                          ? renderFormattedLine(ptText, highlight)
+                                          : renderRuns(entry.block.runs, highlight, entry.skipChars)}
+                                      </p>
+                                      {ptText && renderInlineLinksRow(entry.block.runs)}
+                                    </div>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </div>
                         </section>
                       );
                     }
@@ -2556,7 +2958,7 @@ export default function PatchNotesClient({
                       return (
                         <section
                           key={`topic-${node.topic}-${idx}`}
-                          className="rounded-[5px] border border-white/12 bg-[#0a0d0c]/95 shadow-[0_10px_28px_rgba(0,0,0,0.4)] [content-visibility:auto] [contain-intrinsic-size:auto_180px]"
+                          className="dl-noise dl-halftone relative overflow-hidden rounded-[5px] border border-white/12 bg-[#0a0d0c] shadow-[0_10px_28px_rgba(0,0,0,0.4)]"
                         >
                           <div className="border-b border-white/10 px-5 py-3">
                             <h4 className="font-deadlock text-sm sm:text-base font-black uppercase tracking-wider text-amber-300">
@@ -2610,7 +3012,7 @@ export default function PatchNotesClient({
                     return (
                       <div
                         key={`bp-${idx}`}
-                        className="rounded-[5px] border border-neutral-800/90 bg-[#0a0d0c]/92 px-5 py-4 [content-visibility:auto] [contain-intrinsic-size:auto_220px]"
+                        className="dl-noise dl-halftone relative overflow-hidden rounded-[5px] border border-neutral-800/90 bg-[#0a0d0c] px-5 py-4"
                       >
                         <ul className="space-y-2.5">
                           {node.entries.map((entry, eIdx) => {
@@ -2653,6 +3055,108 @@ export default function PatchNotesClient({
           )}
         </div>
       )}
+      {activeAbility && (
+        <AbilityTooltip
+          hero={activeAbility.hero}
+          targetAbility={activeAbility.ability}
+          abilities={abilitiesCache[activeAbility.hero.id]}
+          x={activeAbility.x}
+          y={activeAbility.y}
+          closing={activeAbility.closing}
+          tooltipRef={abilityTooltipRef}
+        />
+      )}
     </div>
+  );
+}
+
+function AbilityTooltip({
+  hero,
+  targetAbility,
+  abilities,
+  x,
+  y,
+  closing,
+  tooltipRef,
+}: {
+  hero: PatchHeroRef;
+  targetAbility: PatchHeroAbilityRef;
+  abilities?: HeroAbilityFull[];
+  x: number;
+  y: number;
+  closing: boolean;
+  tooltipRef: RefObject<HTMLDivElement | null>;
+}) {
+  const vW = typeof window !== "undefined" ? window.innerWidth : 1920;
+  const vH = typeof window !== "undefined" ? window.innerHeight : 1080;
+  const tipWidth = Math.min(544, Math.max(280, vW - 24));
+
+  let posX = x - tipWidth / 2;
+  if (posX + tipWidth > vW - 12) posX = vW - tipWidth - 12;
+  if (posX < 12) posX = 12;
+
+  // Ancorado pela base acima do gatilho para expandir sempre para cima
+  const bottom = Math.max(12, vH - y + 8);
+  const maxHeight = Math.max(180, y - 20);
+  const animClass = closing ? "lp-ability-tip-exit" : "lp-ability-tip-enter";
+  const heroColor = hero.rgb ? `rgb(${hero.rgb.join(", ")})` : "#f59e0b";
+
+  if (!abilities) {
+    return createPortal(
+      <div
+        ref={tooltipRef}
+        className="fixed z-[100] pointer-events-auto px-3"
+        style={{
+          left: posX,
+          bottom,
+          width: tipWidth,
+        }}
+      >
+        <div
+          key={`loading-${hero.id}-${targetAbility.nameEn}`}
+          className={`${animClass} dl-panel dl-noise flex flex-col items-center justify-center gap-4 rounded-[3px] border-2 bg-[#070908] p-12 shadow-2xl`}
+          style={{ borderColor: `color-mix(in srgb, ${heroColor} 40%, #1b2621)` }}
+        >
+          <DeadlockLoadingLogo size="sm" />
+          <p className="font-deadlock text-xs font-black uppercase tracking-[0.2em] text-amber-500/80">
+            Carregando Habilidades...
+          </p>
+        </div>
+      </div>,
+      document.body
+    );
+  }
+
+  const matched = abilities.find(
+    (a) =>
+      a.name.toLowerCase() === targetAbility.namePt.toLowerCase() ||
+      a.name.toLowerCase() === targetAbility.nameEn.toLowerCase()
+  );
+  const slot = matched?.slot ?? 1;
+
+  return createPortal(
+    <div
+      ref={tooltipRef}
+      className="fixed z-[100] pointer-events-auto"
+      style={{
+        left: posX,
+        bottom,
+        width: tipWidth,
+      }}
+    >
+      <div
+        key={`${hero.id}-${targetAbility.nameEn}`}
+        className={`${animClass} lp-scroll overflow-y-auto px-3`}
+        style={{ maxHeight }}
+      >
+        <AbilityBar
+          abilities={abilities}
+          initialSlot={slot}
+          hideSelector
+          accent={heroColor}
+        />
+      </div>
+    </div>,
+    document.body
   );
 }
