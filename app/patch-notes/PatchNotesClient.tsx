@@ -28,6 +28,24 @@ import type {
   HeroAbilityFull,
 } from "@/lib/deadlock";
 
+function isPatchNoteChangeText(text: string): boolean {
+  const plain = text.trim();
+  if (!plain) return false;
+
+  // 1. Prefixo de tópico ou entidade com dois pontos (ex.: Mid-Boss:, Apollo:, General:, Healbane:)
+  const colonIdx = plain.indexOf(":");
+  if (colonIdx > 1 && colonIdx <= 35) return true;
+
+  // 2. Termos e padrões de alteração de estatística / balanceamento
+  if (/\b(increased|reduced|decreased|rescaled|reworked|fixed)\b/i.test(plain)) return true;
+  if (/\bfrom\s+\d+.*to\s+\d+/i.test(plain)) return true;
+  if (/\d+%\s*->\s*\d+%/i.test(plain) || /\d+s\s*->\s*\d+s/i.test(plain)) return true;
+  if (/by\s+[-+]?\d+(%|s|m|HP)?\b/i.test(plain)) return true;
+  if (/\b(base (gun damage|health|hp|bullet resistance)|cooldown|spirit scaling|respawn time)\b/i.test(plain)) return true;
+
+  return false;
+}
+
 export interface PatchHeroRef {
   id: number;
   name: string;
@@ -745,7 +763,7 @@ function HighlightTileBox({
 
   return (
     <div
-      className="group relative w-[84px]"
+      className="group relative w-full"
       style={style}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -965,24 +983,33 @@ export default function PatchNotesClient({
   useEffect(() => {
     if (!activeGid || activeCached || activeFailed) return;
     let cancelled = false;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
     const timer = setTimeout(() => {
       if (!cancelled) setDelayedLoadingGid(activeGid);
     }, 400);
 
-    void getPatchNoteTranslation(activeGid).then((res) => {
-      if (cancelled) return;
-      clearTimeout(timer);
-      setDelayedLoadingGid((cur) => (cur === activeGid ? null : cur));
-      if (!res || !res.available) {
-        setFailedGids((prev) => ({ ...prev, [activeGid]: true }));
-        return;
-      }
-      setTranslationsByGid((prev) => ({ ...prev, [activeGid]: res }));
-    });
+    const attempt = (n: number) => {
+      void getPatchNoteTranslation(activeGid).then((res) => {
+        if (cancelled) return;
+        if (!res && n < 6) {
+          retryTimer = setTimeout(() => attempt(n + 1), 8000);
+          return;
+        }
+        clearTimeout(timer);
+        setDelayedLoadingGid((cur) => (cur === activeGid ? null : cur));
+        if (!res || !res.available) {
+          setFailedGids((prev) => ({ ...prev, [activeGid]: true }));
+          return;
+        }
+        setTranslationsByGid((prev) => ({ ...prev, [activeGid]: res }));
+      });
+    };
+    attempt(0);
 
     return () => {
       cancelled = true;
       clearTimeout(timer);
+      clearTimeout(retryTimer);
     };
   }, [activeGid, activeCached, activeFailed]);
 
@@ -1393,7 +1420,13 @@ export default function PatchNotesClient({
       const introBlocks: PatchNoteBlock[] = [];
       while (i < blocks.length) {
         const b = blocks[i];
-        if (b.type === "section" || b.type === "heading" || b.type === "divider") break;
+        if (
+          b.type === "section" ||
+          b.type === "heading" ||
+          b.type === "divider"
+        ) {
+          break;
+        }
         if (b.type === "image") {
           if (coverImg && !skippedCoverImg && b.src === coverImg) {
             skippedCoverImg = true;
@@ -1402,17 +1435,17 @@ export default function PatchNotesClient({
           }
           break;
         }
-        if (b.type === "bullet") {
-          const full = getRunsPlainText(b.runs);
-          const colonIdx = full.indexOf(":");
-          if (colonIdx > 1 && colonIdx <= 32) {
-            const key = full.slice(0, colonIdx).trim().toLowerCase();
-            if (heroLinks[key] || itemLinks[key]) break;
+        if (b.type === "bullet" || b.type === "paragraph") {
+          const plain = getRunsPlainText(b.runs);
+          if (isPatchNoteChangeText(plain)) {
+            break;
           }
+          introBlocks.push(b);
+          i += 1;
+          if (introBlocks.length >= 2) break;
+        } else {
+          break;
         }
-        introBlocks.push(b);
-        i += 1;
-        if (introBlocks.length >= 2) break;
       }
       if (introBlocks.length > 0) {
         generalNodes.push({ kind: "quote", blocks: introBlocks });
@@ -1583,6 +1616,7 @@ export default function PatchNotesClient({
       }
 
       // Sequência de bullets gerais (até encontrar bloco não-bullet ou início de herói/item)
+      seenStructure = true;
       const generalRun: GeneralBulletEntry[] = [];
       while (i < blocks.length) {
         const cur = blocks[i];
@@ -1707,7 +1741,13 @@ export default function PatchNotesClient({
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[290px_minmax(0,1fr)] gap-6 items-start">
           {/* COLUNA ESQUERDA: LISTA E BUSCA DE PATCHES */}
-          <aside className="rounded-[5px] border border-neutral-800/90 bg-[#0a0d0c]/95 p-3.5 space-y-3 lg:sticky lg:top-6">
+          <aside className="dl-noise dl-halftone relative rounded-[3px_8px_3px_6px] border border-white/12 bg-[#060807]/95 p-3.5 sm:p-4 space-y-3.5 shadow-[inset_0_0_24px_rgba(0,0,0,0.5),0_16px_36px_rgba(0,0,0,0.65)] lg:sticky lg:top-6">
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-500/50 to-transparent"
+            />
+
+            {/* Campo de Busca na Lista */}
             <div className="relative">
               <svg
                 aria-hidden
@@ -1727,11 +1767,24 @@ export default function PatchNotesClient({
                 value={listSearch}
                 onChange={(e) => setListSearch(e.target.value)}
                 placeholder="Buscar patch, herói ou item..."
-                className="w-full rounded-[5px] border border-neutral-800 bg-[#070807] py-2 pl-8 pr-3 text-xs text-[#f4efe6] placeholder:text-neutral-500 outline-none focus:border-amber-500/70"
+                className="w-full rounded-[5px] border border-neutral-700/80 bg-[#080b0a] py-2 pl-8 pr-7 text-xs text-[#f4efe6] placeholder:text-neutral-500 outline-none transition-all focus:border-amber-500/70 focus:shadow-[0_0_0_3px_rgba(245,158,11,0.12)]"
               />
+              {listSearch && (
+                <button
+                  type="button"
+                  onClick={() => setListSearch("")}
+                  aria-label="Limpar busca"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white cursor-pointer"
+                >
+                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              )}
             </div>
 
-            <div className="grid grid-cols-3 gap-1 rounded-[5px] border border-neutral-800/80 bg-[#070807] p-1">
+            {/* Filtro de Categoria Segmentado */}
+            <div className="grid grid-cols-3 gap-1 rounded-[5px] border border-white/10 bg-[#080a0a] p-1">
               {(
                 [
                   { id: "all", label: "Todos" },
@@ -1743,10 +1796,10 @@ export default function PatchNotesClient({
                   key={tab.id}
                   type="button"
                   onClick={() => setCategory(tab.id)}
-                  className={`rounded-[4px] py-1.5 font-deadlock text-[10px] font-black uppercase tracking-wider transition-colors cursor-pointer ${
+                  className={`rounded-[4px] py-1.5 font-deadlock text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
                     category === tab.id
-                      ? "bg-amber-500 text-black"
-                      : "text-neutral-400 hover:text-[#f4efe6]"
+                      ? "bg-gradient-to-b from-amber-400 to-amber-500 text-black shadow-[0_2px_8px_rgba(245,158,11,0.35)]"
+                      : "text-neutral-400 hover:text-neutral-100 hover:bg-white/[0.04]"
                   }`}
                 >
                   {tab.label}
@@ -1759,7 +1812,7 @@ export default function PatchNotesClient({
               <select
                 value={activeNote?.id ?? ""}
                 onChange={(e) => selectPatch(e.target.value)}
-                className="w-full rounded-[5px] border border-neutral-800 bg-[#070807] px-3 py-2.5 text-xs font-bold text-[#f4efe6] outline-none focus:border-amber-500/70"
+                className="w-full rounded-[5px] border border-neutral-700 bg-[#080b0a] px-3 py-2.5 text-xs font-bold text-[#f4efe6] outline-none focus:border-amber-500/70"
               >
                 {filteredNotes.map((n) => (
                   <option key={n.id} value={n.id}>
@@ -1770,47 +1823,59 @@ export default function PatchNotesClient({
             </div>
 
             {/* Lista rolável no desktop */}
-            <div className="hidden lg:block lp-scroll max-h-[calc(100svh-16rem)] overflow-y-auto pr-1 space-y-1.5">
+            <div className="hidden lg:block lp-scroll max-h-[calc(100svh-17rem)] overflow-y-auto space-y-1.5 pr-1.5">
               {filteredNotes.length === 0 ? (
-                <p className="py-6 text-center text-xs text-neutral-500">
-                  Nenhuma nota encontrada.
-                </p>
+                <div className="rounded-[4px] border border-white/10 bg-[#080a0a] p-6 text-center">
+                  <p className="text-xs text-neutral-500">
+                    Nenhuma nota encontrada.
+                  </p>
+                </div>
               ) : (
                 filteredNotes.map((n) => {
                   const isActive = activeNote?.id === n.id;
                   const isLatest = n.id === latestId;
                   const itemTitle =
                     lang === "pt" ? translationsByGid[n.id]?.titlePt || n.title : n.title;
+
                   return (
                     <button
                       key={n.id}
                       type="button"
                       onClick={() => selectPatch(n.id)}
-                      className={`w-full text-left rounded-[5px] border p-2.5 transition-colors cursor-pointer space-y-1 ${
+                      className={`group relative w-full text-left rounded-[3px_6px_3px_5px] border p-2.5 transition-all cursor-pointer space-y-1.5 ${
                         isActive
-                          ? "border-amber-500/60 bg-amber-500/12"
-                          : "border-neutral-800/80 bg-[#070908]/80 hover:border-neutral-700 hover:bg-neutral-900/70"
+                          ? "border-amber-500/60 border-l-[3px] border-l-amber-400 bg-gradient-to-r from-amber-500/[0.14] via-[#0d1110] to-[#070908] shadow-[inset_0_0_16px_rgba(245,158,11,0.12),0_4px_16px_rgba(0,0,0,0.5)]"
+                          : "border-white/[0.08] bg-[#080b0a]/90 hover:border-white/20 hover:bg-[#0c100f] shadow-[0_2px_8px_rgba(0,0,0,0.35)]"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[10px] text-neutral-400">
-                          {formatShortDate(n.publishedAt)}
-                        </span>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          {isActive && (
+                            <span
+                              aria-hidden
+                              className="h-1.5 w-1.5 shrink-0 rotate-45 rounded-[1px] bg-amber-400 shadow-[0_0_6px_rgba(245,158,11,0.8)]"
+                            />
+                          )}
+                          <span className="font-mono text-[10px] text-neutral-400">
+                            {formatShortDate(n.publishedAt)}
+                          </span>
+                        </div>
+
                         {isLatest && (
-                          <span className="rounded-[3px] border border-amber-400/50 bg-amber-500/20 px-1.5 py-0.5 font-deadlock text-[9px] font-black uppercase tracking-wider text-amber-200">
+                          <span className="-skew-x-6 shrink-0 rounded-[3px] border border-amber-400/60 bg-amber-500/25 px-1.5 py-0.5 font-deadlock text-[8.5px] font-black uppercase tracking-wider text-amber-200 shadow-[0_0_10px_rgba(245,158,11,0.3)]">
                             Mais recente
                           </span>
                         )}
                       </div>
+
                       <p
-                        className={`text-xs font-bold leading-snug line-clamp-2 ${
-                          isActive ? "text-amber-300" : "text-[#f4efe6]"
+                        className={`text-xs leading-snug line-clamp-2 transition-colors ${
+                          isActive
+                            ? "font-black text-amber-300 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]"
+                            : "font-semibold text-neutral-200 group-hover:text-white"
                         }`}
                       >
                         {itemTitle}
-                      </p>
-                      <p className="text-[10px] text-neutral-500">
-                        por {n.author}
                       </p>
                     </button>
                   );
@@ -1823,7 +1888,17 @@ export default function PatchNotesClient({
           {activeNote && (
             <article className="min-w-0 space-y-6">
               {/* CABEÇALHO EDITORIAL + BANNER OPCIONAL */}
-              <div className="relative overflow-hidden rounded-[5px] border border-white/12 bg-[#060807]/95 shadow-[0_18px_40px_rgba(0,0,0,0.65)]">
+              <div className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_10px_3px_8px] border border-amber-500/25 border-l-[3px] border-l-amber-400 bg-gradient-to-br from-amber-500/[0.08] via-[#090c0b] to-[#050706] shadow-[inset_0_0_32px_rgba(0,0,0,0.65),0_18px_40px_rgba(0,0,0,0.65)]">
+                {/* Luz ambiente superior */}
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(245,158,11,0.12),transparent_60%)]"
+                />
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-amber-400/80 via-white/15 to-transparent"
+                />
+
                 {activeNote.heroImage && (
                   <div className="relative h-44 sm:h-60 w-full overflow-hidden border-b border-white/10">
                     <img
@@ -1835,60 +1910,61 @@ export default function PatchNotesClient({
                   </div>
                 )}
 
-                <div className={`dl-noise dl-halftone relative p-5 sm:p-7 space-y-5 ${activeNote.heroImage ? "-mt-10 sm:-mt-14" : ""}`}>
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-500/60 to-transparent"
-                  />
+                <div className={`relative p-5 sm:p-7 space-y-5 ${activeNote.heroImage ? "-mt-10 sm:-mt-14" : ""}`}>
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                    <div className="flex flex-wrap items-center gap-2.5 text-[11px]">
                       {activeNote.id === latestId && (
-                        <span className="rounded-[4px] border border-amber-400/60 bg-amber-500/20 px-2.5 py-1 font-deadlock text-[11px] font-black uppercase tracking-wider text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.25)]">
-                          Mais recente
+                        <span className="-skew-x-6 inline-flex items-center gap-1 rounded-[3px] border border-amber-400/60 bg-amber-500/20 px-2.5 py-1 font-deadlock text-[11px] font-black uppercase tracking-wider text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.25)]">
+                          <span className="skew-x-6">Mais recente</span>
                         </span>
                       )}
                       <span
-                        className={`rounded-[4px] border px-2.5 py-1 font-deadlock text-[11px] font-black uppercase tracking-wider ${
+                        className={`-skew-x-6 inline-flex items-center rounded-[3px] border px-2.5 py-1 font-deadlock text-[11px] font-black uppercase tracking-wider shadow-sm ${
                           activeNote.category === "balance"
-                            ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                            : "border-sky-500/40 bg-sky-500/10 text-sky-300"
+                            ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-300"
+                            : "border-sky-500/40 bg-sky-500/12 text-sky-300"
                         }`}
                       >
-                        {activeNote.category === "balance" ? "Atualização / Balance" : "Anúncio Oficial"}
+                        <span className="skew-x-6">
+                          {activeNote.category === "balance" ? "Atualização / Balance" : "Anúncio Oficial"}
+                        </span>
                       </span>
-                      <span className="font-mono text-neutral-400">
-                        {formatFullDate(activeNote.publishedAt)}
-                      </span>
+                      <div className="flex items-center gap-1.5 font-mono text-xs text-neutral-300 bg-black/40 border border-white/10 px-2.5 py-0.5 rounded-[3px]">
+                        <svg aria-hidden viewBox="0 0 16 16" className="h-3 w-3 text-amber-400" fill="currentColor">
+                          <path d="M4 1.75C4 .995 4.595.4 5.35.4h5.3c.755 0 1.35.595 1.35 1.35v.65h1.25c.966 0 1.75.784 1.75 1.75v8.5a1.75 1.75 0 0 1-1.75 1.75H2.75A1.75 1.75 0 0 1 1 12.65v-8.5C1 3.184 1.784 2.4 2.75 2.4H4v-.65Zm1.5.65h5v-.65a.15.15 0 0 0-.15-.15h-4.7a.15.15 0 0 0-.15.15v.65ZM2.5 5.5v7.15c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V5.5H2.5Z" />
+                        </svg>
+                        <span>{formatFullDate(activeNote.publishedAt)}</span>
+                      </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      {isDelayedTranslating && (
-                        <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 text-[11px] font-bold text-amber-300">
-                          <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
-                          <span>
-                            {lang === "pt" ? "Traduzindo..." : "Classificando..."}
-                          </span>
-                        </span>
-                      )}
                       {lang === "pt" && activeFailed && (
-                        <span className="rounded-[4px] border border-rose-500/30 bg-rose-500/10 px-2 py-1 text-[11px] font-medium text-rose-300">
+                        <span className="rounded-[3px] border border-rose-500/30 bg-rose-500/10 px-2 py-1 text-[11px] font-medium text-rose-300">
                           Tradução indisponível (EN)
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <h2 className="font-deadlock text-3xl sm:text-5xl font-black uppercase italic leading-[1.05] tracking-tight text-[#f4efe6] drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]">
+                  <h2 className="font-deadlock text-3xl sm:text-5xl font-black uppercase italic leading-[1.05] tracking-tight text-[#f4efe6] drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
                     {activeDisplayTitle.replace(/\s*[-–—]\s*\d{1,2}\/\d{1,2}\/\d{4}\s*$/, "")}
                   </h2>
-                  <div className="h-px w-full bg-gradient-to-r from-amber-500/70 via-amber-500/20 to-transparent" />
 
-                  <div className="flex flex-wrap items-center gap-2">
-                  <div className="relative min-w-[240px] flex-1">
+                  {/* Divisor com Losango Âmbar */}
+                  <div className="flex items-center gap-2">
+                    <span
+                      aria-hidden
+                      className="h-2 w-2 shrink-0 rotate-45 rounded-[1px] bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.8)]"
+                    />
+                    <div className="h-px flex-1 bg-gradient-to-r from-amber-500/70 via-amber-500/20 to-transparent" />
+                  </div>
+
+                  {/* Campo de Filtro Interno */}
+                  <div className="group/search relative min-w-[240px] flex-1">
                     <svg
                       aria-hidden
                       viewBox="0 0 24 24"
-                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-500"
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-500 transition-colors group-focus-within/search:text-amber-400"
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="2.2"
@@ -1903,7 +1979,7 @@ export default function PatchNotesClient({
                       value={noteSearch}
                       onChange={(e) => setNoteSearch(e.target.value)}
                       placeholder="Filtrar linhas, heróis ou itens nesta atualização..."
-                      className="w-full rounded-[5px] border border-neutral-700/80 bg-[#070807]/90 py-2.5 pl-9 pr-8 text-sm text-[#f4efe6] placeholder:text-neutral-500 outline-none transition-shadow focus:border-amber-500/70 focus:shadow-[0_0_0_3px_rgba(245,158,11,0.12)]"
+                      className="w-full rounded-[5px] border border-neutral-700/80 bg-black/60 py-2.5 pl-9 pr-8 text-sm text-[#f4efe6] placeholder:text-neutral-500 outline-none transition-all shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] focus:border-amber-500/70 focus:shadow-[0_0_0_3px_rgba(245,158,11,0.12)]"
                     />
                     {noteSearch && (
                       <button
@@ -1917,7 +1993,6 @@ export default function PatchNotesClient({
                         </svg>
                       </button>
                     )}
-                  </div>
                   </div>
 
                   {showHighlights && (
@@ -2072,13 +2147,7 @@ export default function PatchNotesClient({
 
                           <div
                             className={`grid grid-cols-1 ${
-                              !hasBoth
-                                ? ""
-                                : band.heroes.length > band.itemsCount * 1.25
-                                  ? "xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]"
-                                  : band.itemsCount > band.heroes.length * 1.25
-                                    ? "xl:grid-cols-[minmax(0,1fr)_minmax(0,1.55fr)]"
-                                    : "xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"
+                              hasBoth ? "xl:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]" : ""
                             }`}
                           >
                             {band.heroes.length > 0 && (
@@ -2089,7 +2158,7 @@ export default function PatchNotesClient({
                                     : ""
                                 }`}
                               >
-                                <div className="flex flex-wrap gap-2.5">
+                                <div className={`grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-2.5 ${hasBoth ? "xl:grid-cols-5" : ""}`}>
                                   {band.heroes.map((entry) => {
                                     const imgUrl =
                                       band.kind === "buff"
@@ -2146,7 +2215,7 @@ export default function PatchNotesClient({
                                                   src={heroBg}
                                                   alt=""
                                                   fill
-                                                  sizes="96px"
+                                                  sizes="140px"
                                                   draggable={false}
                                                   className="object-cover opacity-90"
                                                 />
@@ -2168,7 +2237,7 @@ export default function PatchNotesClient({
                                           </div>
                                         </div>
 
-                                        <p className="mt-1.5 min-h-[2.3em] px-0.5 text-center text-[11px] font-semibold leading-[1.15] text-neutral-100 origin-top transition-[transform,color] duration-150 ease-out group-hover:scale-105 group-hover:text-amber-300 line-clamp-2">
+                                        <p className="mt-1.5 px-0.5 text-center text-[11px] font-semibold leading-[1.15] text-neutral-100 origin-top transition-[transform,color] duration-150 ease-out group-hover:scale-105 group-hover:text-amber-300 line-clamp-2">
                                           {entry.name}
                                         </p>
                                       </HighlightTileBox>
@@ -2202,7 +2271,7 @@ export default function PatchNotesClient({
 
                             {band.itemsCount > 0 && (
                               <div className="p-3.5 sm:p-4 bg-[#040505]/50 rounded-b-[4px] xl:rounded-bl-none">
-                                <div className="flex flex-wrap gap-2.5">
+                                <div className={`grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-2.5 ${hasBoth ? "xl:grid-cols-3" : ""}`}>
                                   {slotOrder.flatMap((slot) => {
                                     const slotStyle = SLOT_META[slot];
                                     return band.itemsBySlot[slot].map(({ item: it, previews, counters }) => {
@@ -2253,7 +2322,7 @@ export default function PatchNotesClient({
                                               </div>
                                             </div>
 
-                                            <p className="mt-1.5 min-h-[2.3em] px-0.5 text-center text-[11px] font-semibold leading-[1.15] text-neutral-100 origin-top transition-[transform,color] duration-150 ease-out group-hover:scale-105 group-hover:text-amber-300 line-clamp-2">
+                                            <p className="mt-1.5 px-0.5 text-center text-[11px] font-semibold leading-[1.15] text-neutral-100 origin-top transition-[transform,color] duration-150 ease-out group-hover:scale-105 group-hover:text-amber-300 line-clamp-2">
                                               {itemLabel}
                                             </p>
                                           </HighlightTileBox>
@@ -2293,15 +2362,30 @@ export default function PatchNotesClient({
                       return (
                         <blockquote
                           key={`q-${idx}`}
-                          className="dl-noise dl-halftone relative overflow-hidden rounded-[5px] border border-white/12 border-l-2 border-l-amber-500/75 bg-[#070908]/95 px-6 py-5 shadow-[0_10px_28px_rgba(0,0,0,0.4)]"
+                          className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_10px_3px_8px] border border-amber-500/35 border-l-[3px] border-l-amber-400 bg-gradient-to-br from-amber-500/[0.11] via-[#0c100e] to-[#060807] px-6 py-5 sm:px-7 sm:py-6 shadow-[inset_0_0_36px_rgba(0,0,0,0.65),0_16px_38px_rgba(0,0,0,0.65)]"
                         >
+                          {/* Luz ambiente e brilhos horizontais */}
+                          <div
+                            aria-hidden
+                            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(245,158,11,0.15),transparent_60%)]"
+                          />
+                          <div
+                            aria-hidden
+                            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-amber-400/80 via-white/20 to-transparent"
+                          />
+                          <div
+                            aria-hidden
+                            className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-amber-500/25 to-transparent"
+                          />
+
+                          {/* Aspas gigantes decorativas e texto principal */}
                           <span
                             aria-hidden
-                            className="pointer-events-none absolute left-2.5 top-1 font-serif text-4xl leading-none text-amber-500/30"
+                            className="pointer-events-none absolute left-3 top-2 font-serif text-5xl sm:text-6xl leading-none text-amber-500/20 select-none"
                           >
                             &ldquo;
                           </span>
-                          <div className="relative space-y-2 pl-4 pr-4 text-sm sm:text-[15px] italic leading-relaxed text-neutral-200">
+                          <div className="relative pl-4 sm:pl-5 pr-4 text-[15px] sm:text-base italic leading-relaxed text-[#f4efe6]/95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)] space-y-2">
                             {node.blocks.map((qb, qIdx) => {
                               if (qb.type !== "bullet" && qb.type !== "paragraph") return null;
                               const plain = getRunsPlainText(qb.runs);
@@ -2317,7 +2401,7 @@ export default function PatchNotesClient({
                           </div>
                           <span
                             aria-hidden
-                            className="pointer-events-none absolute bottom-1 right-3 font-serif text-4xl leading-none text-amber-500/30"
+                            className="pointer-events-none absolute bottom-2 right-4 font-serif text-5xl sm:text-6xl leading-none text-amber-500/20 select-none"
                           >
                             &rdquo;
                           </span>
@@ -2393,9 +2477,13 @@ export default function PatchNotesClient({
                       return (
                         <div
                           key={`p-${idx}`}
-                          className="dl-noise dl-halftone relative overflow-hidden rounded-[5px] border border-neutral-800/80 bg-[#0a0d0c] px-5 py-4 space-y-1.5"
+                          className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_8px_3px_6px] border border-amber-500/20 border-l-[3px] border-l-amber-500/65 bg-gradient-to-b from-amber-500/[0.04] via-[#0a0d0c] to-[#060807] px-5 py-4 shadow-[inset_0_0_24px_rgba(0,0,0,0.55),0_10px_28px_rgba(0,0,0,0.5)] space-y-1.5"
                         >
-                          <p className="text-sm leading-relaxed text-neutral-300">
+                          <div
+                            aria-hidden
+                            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-amber-500/50 via-white/12 to-transparent"
+                          />
+                          <p className="relative text-sm leading-relaxed text-neutral-200/95">
                             {pt
                               ? renderStatTransitions(pt, highlight)
                               : renderRuns(node.block.runs, highlight)}
@@ -2954,18 +3042,32 @@ export default function PatchNotesClient({
                         firstPt && colonPt > 1 && colonPt <= 36
                           ? firstPt.slice(0, colonPt).trim()
                           : node.topic;
+                      const topicCount = node.entries.length;
 
                       return (
                         <section
                           key={`topic-${node.topic}-${idx}`}
-                          className="dl-noise dl-halftone relative overflow-hidden rounded-[5px] border border-white/12 bg-[#0a0d0c] shadow-[0_10px_28px_rgba(0,0,0,0.4)]"
+                          className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_8px_3px_6px] border border-amber-500/25 border-l-[3px] border-l-amber-500/75 bg-gradient-to-b from-amber-500/[0.06] via-[#0a0d0c] to-[#060807] shadow-[inset_0_0_32px_rgba(0,0,0,0.6),0_14px_34px_rgba(0,0,0,0.65)]"
                         >
-                          <div className="border-b border-white/10 px-5 py-3">
-                            <h4 className="font-deadlock text-sm sm:text-base font-black uppercase tracking-wider text-amber-300">
-                              {renderHighlightedText(displayTopic, highlight)}
-                            </h4>
+                          <div
+                            aria-hidden
+                            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-amber-500/65 via-white/15 to-transparent"
+                          />
+                          <div className="relative flex items-center justify-between gap-3 border-b border-white/[0.08] bg-gradient-to-r from-amber-500/[0.08] via-white/[0.02] to-transparent px-5 py-3">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span
+                                aria-hidden
+                                className="h-3.5 w-1 shrink-0 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]"
+                              />
+                              <h4 className="truncate font-deadlock text-sm sm:text-base font-black uppercase tracking-wider text-[#f4efe6]">
+                                {renderHighlightedText(displayTopic, highlight)}
+                              </h4>
+                            </div>
+                            <span className="shrink-0 font-deadlock text-[10px] font-black tracking-wider uppercase text-neutral-300 bg-black/70 border border-white/12 px-2 py-0.5 rounded-[3px] shadow-inner">
+                              {topicCount} {topicCount === 1 ? "alteração" : "alterações"}
+                            </span>
                           </div>
-                          <ul className="space-y-2 px-5 py-4">
+                          <ul className="relative space-y-1 px-5 py-4">
                             {node.entries.map((entry, eIdx) => {
                               const ptFull = translateText(entry.originalPlain);
                               const ptText = ptFull
@@ -2980,16 +3082,18 @@ export default function PatchNotesClient({
                               return (
                                 <li
                                   key={eIdx}
-                                  className={`flex items-start gap-2.5 text-sm leading-relaxed text-neutral-300 ${
-                                    entry.nested ? "pl-6 text-[13px] text-neutral-400" : ""
+                                  className={`group flex items-start gap-3 text-sm leading-relaxed text-neutral-200/95 transition-colors hover:bg-white/[0.03] px-2 py-1.5 -mx-2 rounded-[4px] ${
+                                    entry.nested ? "pl-8 text-[13px] text-neutral-400" : ""
+                                  } ${
+                                    eIdx > 0 && !entry.nested ? "border-t border-white/[0.04]" : ""
                                   }`}
                                 >
                                   <span
                                     aria-hidden
-                                    className={`mt-2 shrink-0 rounded-full ${
+                                    className={`shrink-0 rotate-45 rounded-[1px] ${
                                       entry.nested
-                                        ? "h-1.5 w-1.5 border border-neutral-500 bg-transparent"
-                                        : "h-1.5 w-1.5 bg-amber-500/80"
+                                        ? "mt-[8px] h-1.5 w-1.5 border border-amber-400/50 bg-transparent"
+                                        : "mt-[7px] h-2 w-2 border border-amber-200/40 bg-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.55)] transition-transform group-hover:scale-125"
                                     }`}
                                   />
                                   <div className="min-w-0 flex-1 space-y-1">
@@ -3008,28 +3112,34 @@ export default function PatchNotesClient({
                       );
                     }
 
-                    // bullet-panel: grupo de bullets gerais soltos em painel limpo
+                    // bullet-panel: grupo de bullets gerais em painel tático
                     return (
                       <div
                         key={`bp-${idx}`}
-                        className="dl-noise dl-halftone relative overflow-hidden rounded-[5px] border border-neutral-800/90 bg-[#0a0d0c] px-5 py-4"
+                        className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_8px_3px_6px] border border-amber-500/25 border-l-[3px] border-l-amber-500/75 bg-gradient-to-b from-amber-500/[0.05] via-[#0a0d0c] to-[#060807] px-5 py-4 sm:px-6 sm:py-4.5 shadow-[inset_0_0_32px_rgba(0,0,0,0.6),0_14px_34px_rgba(0,0,0,0.65)]"
                       >
-                        <ul className="space-y-2.5">
+                        <div
+                          aria-hidden
+                          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-amber-500/65 via-white/15 to-transparent"
+                        />
+                        <ul className="relative space-y-1">
                           {node.entries.map((entry, eIdx) => {
                             const ptFull = translateText(entry.originalPlain);
                             return (
                               <li
                                 key={eIdx}
-                                className={`flex items-start gap-2.5 text-sm leading-relaxed text-neutral-300 ${
-                                  entry.nested ? "pl-6 text-[13px] text-neutral-400" : ""
+                                className={`group flex items-start gap-3 text-sm leading-relaxed text-neutral-200/95 transition-colors hover:bg-white/[0.03] px-2 py-1.5 -mx-2 rounded-[4px] ${
+                                  entry.nested ? "pl-8 text-[13px] text-neutral-400" : ""
+                                } ${
+                                  eIdx > 0 && !entry.nested ? "border-t border-white/[0.04]" : ""
                                 }`}
                               >
                                 <span
                                   aria-hidden
-                                  className={`mt-2 shrink-0 rounded-full ${
+                                  className={`shrink-0 rotate-45 rounded-[1px] ${
                                     entry.nested
-                                      ? "h-1.5 w-1.5 border border-neutral-500 bg-transparent"
-                                      : "h-1.5 w-1.5 bg-amber-500/80"
+                                      ? "mt-[8px] h-1.5 w-1.5 border border-amber-400/50 bg-transparent"
+                                      : "mt-[7px] h-2 w-2 border border-amber-200/40 bg-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.55)] transition-transform group-hover:scale-125"
                                   }`}
                                 />
                                 <div className="min-w-0 flex-1 space-y-1">
