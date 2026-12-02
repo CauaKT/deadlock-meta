@@ -19,7 +19,15 @@ import { getHeroAbilities } from "./actions";
 import DeadlockLoadingLogo from "@/components/ui/DeadlockLoadingLogo";
 import { getPatchNoteTranslation } from "@/lib/backend/client";
 import type { PatchNoteTranslationResponse } from "@/lib/backend/types";
-import { getPatchStatIcon, PATCH_TEXTURES, SLOT_META } from "@/lib/data/config";
+import {
+  getPatchStatIcon,
+  getPatchTopicVisual,
+  PATCH_TEXTURES,
+  SLOT_META,
+  type PatchTopicVisual,
+} from "@/lib/data/config";
+import { exportPatchHighlightsToPng } from "./exportPatchHighlightsPng";
+
 import type {
   PatchHeroAbilityRef,
   PatchNoteBlock,
@@ -798,6 +806,11 @@ export default function PatchNotesClient({
   >(() => initialTranslations ?? {});
   const [failedGids, setFailedGids] = useState<Record<string, boolean>>({});
   const [delayedLoadingGid, setDelayedLoadingGid] = useState<string | null>(null);
+  const [isExportingHighlights, setIsExportingHighlights] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+
 
   const [activeAbility, setActiveAbility] = useState<{
     hero: PatchHeroRef;
@@ -814,6 +827,22 @@ export default function PatchNotesClient({
     id: string;
     token: number;
   } | null>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    // @ts-ignore
+    window.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      // @ts-ignore
+      window.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [menuOpen]);
+
   const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearCardHighlight = () => {
@@ -874,6 +903,47 @@ export default function PatchNotesClient({
       }, totalDelay);
     }
   };
+
+  const handleExportHighlights = async () => {
+    if (!activeNote || isExportingHighlights) return;
+    setIsExportingHighlights(true);
+    try {
+      const dateLabel = formatFullDate(activeNote.publishedAt);
+      const patchTitle = activeDisplayTitle.replace(/\s*[-–—]\s*\d{1,2}\/\d{1,2}\/\d{4}\s*$/, "");
+
+      await exportPatchHighlightsToPng({
+        patchTitle,
+        dateLabel,
+        bands: patchHighlights.bands.map((b) => ({
+          kind: b.kind,
+          title: b.title,
+          items: Object.values(b.itemsBySlot).flat().map(it => ({
+            className: it.item.className,
+            name: it.item.nameEn,
+            imageUrl: it.item.image,
+            slot: it.item.slot
+          })),
+          heroes: b.heroes.map((h) => ({
+            id: h.hero?.id ?? 0,
+            name: h.name,
+            imageUrl:
+              b.kind === "buff"
+                ? (h.hero?.gloatImage ?? h.hero?.portrait ?? h.hero?.image)
+                : b.kind === "nerf"
+                  ? (h.hero?.critImage ?? h.hero?.portrait ?? h.hero?.image)
+                  : (h.hero?.portrait ?? h.hero?.image),
+            bgUrl: h.hero?.bg,
+            rgb: h.hero?.rgb,
+          })),
+        })),
+      });
+    } catch (err) {
+      console.error("Falha ao exportar destaques:", err);
+    } finally {
+      setIsExportingHighlights(false);
+    }
+  };
+
 
   const closeAbilityTooltip = () => {
     if (abilityCloseTimerRef.current) {
@@ -1938,11 +2008,94 @@ export default function PatchNotesClient({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      {lang === "pt" && activeFailed && (
-                        <span className="rounded-[3px] border border-rose-500/30 bg-rose-500/10 px-2 py-1 text-[11px] font-medium text-rose-300">
-                          Tradução indisponível (EN)
-                        </span>
-                      )}
+                      <div className="relative" ref={menuRef}>
+                          <button
+                            type="button"
+                            onClick={() => setMenuOpen(!menuOpen)}
+                            title="Mais opções"
+                            aria-label="Mais opções"
+                            className={`flex h-8 w-8 items-center justify-center rounded-full border transition-all cursor-pointer ${
+                              menuOpen
+                                ? "border-amber-500 bg-amber-500/15 text-amber-400"
+                                : "border-transparent text-white/90 hover:bg-white/10 hover:text-white"
+                            }`}
+                          >
+                            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                              <circle cx="12" cy="5" r="1.2" fill="currentColor" stroke="none" />
+                              <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
+                              <circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none" />
+                            </svg>
+                          </button>
+
+                            <div 
+                              className={`absolute right-0 top-full z-40 mt-2 w-48 origin-top-right overflow-hidden rounded-[8px] border border-neutral-800 bg-[#0c100f]/98 shadow-[0_12px_32px_rgba(0,0,0,0.85)] backdrop-blur-md transition-all duration-200 ease-out ${
+                                menuOpen 
+                                  ? "translate-y-0 scale-100 opacity-100 pointer-events-auto" 
+                                  : "-translate-y-2 scale-95 opacity-0 pointer-events-none"
+                              }`}
+                            >
+                              <div className="p-1.5 space-y-0.5">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    copyShareLink();
+                                    setMenuOpen(false);
+                                  }}
+                                  className="flex w-full items-center gap-2.5 rounded-[4px] px-2.5 py-2 text-left text-[11px] font-black uppercase tracking-wider text-neutral-300 transition-colors hover:bg-white/5 hover:text-white cursor-pointer"
+                                >
+                                  {copied ? (
+                                    <svg viewBox="0 0 24 24" className="h-4 w-4 text-emerald-400" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                      <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                  ) : (
+                                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                                    </svg>
+                                  )}
+                                  <span>{copied ? "Link Copiado!" : "Copiar Link"}</span>
+                                </button>
+
+                                {patchHighlights.bands.length > 0 && !isWaitingPt && (
+                                  <button
+                                  type="button"
+                                  disabled={isExportingHighlights}
+                                  onClick={() => {
+                                    handleExportHighlights();
+                                    setMenuOpen(false);
+                                  }}
+                                  className="flex w-full items-center gap-2.5 rounded-[4px] px-2.5 py-2 text-left text-[11px] font-black uppercase tracking-wider text-neutral-300 transition-colors hover:bg-white/5 hover:text-white disabled:opacity-50 cursor-pointer"
+                                >
+                                  {isExportingHighlights ? (
+                                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-neutral-500/30 border-t-amber-400" />
+                                  ) : (
+                                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+                                    </svg>
+                                  )}
+                                  <span>{isExportingHighlights ? "Gerando..." : "Baixar Imagem"}</span>
+                                </button>
+                              )}
+
+                              <div className="my-1 border-t border-white/10" />
+
+                              <a
+                                href={activeNote.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => setMenuOpen(false)}
+                                className="flex w-full items-center gap-2.5 rounded-[4px] px-2.5 py-2 text-left text-[11px] font-black uppercase tracking-wider text-neutral-300 transition-colors hover:bg-white/5 hover:text-white cursor-pointer"
+                              >
+                                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                  <polyline points="15 3 21 3 21 9" />
+                                  <line x1="10" y1="14" x2="21" y2="3" />
+                                </svg>
+                                <span>Abrir na Steam</span>
+                              </a>
+                            </div>
+                          </div>
+                        </div>
                     </div>
                   </div>
 
@@ -2120,29 +2273,22 @@ export default function PatchNotesClient({
                             className={`pointer-events-none absolute inset-0 -z-10 rounded-[5px] ${band.fadeClass}`}
                           />
                           <div
-                            className={`relative isolate flex items-center justify-between gap-2 rounded-t-[4px] border-b px-3.5 py-2 ${band.headerClass}`}
+                            className={`relative isolate flex items-center gap-2 rounded-t-[4px] border-b px-3.5 py-2 ${band.headerClass}`}
                           >
-                            <div className="flex items-center gap-2">
-                              <span
-                                aria-hidden
-                                className="pointer-events-none absolute inset-0 -z-10 rounded-t-[4px] bg-current opacity-20"
-                                style={{
-                                  WebkitMaskImage: `url(${PATCH_TEXTURES.bandHeader})`,
-                                  maskImage: `url(${PATCH_TEXTURES.bandHeader})`,
-                                  WebkitMaskSize: "100% 100%",
-                                  maskSize: "100% 100%",
-                                }}
-                              />
-                              <WikiChangeIcon kind={band.kind} className="h-3.5 w-3.5" />
-                              <h4 className="font-deadlock text-sm font-black uppercase italic tracking-wider">
-                                {band.title}
-                              </h4>
-                            </div>
-                            <span className="text-[11px] font-bold opacity-85">
-                              {band.heroes.length > 0 ? `${band.heroes.length} heróis` : ""}
-                              {hasBoth ? " • " : ""}
-                              {band.itemsCount > 0 ? `${band.itemsCount} itens` : ""}
-                            </span>
+                            <span
+                              aria-hidden
+                              className="pointer-events-none absolute inset-0 -z-10 rounded-t-[4px] bg-current opacity-20"
+                              style={{
+                                WebkitMaskImage: `url(${PATCH_TEXTURES.bandHeader})`,
+                                maskImage: `url(${PATCH_TEXTURES.bandHeader})`,
+                                WebkitMaskSize: "100% 100%",
+                                maskSize: "100% 100%",
+                              }}
+                            />
+                            <WikiChangeIcon kind={band.kind} className="h-3.5 w-3.5" />
+                            <h4 className="font-deadlock text-sm font-black uppercase italic tracking-wider">
+                              {band.title}
+                            </h4>
                           </div>
 
                           <div
@@ -3044,30 +3190,151 @@ export default function PatchNotesClient({
                           : node.topic;
                       const topicCount = node.entries.length;
 
+                      const topicVisual = getPatchTopicVisual(node.topic, displayTopic);
+                      const topicAccent = topicVisual?.accent ?? "#f59e0b";
+                      const topicGlow = topicVisual?.glow ?? "rgba(245, 158, 11, 0.45)";
+
                       return (
                         <section
                           key={`topic-${node.topic}-${idx}`}
+                          style={{
+                            borderLeftColor: topicAccent,
+                            borderColor: topicVisual
+                              ? `color-mix(in srgb, ${topicAccent} 35%, rgba(255,255,255,0.08))`
+                              : undefined,
+                          }}
                           className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_8px_3px_6px] border border-amber-500/25 border-l-[3px] border-l-amber-500/75 bg-gradient-to-b from-amber-500/[0.06] via-[#0a0d0c] to-[#060807] shadow-[inset_0_0_32px_rgba(0,0,0,0.6),0_14px_34px_rgba(0,0,0,0.65)]"
                         >
+                          {/* Luz ambiente temática de fundo */}
+                          {topicVisual && (
+                            <div
+                              aria-hidden
+                              className="pointer-events-none absolute inset-0 -z-10"
+                              style={{
+                                background: `radial-gradient(circle at 92% 30%, ${topicGlow}, transparent 65%)`,
+                              }}
+                            />
+                          )}
+
+                          {/* Arte de fundo com fade à direita */}
+                          {topicVisual?.imageUrl && (
+                            <div
+                              aria-hidden
+                              className={`pointer-events-none absolute inset-y-0 right-0 z-0 flex w-40 sm:w-60 md:w-72 items-center justify-end overflow-hidden transition-opacity duration-300 ${
+                                topicVisual.key === "mid-boss" ? "opacity-65 sm:opacity-75" : "opacity-30 sm:opacity-40"
+                              }`}
+                              style={{
+                                WebkitMaskImage:
+                                  "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.35) 28%, rgba(0,0,0,0.9) 65%, black 100%)",
+                                maskImage:
+                                  "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.35) 28%, rgba(0,0,0,0.9) 65%, black 100%)",
+                              }}
+                            >
+                              <img
+                                src={
+                                  topicVisual.key === "mid-boss"
+                                    ? "https://cdn.deadlock.wiki/Midboss.png"
+                                    : topicVisual.imageUrl
+                                }
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                                onError={(e) => {
+                                  e.currentTarget.style.display = "none";
+                                }}
+                                className={`h-full w-auto object-contain object-right drop-shadow-[0_8px_24px_rgba(0,0,0,0.95)] brightness-110 contrast-105 ${
+                                  topicVisual.key === "mid-boss" ? "max-h-[250px] scale-100 translate-x-4 translate-y-0 object-center" : "max-h-[190px]"
+                                }`}
+                              />
+                            </div>
+                          )}
+
+                          {/* Ícone mascarado (Melee) com fade à direita caso não tenha imageUrl */}
+                          {!topicVisual?.imageUrl && topicVisual?.iconUrl && (
+                            <div
+                              aria-hidden
+                              className="pointer-events-none absolute inset-y-0 right-2 z-0 flex w-32 sm:w-44 items-center justify-end overflow-hidden opacity-20 sm:opacity-25"
+                              style={{
+                                WebkitMaskImage:
+                                  "linear-gradient(to right, transparent 0%, black 70%)",
+                                maskImage:
+                                  "linear-gradient(to right, transparent 0%, black 70%)",
+                              }}
+                            >
+                              <span
+                                className="h-24 w-24 sm:h-32 sm:w-32 shrink-0"
+                                style={{
+                                  backgroundColor: topicAccent,
+                                  WebkitMaskImage: `url(${topicVisual.iconUrl})`,
+                                  maskImage: `url(${topicVisual.iconUrl})`,
+                                  WebkitMaskRepeat: "no-repeat",
+                                  maskRepeat: "no-repeat",
+                                  WebkitMaskPosition: "center right",
+                                  maskPosition: "center right",
+                                  WebkitMaskSize: "contain",
+                                  maskSize: "contain",
+                                }}
+                              />
+                            </div>
+                          )}
+
                           <div
                             aria-hidden
-                            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-amber-500/65 via-white/15 to-transparent"
+                            className="pointer-events-none absolute inset-x-0 top-0 h-px"
+                            style={{
+                              background: `linear-gradient(90deg, ${topicAccent} 0%, rgba(255,255,255,0.15) 45%, transparent 85%)`,
+                            }}
                           />
-                          <div className="relative flex items-center justify-between gap-3 border-b border-white/[0.08] bg-gradient-to-r from-amber-500/[0.08] via-white/[0.02] to-transparent px-5 py-3">
+                          <div className="relative z-[1] flex items-center justify-between gap-3 border-b border-white/[0.08] bg-gradient-to-r from-amber-500/[0.08] via-white/[0.02] to-transparent px-5 py-3">
                             <div className="flex items-center gap-2.5 min-w-0">
                               <span
                                 aria-hidden
-                                className="h-3.5 w-1 shrink-0 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]"
+                                className="h-3.5 w-1 shrink-0 rounded-full shadow-[0_0_8px_currentColor]"
+                                style={{ backgroundColor: topicAccent, color: topicAccent }}
                               />
+
+                              {/* Mini-emblema / Indicador no cabeçalho (para Mid-Boss também, igual aos outros tópicos) */}
+                              {topicVisual && (
+                                <div
+                                  className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-[4px] border bg-black/80 shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
+                                  style={{
+                                    borderColor: `color-mix(in srgb, ${topicAccent} 65%, rgba(255,255,255,0.2))`,
+                                    boxShadow: `0 0 10px color-mix(in srgb, ${topicAccent} 30%, transparent)`,
+                                  }}
+                                >
+                                  {topicVisual.imageUrl ? (
+                                    <img
+                                      src={topicVisual.imageUrl}
+                                      alt={topicVisual.label}
+                                      loading="lazy"
+                                      decoding="async"
+                                      className="h-full w-full object-cover object-center p-0.5"
+                                    />
+                                  ) : topicVisual.iconUrl ? (
+                                    <span
+                                      className="h-4 w-4 shrink-0"
+                                      style={{
+                                        backgroundColor: topicAccent,
+                                        WebkitMaskImage: `url(${topicVisual.iconUrl})`,
+                                        maskImage: `url(${topicVisual.iconUrl})`,
+                                        WebkitMaskRepeat: "no-repeat",
+                                        maskRepeat: "no-repeat",
+                                        WebkitMaskPosition: "center",
+                                        maskPosition: "center",
+                                        WebkitMaskSize: "contain",
+                                        maskSize: "contain",
+                                      }}
+                                    />
+                                  ) : null}
+                                </div>
+                              )}
+
                               <h4 className="truncate font-deadlock text-sm sm:text-base font-black uppercase tracking-wider text-[#f4efe6]">
                                 {renderHighlightedText(displayTopic, highlight)}
                               </h4>
                             </div>
-                            <span className="shrink-0 font-deadlock text-[10px] font-black tracking-wider uppercase text-neutral-300 bg-black/70 border border-white/12 px-2 py-0.5 rounded-[3px] shadow-inner">
-                              {topicCount} {topicCount === 1 ? "alteração" : "alterações"}
-                            </span>
                           </div>
-                          <ul className="relative space-y-1 px-5 py-4">
+                          <ul className="relative z-[1] space-y-1 px-5 py-4">
                             {node.entries.map((entry, eIdx) => {
                               const ptFull = translateText(entry.originalPlain);
                               const ptText = ptFull

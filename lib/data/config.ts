@@ -728,6 +728,160 @@ export function getPatchStatIcon(text: string): string | null {
   return rule ? `${STAT_ICON_ROOT}/${rule.file}` : null;
 }
 
+export interface PatchTopicVisual {
+  key: string;
+  label: string;
+  accent: string;
+  glow: string;
+  iconUrl?: string;
+  imageUrl?: string;
+  badgeLabel?: string;
+}
+
+const MELEE_SVG =
+  "https://assets-bucket.deadlock-api.com/assets-api-res/icons/icons/properties/melee.svg";
+
+export const PATCH_TOPIC_VISUALS: Array<{
+  test: RegExp;
+  visual: PatchTopicVisual;
+}> = [
+  {
+    // Bênçãos Permanentes / Sinner's Sacrifice
+    test: /b[eê]n[cç][aã]o|blessing|sinner|permanent (buff|blessing)/i,
+    visual: {
+      key: "blessings",
+      label: "Bênçãos Permanentes",
+      accent: "#70f8c1",
+      glow: "rgba(112, 248, 193, 0.45)",
+      imageUrl:
+        "https://cdn.deadlock.wiki/thumb/Sinner%27s_Sacrifice_machine.png/500px-Sinner%27s_Sacrifice_machine.png",
+      badgeLabel: "Sinner's Sacrifice",
+    },
+  },
+  {
+    // Mid-Boss / Rejuvenator
+    test: /mid[- ]?boss|rejuvenator/i,
+    visual: {
+      key: "mid-boss",
+      label: "Mid-Boss",
+      accent: "#f87171",
+      glow: "rgba(248, 113, 113, 0.45)",
+      imageUrl: "https://cdn.deadlock.wiki/Rejuvenator.png",
+      badgeLabel: "Objetivo Central",
+    },
+  },
+  {
+    // Golpe Corpo a Corpo (Leve / Pesado / Aparar)
+    test: /corpo a corpo|melee|parry|aparar/i,
+    visual: {
+      key: "melee",
+      label: "Corpo a Corpo",
+      accent: "#f59e0b",
+      glow: "rgba(245, 158, 11, 0.45)",
+      iconUrl: MELEE_SVG,
+      badgeLabel: "Combate Melee",
+    },
+  },
+  {
+    // Urna de Almas
+    test: /\b(soul )?urn\b|urna/i,
+    visual: {
+      key: "urn",
+      label: "Urna de Almas",
+      accent: "#38bdf8",
+      glow: "rgba(56, 189, 248, 0.45)",
+      imageUrl:
+        "https://cdn.deadlock.wiki/thumb/Soul_Urn_Render.png/500px-Soul_Urn_Render.png",
+      badgeLabel: "Objetivo de Mapa",
+    },
+  },
+  {
+    // Andarilhos (Walkers)
+    test: /walker|andarilho/i,
+    visual: {
+      key: "walker",
+      label: "Andarilho",
+      accent: "#fbbf24",
+      glow: "rgba(251, 191, 36, 0.45)",
+      imageUrl: "https://cdn.deadlock.wiki/Walker_Icon.png",
+      badgeLabel: "Estrutura",
+    },
+  },
+  {
+    // Guardiões (Guardians)
+    test: /guardian|guardi[aã]o|guardi[oõ]es/i,
+    visual: {
+      key: "guardian",
+      label: "Guardião",
+      accent: "#fb923c",
+      glow: "rgba(251, 146, 60, 0.45)",
+      imageUrl: "https://cdn.deadlock.wiki/Guardian.png",
+      badgeLabel: "Estrutura",
+    },
+  },
+  {
+    // Patrono (Patron / Pit)
+    test: /patron|patrono/i,
+    visual: {
+      key: "patron",
+      label: "Patrono",
+      accent: "#c084fc",
+      glow: "rgba(192, 132, 252, 0.45)",
+      imageUrl:
+        "https://cdn.deadlock.wiki/thumb/Patrons.png/500px-Patrons.png",
+      badgeLabel: "Objetivo Final",
+    },
+  },
+  {
+    // Santuários (Shrines)
+    test: /shrine|santu[aá]rio/i,
+    visual: {
+      key: "shrine",
+      label: "Santuário",
+      accent: "#e879f9",
+      glow: "rgba(232, 121, 249, 0.45)",
+      imageUrl:
+        "https://cdn.deadlock.wiki/thumb/Shrines.png/500px-Shrines.png",
+      badgeLabel: "Estrutura",
+    },
+  },
+  {
+    // Tropas / Troopers
+    test: /trooper|tropa/i,
+    visual: {
+      key: "trooper",
+      label: "Tropas",
+      accent: "#a3e635",
+      glow: "rgba(163, 230, 53, 0.45)",
+      imageUrl: "https://cdn.deadlock.wiki/Trooper.png",
+      badgeLabel: "Unidades",
+    },
+  },
+  {
+    // Tirolesa / Zipline
+    test: /zipline|tirolesa/i,
+    visual: {
+      key: "zipline",
+      label: "Tirolesa",
+      accent: "#38bdf8",
+      glow: "rgba(56, 189, 248, 0.45)",
+      imageUrl:
+        "https://cdn.deadlock.wiki/thumb/Riding_zipline.png/500px-Riding_zipline.png",
+      badgeLabel: "Locomoção",
+    },
+  },
+];
+
+export function getPatchTopicVisual(
+  topicEn?: string | null,
+  topicPt?: string | null,
+): PatchTopicVisual | null {
+  const combined = `${topicEn ?? ""} ${topicPt ?? ""}`.trim();
+  if (!combined) return null;
+  const match = PATCH_TOPIC_VISUALS.find((entry) => entry.test.test(combined));
+  return match?.visual ?? null;
+}
+
 export const DEADLOCK_UI_COLORS = {
   deadlockGreen: "#69e799",
   deadlockGreenLight: "#a8ffc9",
