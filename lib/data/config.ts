@@ -728,50 +728,246 @@ export function getPatchStatIcon(text: string): string | null {
   return rule ? `${STAT_ICON_ROOT}/${rule.file}` : null;
 }
 
+export interface PatchTopicVisualVariant {
+  headerIconUrl: string;
+  imageUrl: string;
+  imageScale?: number;
+  test?: RegExp;
+}
+
 export interface PatchTopicVisual {
   key: string;
   label: string;
   accent: string;
   glow: string;
   iconUrl?: string;
+  headerIconUrl?: string;
   imageUrl?: string;
+  imageScale?: number;
+  variants?: PatchTopicVisualVariant[];
   badgeLabel?: string;
+  subjectTest?: RegExp;
 }
+
+const HAUNT_ICON_LVL1 = "https://cdn.deadlock.wiki/MapEasyCampIcon.png";
+const HAUNT_ICON_LVL2 = "https://cdn.deadlock.wiki/MapMediumCampIcon.png";
+const HAUNT_ICON_LVL3 = "https://cdn.deadlock.wiki/MapHardCampIcon.png";
 
 const MELEE_SVG =
   "https://assets-bucket.deadlock-api.com/assets-api-res/icons/icons/properties/melee.svg";
+
+const SUBJECT_PREFIX_RE =
+  /(?:(?:\b(?:the|o|a|os|as)\b)\s+)?(?:(?:\b(?:fixed|corre[çc][ãa]o|resist[êe]ncia|resistance|bounty|recompensa|dano|damage|reduction|redu[çc][ãa]o|habilidades|abilities|spawn|respawn|tempo|time|bullet|spirit|arma|bala|espiritual|valor|soul|almas|range|alcance|speed|velocidade|distance|dist[âa]ncia|radius|raio|cooldown|recarga|impact|impacto|scaling|escalonamento|increase|aumento|decrease|not|n[ãa]o|properly|adequadamente|reducing|reduziam|reduzir|error|erro|bug|issue|problema|vulnerability|vulnerabilidade|briefly|brevemente|after|ap[oó]s|being|serem|launched|lan[çc]ados|air|ar)\b)\s*(?:\b(?:to|for|of|from|em|de|das?|dos?|a|à|nas?|nos?|que|n[ãa]o|pelas?|pelos?|as?|os?|com|with|sobre|in|into|during|ao|no|na|and|e|when|quando|the|is|was|were|been|by|por)\b)?\s*)*/
+    .source;
 
 export const PATCH_TOPIC_VISUALS: Array<{
   test: RegExp;
   visual: PatchTopicVisual;
 }> = [
   {
-    // Bênçãos Permanentes / Sinner's Sacrifice
     test: /b[eê]n[cç][aã]o|blessing|sinner|permanent (buff|blessing)/i,
     visual: {
       key: "blessings",
       label: "Bênçãos Permanentes",
       accent: "#70f8c1",
       glow: "rgba(112, 248, 193, 0.45)",
-      imageUrl:
-        "https://cdn.deadlock.wiki/thumb/Sinner%27s_Sacrifice_machine.png/500px-Sinner%27s_Sacrifice_machine.png",
+      headerIconUrl: "https://cdn.deadlock.wiki/Sinner%27s_Sacrifice.png",
+      imageUrl: "/images/patch-notes/sinners-sacrifice.webp",
+      imageScale: 0.88,
       badgeLabel: "Sinner's Sacrifice",
+      subjectTest: new RegExp(
+        `^${SUBJECT_PREFIX_RE}(b[eê]n[cç][aã]o|blessing|sinner|permanent (buff|blessing))\\b`,
+        "i"
+      ),
     },
   },
   {
-    // Mid-Boss / Rejuvenator
     test: /mid[- ]?boss|rejuvenator/i,
     visual: {
       key: "mid-boss",
       label: "Mid-Boss",
-      accent: "#f87171",
-      glow: "rgba(248, 113, 113, 0.45)",
-      imageUrl: "https://cdn.deadlock.wiki/Rejuvenator.png",
+      accent: "#a855f7",
+      glow: "rgba(168, 85, 247, 0.45)",
+      headerIconUrl: "https://cdn.deadlock.wiki/Rejuvenator.png",
+      imageUrl: "/images/patch-notes/mid-boss.webp",
       badgeLabel: "Objetivo Central",
+      subjectTest: new RegExp(
+        `^${SUBJECT_PREFIX_RE}(mid[- ]?boss|rejuvenator)\\b`,
+        "i"
+      ),
     },
   },
   {
-    // Golpe Corpo a Corpo (Leve / Pesado / Aparar)
+    test: /haunted souls?|almas? assombradas?|soul orbs?/i,
+    visual: {
+      key: "haunted-souls",
+      label: "Almas Assombradas",
+      accent: "#70f8c1",
+      glow: "rgba(112, 248, 193, 0.45)",
+      headerIconUrl: "https://cdn.deadlock.wiki/Haunted_Souls.png",
+      imageUrl: "/images/patch-notes/haunted-souls-orb.webp",
+      badgeLabel: "Orbes de Alma",
+      subjectTest: new RegExp(
+        `^${SUBJECT_PREFIX_RE}(haunted souls?|almas? assombradas?|soul orbs?)\\b`,
+        "i"
+      ),
+    },
+  },
+  {
+    test: /haunts?|creep neutro|acampamento neutro/i,
+    visual: {
+      key: "haunts",
+      label: "Haunts",
+      accent: "#10f9a5",
+      glow: "rgba(16, 249, 165, 0.45)",
+      variants: [
+        // LVL 1
+        {
+          headerIconUrl: HAUNT_ICON_LVL1,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_drain_creature_weak.png",
+        },
+        {
+          headerIconUrl: HAUNT_ICON_LVL1,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_book_weak.png",
+        },
+        {
+          headerIconUrl: HAUNT_ICON_LVL1,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_plant_weak.png",
+        },
+        {
+          headerIconUrl: HAUNT_ICON_LVL1,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_specimen_weak.png",
+        },
+        // LVL 2
+        {
+          headerIconUrl: HAUNT_ICON_LVL2,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_drain_creature_normal.png",
+        },
+        {
+          headerIconUrl: HAUNT_ICON_LVL2,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_barrel_normal.png",
+        },
+        {
+          headerIconUrl: HAUNT_ICON_LVL2,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_book_normal.png",
+        },
+        {
+          headerIconUrl: HAUNT_ICON_LVL2,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_lantern_normal.png",
+        },
+        {
+          headerIconUrl: HAUNT_ICON_LVL2,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_mushroom_normal.png",
+        },
+        {
+          headerIconUrl: HAUNT_ICON_LVL2,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_plant_normal.png",
+        },
+        {
+          headerIconUrl: HAUNT_ICON_LVL2,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_specimen_normal.png",
+        },
+        {
+          headerIconUrl: HAUNT_ICON_LVL2,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_stagehand_normal.png",
+        },
+        {
+          headerIconUrl: HAUNT_ICON_LVL2,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_underground_normal.png",
+        },
+        {
+          headerIconUrl: HAUNT_ICON_LVL2,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_ct_lantern.webp",
+        },
+        // LVL 3
+        {
+          headerIconUrl: HAUNT_ICON_LVL3,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_drain_creature_strong.png",
+        },
+        {
+          headerIconUrl: HAUNT_ICON_LVL3,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_barrel_heavy.png",
+        },
+        {
+          headerIconUrl: HAUNT_ICON_LVL3,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_lantern_strong.png",
+        },
+        {
+          headerIconUrl: HAUNT_ICON_LVL3,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_mushroom_heavy.png",
+        },
+        {
+          headerIconUrl: HAUNT_ICON_LVL3,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_plant_heavy.png",
+        },
+        {
+          headerIconUrl: HAUNT_ICON_LVL3,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_stagehand_heavy.png",
+        },
+        {
+          headerIconUrl: HAUNT_ICON_LVL3,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_underground_heavy.png",
+        },
+        {
+          headerIconUrl: HAUNT_ICON_LVL3,
+          imageUrl: "https://cdn.deadlock.wiki/Neutral_ct_lantern_elite.webp",
+        },
+      ],
+      badgeLabel: "Acampamento Neutro",
+      subjectTest: new RegExp(
+        `^${SUBJECT_PREFIX_RE}(haunts?|medium haunts?|hard haunts?|denizens?)\\b`,
+        "i"
+      ),
+    },
+  },
+  {
+    test: /\b(crates?|caixas?|caixotes?|breakables?)\b/i,
+    visual: {
+      key: "crates",
+      label: "Caixas",
+      accent: "#eab308",
+      glow: "rgba(234, 179, 8, 0.45)",
+      headerIconUrl: "https://cdn.deadlock.wiki/Crate_Transparent_Render.png",
+      imageUrl: "https://cdn.deadlock.wiki/Crate_Transparent_Render.png",
+      imageScale: 1.35,
+      variants: [
+        {
+          headerIconUrl: "https://cdn.deadlock.wiki/Crate_Transparent_Render.png",
+          imageUrl: "https://cdn.deadlock.wiki/Crate_Transparent_Render.png",
+          imageScale: 1.35,
+          test: /\b(basic|b[aá]sico?s?|b[aá]sica?s?|small)\b/i,
+        },
+        {
+          headerIconUrl: "https://cdn.deadlock.wiki/Tough_Crate_Transparent_Render.png",
+          imageUrl: "https://cdn.deadlock.wiki/Tough_Crate_Transparent_Render.png",
+          imageScale: 1.35,
+          test: /\b(heavy|pesado?s?|pesada?s?|tough|large)\b/i,
+        },
+      ],
+      badgeLabel: "Suprimentos",
+      subjectTest: new RegExp(
+        `^${SUBJECT_PREFIX_RE}(?:(?:basic|heavy|tier\\s*\\d+|small|large|tough|wooden|b[aá]sico?s?|b[aá]sica?s?|pesado?s?|pesada?s?|quebr[aá]ve[li]s?)\\s+)?(crates?|caixas?|caixotes?|breakables?)\\b`,
+        "i"
+      ),
+    },
+  },
+  {
+    test: /unstable rift|fenda inst[aá]vel/i,
+    visual: {
+      key: "unstable-rift",
+      label: "Fenda Instável",
+      accent: "#c084fc",
+      glow: "rgba(192, 132, 252, 0.45)",
+      headerIconUrl: "https://cdn.deadlock.wiki/Unstable_Rift.png",
+      imageUrl: "https://cdn.deadlock.wiki/Unstable_Rift.png",
+      badgeLabel: "Evento de Mapa",
+      subjectTest: new RegExp(
+        `^${SUBJECT_PREFIX_RE}(unstable rift|fenda inst[aá]vel)\\b`,
+        "i"
+      ),
+    },
+  },
+  {
     test: /corpo a corpo|melee|parry|aparar/i,
     visual: {
       key: "melee",
@@ -780,94 +976,127 @@ export const PATCH_TOPIC_VISUALS: Array<{
       glow: "rgba(245, 158, 11, 0.45)",
       iconUrl: MELEE_SVG,
       badgeLabel: "Combate Melee",
+      subjectTest: new RegExp(
+        `^${SUBJECT_PREFIX_RE}(corpo a corpo|heavy melee|light melee|melee|parry|aparar)\\b`,
+        "i"
+      ),
     },
   },
   {
-    // Urna de Almas
     test: /\b(soul )?urn\b|urna/i,
     visual: {
       key: "urn",
       label: "Urna de Almas",
       accent: "#38bdf8",
       glow: "rgba(56, 189, 248, 0.45)",
+      headerIconUrl: "https://cdn.deadlock.wiki/Soul_Urn.png",
       imageUrl:
         "https://cdn.deadlock.wiki/thumb/Soul_Urn_Render.png/500px-Soul_Urn_Render.png",
       badgeLabel: "Objetivo de Mapa",
+      subjectTest: new RegExp(`^${SUBJECT_PREFIX_RE}((soul )?urn|urna)\\b`, "i"),
     },
   },
   {
-    // Andarilhos (Walkers)
     test: /walker|andarilho/i,
     visual: {
       key: "walker",
       label: "Andarilho",
       accent: "#fbbf24",
       glow: "rgba(251, 191, 36, 0.45)",
+      headerIconUrl: "https://cdn.deadlock.wiki/Walker_Icon.png",
       imageUrl: "https://cdn.deadlock.wiki/Walker_Icon.png",
       badgeLabel: "Estrutura",
+      subjectTest: new RegExp(`^${SUBJECT_PREFIX_RE}(walker|andarilho)\\b`, "i"),
     },
   },
   {
-    // Guardiões (Guardians)
     test: /guardian|guardi[aã]o|guardi[oõ]es/i,
     visual: {
       key: "guardian",
       label: "Guardião",
       accent: "#fb923c",
       glow: "rgba(251, 146, 60, 0.45)",
+      headerIconUrl: "https://cdn.deadlock.wiki/Guardian.png",
       imageUrl: "https://cdn.deadlock.wiki/Guardian.png",
       badgeLabel: "Estrutura",
+      subjectTest: new RegExp(
+        `^${SUBJECT_PREFIX_RE}(guardian|guardi[aã]o|guardi[oõ]es)\\b`,
+        "i"
+      ),
     },
   },
   {
-    // Patrono (Patron / Pit)
     test: /patron|patrono/i,
     visual: {
       key: "patron",
       label: "Patrono",
       accent: "#c084fc",
       glow: "rgba(192, 132, 252, 0.45)",
-      imageUrl:
-        "https://cdn.deadlock.wiki/thumb/Patrons.png/500px-Patrons.png",
+      headerIconUrl:
+        "https://cdn.deadlock.wiki/thumb/Patrons.png/240px-Patrons.png",
+      imageUrl: "https://cdn.deadlock.wiki/thumb/Patrons.png/500px-Patrons.png",
       badgeLabel: "Objetivo Final",
+      subjectTest: new RegExp(`^${SUBJECT_PREFIX_RE}(patron|patrono)\\b`, "i"),
     },
   },
   {
-    // Santuários (Shrines)
     test: /shrine|santu[aá]rio/i,
     visual: {
       key: "shrine",
       label: "Santuário",
       accent: "#e879f9",
       glow: "rgba(232, 121, 249, 0.45)",
-      imageUrl:
-        "https://cdn.deadlock.wiki/thumb/Shrines.png/500px-Shrines.png",
+      headerIconUrl:
+        "https://cdn.deadlock.wiki/thumb/Shrines.png/240px-Shrines.png",
+      imageUrl: "https://cdn.deadlock.wiki/thumb/Shrines.png/500px-Shrines.png",
       badgeLabel: "Estrutura",
+      subjectTest: new RegExp(`^${SUBJECT_PREFIX_RE}(shrine|santu[aá]rio)\\b`, "i"),
     },
   },
   {
-    // Tropas / Troopers
     test: /trooper|tropa/i,
     visual: {
       key: "trooper",
       label: "Tropas",
       accent: "#a3e635",
       glow: "rgba(163, 230, 53, 0.45)",
-      imageUrl: "https://cdn.deadlock.wiki/Trooper.png",
+      variants: [
+        {
+          headerIconUrl: "https://cdn.deadlock.wiki/Ranged_Troopers.png",
+          imageUrl: "https://cdn.deadlock.wiki/Ranged_Troopers.png",
+          imageScale: 1.18,
+        },
+        {
+          headerIconUrl: "https://cdn.deadlock.wiki/Melee_Troopers.png",
+          imageUrl: "https://cdn.deadlock.wiki/Melee_Troopers.png",
+          imageScale: 1.18,
+        },
+        {
+          headerIconUrl: "https://cdn.deadlock.wiki/Medic_Troopers.png",
+          imageUrl: "https://cdn.deadlock.wiki/Medic_Troopers.png",
+          imageScale: 1.05,
+        },
+      ],
       badgeLabel: "Unidades",
+      subjectTest: new RegExp(
+        `^${SUBJECT_PREFIX_RE}(?:medic|super|middle lane|rift\\s+)?(troopers?|tropas?)\\b`,
+        "i"
+      ),
     },
   },
   {
-    // Tirolesa / Zipline
     test: /zipline|tirolesa/i,
     visual: {
       key: "zipline",
       label: "Tirolesa",
       accent: "#38bdf8",
       glow: "rgba(56, 189, 248, 0.45)",
+      headerIconUrl:
+        "https://cdn.deadlock.wiki/thumb/Riding_zipline.png/240px-Riding_zipline.png",
       imageUrl:
         "https://cdn.deadlock.wiki/thumb/Riding_zipline.png/500px-Riding_zipline.png",
       badgeLabel: "Locomoção",
+      subjectTest: new RegExp(`^${SUBJECT_PREFIX_RE}(zipline|tirolesa)\\b`, "i"),
     },
   },
 ];
@@ -878,7 +1107,22 @@ export function getPatchTopicVisual(
 ): PatchTopicVisual | null {
   const combined = `${topicEn ?? ""} ${topicPt ?? ""}`.trim();
   if (!combined) return null;
-  const match = PATCH_TOPIC_VISUALS.find((entry) => entry.test.test(combined));
+  const match = PATCH_TOPIC_VISUALS.find(
+    (entry) =>
+      entry.test.test(combined) ||
+      (entry.visual.subjectTest && entry.visual.subjectTest.test(combined)),
+  );
+  return match?.visual ?? null;
+}
+
+export function getPatchTopicVisualFromSubject(
+  plainText?: string | null,
+): PatchTopicVisual | null {
+  const clean = (plainText ?? "").trim();
+  if (!clean) return null;
+  const match = PATCH_TOPIC_VISUALS.find(
+    (entry) => entry.visual.subjectTest && entry.visual.subjectTest.test(clean),
+  );
   return match?.visual ?? null;
 }
 

@@ -22,6 +22,7 @@ import type { PatchNoteTranslationResponse } from "@/lib/backend/types";
 import {
   getPatchStatIcon,
   getPatchTopicVisual,
+  getPatchTopicVisualFromSubject,
   PATCH_TEXTURES,
   SLOT_META,
   type PatchTopicVisual,
@@ -284,6 +285,335 @@ function WikiChangeIcon({
   );
 }
 
+function CrossfadeVisual({
+  url,
+  className,
+  imgClassName = "",
+  animateClass = "",
+  smokeColor,
+  horizontalFade = false,
+  scale = 1,
+}: {
+  url: string;
+  className?: string;
+  imgClassName?: string;
+  animateClass?: string;
+  smokeColor?: string;
+  horizontalFade?: boolean;
+  scale?: number;
+}) {
+  const [currentUrl, setCurrentUrl] = useState(url);
+  const [prevUrl, setPrevUrl] = useState<string | null>(null);
+  const [fadeIn, setFadeIn] = useState(true);
+
+  useEffect(() => {
+    if (url !== currentUrl) {
+      setPrevUrl(currentUrl);
+      setCurrentUrl(url);
+      setFadeIn(false);
+
+      const raf = requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setFadeIn(true);
+        });
+      });
+
+      const timer = setTimeout(() => {
+        setPrevUrl(null);
+      }, 750);
+
+      return () => {
+        cancelAnimationFrame(raf);
+        clearTimeout(timer);
+      };
+    }
+  }, [url, currentUrl]);
+
+  const horizontalFadeStyle: CSSProperties | undefined = horizontalFade
+    ? {
+        WebkitMaskImage:
+          "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 5%, black 13%, black 87%, rgba(0,0,0,0.55) 95%, transparent 100%)",
+        maskImage:
+          "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 5%, black 13%, black 87%, rgba(0,0,0,0.55) 95%, transparent 100%)",
+      }
+    : undefined;
+
+  const renderLayer = (src: string, keyPrefix: string, visible: boolean, isPrev: boolean) => (
+    <div
+      key={`${keyPrefix}-${src}`}
+      aria-hidden={isPrev || undefined}
+      className={`${
+        horizontalFade
+          ? isPrev
+            ? "pointer-events-none absolute inset-y-0 right-0 h-full max-w-full"
+            : "relative h-full max-w-full"
+          : isPrev
+            ? "absolute inset-0"
+            : "relative h-full w-full"
+      } transition-opacity duration-700 ease-in-out ${
+        visible ? "opacity-100" : "opacity-0"
+      }`}
+    >
+      {smokeColor && (
+        <>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 opacity-70"
+            style={{
+              filter: `drop-shadow(0 0 20px color-mix(in srgb, ${smokeColor} 72%, transparent)) drop-shadow(0 0 9px color-mix(in srgb, ${smokeColor} 58%, transparent)) blur(10px)`,
+              ...(scale && scale !== 1 ? { transform: `scale(${scale})` } : {}),
+            }}
+          >
+            <img
+              src={src}
+              alt=""
+              aria-hidden
+              className={`h-full w-full object-contain ${imgClassName} ${animateClass}`}
+              style={horizontalFadeStyle}
+            />
+          </div>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 opacity-80"
+            style={{
+              filter: `drop-shadow(0 0 5px color-mix(in srgb, ${smokeColor} 85%, transparent)) drop-shadow(0 0 12px color-mix(in srgb, ${smokeColor} 55%, transparent)) blur(3.5px)`,
+              ...(scale && scale !== 1 ? { transform: `scale(${scale})` } : {}),
+            }}
+          >
+            <img
+              src={src}
+              alt=""
+              aria-hidden
+              className={`h-full w-full object-contain ${imgClassName} ${animateClass}`}
+              style={horizontalFadeStyle}
+            />
+          </div>
+        </>
+      )}
+      <div
+        className={`relative z-[1] ${
+          horizontalFade ? "h-full max-w-full" : "h-full w-full"
+        }`}
+        style={
+          smokeColor || (scale && scale !== 1)
+            ? {
+                filter: smokeColor
+                  ? `drop-shadow(0 0 6px color-mix(in srgb, ${smokeColor} 40%, transparent)) drop-shadow(0 6px 16px rgba(0,0,0,0.92))`
+                  : undefined,
+                transform: scale && scale !== 1 ? `scale(${scale})` : undefined,
+              }
+            : undefined
+        }
+      >
+        <img
+          src={src}
+          alt=""
+          loading={isPrev ? undefined : "lazy"}
+          aria-hidden={isPrev || undefined}
+          className={`${
+            horizontalFade ? "block h-full w-auto max-w-full" : "h-full w-full"
+          } object-contain ${imgClassName} ${animateClass}`}
+          style={{
+            ...(smokeColor ? { filter: "brightness(1.1) contrast(1.05)" } : {}),
+            ...horizontalFadeStyle,
+          }}
+        />
+      </div>
+    </div>
+  );
+
+  return (
+    <div
+      className={`relative ${
+        horizontalFade ? "flex items-center justify-end" : ""
+      } ${className ?? ""}`}
+    >
+      {prevUrl && renderLayer(prevUrl, "prev", !fadeIn, true)}
+      {renderLayer(currentUrl, "curr", fadeIn, false)}
+    </div>
+  );
+}
+
+function TopicCard({
+  node,
+  idx,
+  displayTopic,
+  highlight,
+  translateText,
+  renderFormattedLine,
+  renderRuns,
+  renderInlineLinksRow,
+  stripLeadingPrefix,
+  renderHighlightedText,
+  isGrid = false,
+}: {
+  node: Extract<EditorialNode, { kind: "topic-card" }>;
+  idx: number;
+  displayTopic: string;
+  highlight: string;
+  translateText: (original: string) => string | null;
+  renderFormattedLine: (text: string, highlight: string) => ReactNode;
+  renderRuns: (runs: PatchNoteInline[], highlight: string, skip?: number) => ReactNode;
+  renderInlineLinksRow: (runs: PatchNoteInline[]) => ReactNode;
+  stripLeadingPrefix: (text: string, maxColon?: number) => string;
+  renderHighlightedText: (text: string, query: string) => ReactNode;
+  isGrid?: boolean;
+}) {
+  const topicVisual = getPatchTopicVisual(node.topic, displayTopic);
+  const topicAccent = topicVisual?.accent ?? "#f59e0b";
+  const [variantIndex, setVariantIndex] = useState(0);
+  const rawVariants = topicVisual?.variants ?? [];
+
+  const variants = useMemo(() => {
+    if (rawVariants.length === 0) return [];
+    const hasTestedVariants = rawVariants.some((v) => Boolean(v.test));
+    if (!hasTestedVariants) return rawVariants;
+
+    const combinedTexts = node.entries.map((entry) => {
+      const orig = entry.originalPlain || "";
+      const trans = translateText(orig) || "";
+      return `${orig} ${trans}`;
+    });
+
+    const matched = rawVariants.filter((v) => {
+      if (!v.test) return true;
+      return combinedTexts.some((text) => v.test!.test(text));
+    });
+
+    return matched.length > 0 ? matched : rawVariants;
+  }, [rawVariants, node.entries, translateText]);
+
+  useEffect(() => {
+    if (variants.length <= 1) return;
+    const timer = setInterval(() => {
+      setVariantIndex((prev) => (prev + 1) % variants.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [variants.length]);
+
+  const activeVariant =
+    variants.length > 0 ? variants[variantIndex % variants.length] : null;
+
+  const activeHeaderIcon =
+    activeVariant?.headerIconUrl ??
+    (topicVisual?.headerIconUrl || topicVisual?.imageUrl || "");
+
+  const activeImageUrl = activeVariant?.imageUrl ?? (topicVisual?.imageUrl || "");
+
+  const activeImageScale =
+    activeVariant?.imageScale ?? topicVisual?.imageScale ?? 1;
+
+  return (
+    <section
+      key={`topic-${node.topic}-${idx}`}
+      style={
+        {
+          borderLeftColor: topicAccent,
+          borderColor: topicVisual
+            ? `color-mix(in srgb, ${topicAccent} 35%, rgba(255,255,255,0.08))`
+            : undefined,
+        } as CSSProperties
+      }
+      className={`dl-noise dl-halftone relative isolate flex flex-col overflow-hidden rounded-[3px_8px_3px_6px] border border-amber-500/25 border-l-[3px] border-l-amber-500/75 bg-gradient-to-b from-amber-500/[0.06] via-[#0a0d0c] to-[#060807] shadow-[inset_0_0_32px_rgba(0,0,0,0.6),0_14px_34px_rgba(0,0,0,0.65)] ${
+        activeImageUrl ? (isGrid ? "min-h-[160px]" : "min-h-[208px]") : ""
+      } ${isGrid ? "h-full" : ""}`}
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-px z-[2]"
+        style={{
+          background: `linear-gradient(90deg, ${topicAccent} 0%, rgba(255,255,255,0.15) 45%, transparent 85%)`,
+        }}
+      />
+      <div className="relative z-[2] flex items-center justify-between gap-3 border-b border-white/[0.08] bg-gradient-to-r from-amber-500/[0.08] via-white/[0.02] to-transparent px-5 py-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span
+            aria-hidden
+            className="h-3.5 w-1 shrink-0 rounded-full shadow-[0_0_8px_currentColor]"
+            style={{ backgroundColor: topicAccent, color: topicAccent }}
+          />
+
+          <h4 className="truncate font-deadlock text-sm sm:text-base font-black uppercase tracking-wider text-[#f4efe6]">
+            {renderHighlightedText(displayTopic, highlight)}
+          </h4>
+
+          {activeHeaderIcon && (
+            <div className="relative flex items-center justify-center pointer-events-none">
+              <CrossfadeVisual
+                url={activeHeaderIcon}
+                className="h-6 w-6 sm:h-[26px] sm:w-[26px]"
+                imgClassName="drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
+              />
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="relative flex-1 overflow-hidden">
+        {activeImageUrl && (
+          <div
+            aria-hidden
+            className={`pointer-events-none absolute inset-y-0 right-0 z-[1] flex ${
+              isGrid ? "w-28 sm:w-44 md:w-52" : "w-36 sm:w-64 md:w-80"
+            } items-center justify-end opacity-90 sm:opacity-100`}
+          >
+            <div className={`flex h-full w-full items-center justify-end py-0 ${isGrid ? "pl-2 pr-1.5" : "pl-4 pr-3 sm:pl-6 sm:pr-5"}`}>
+              <CrossfadeVisual
+                url={activeImageUrl}
+                smokeColor={topicAccent}
+                horizontalFade
+                scale={activeImageScale}
+                className="h-full w-full"
+                imgClassName="object-right"
+              />
+            </div>
+          </div>
+        )}
+        <ul
+          className={`relative z-[2] space-y-1 py-4 pl-5 ${
+            activeImageUrl
+              ? isGrid
+                ? "pr-28 sm:pr-44 md:pr-52"
+                : "pr-36 sm:pr-64 md:pr-80"
+              : "pr-5"
+          }`}
+        >
+          {node.entries.map((entry, eIdx) => {
+            const ptFull = translateText(entry.originalPlain);
+            const ptText = ptFull
+              ? entry.nested || !entry.hasColonPrefix ? ptFull : stripLeadingPrefix(ptFull)
+              : null;
+            const skip = !entry.nested && entry.hasColonPrefix ? entry.originalPlain.indexOf(":") + 1 : 0;
+            return (
+              <li
+                key={eIdx}
+                className={`group flex items-start gap-3 text-sm leading-relaxed text-neutral-200/95 transition-colors hover:bg-white/[0.03] px-2 py-1.5 -mx-2 rounded-[4px] ${
+                  entry.nested ? "pl-8 text-[13px] text-neutral-400" : ""
+                } ${eIdx > 0 && !entry.nested ? "border-t border-white/[0.04]" : ""}`}
+              >
+                <span
+                  aria-hidden
+                  className={`shrink-0 rotate-45 rounded-[1px] ${
+                    entry.nested
+                      ? "mt-[8px] h-1.5 w-1.5 border border-amber-400/50 bg-transparent"
+                      : "mt-[7px] h-2 w-2 border border-amber-200/40 bg-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.55)] transition-transform group-hover:scale-125"
+                  }`}
+                />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p>
+                    {ptText ? renderFormattedLine(ptText, highlight) : renderRuns(entry.block.runs, highlight, skip)}
+                  </p>
+                  {ptText && renderInlineLinksRow(entry.block.runs)}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+
 interface Props {
   notes: SteamPatchNote[];
   heroLinks: Record<string, PatchHeroRef>;
@@ -321,6 +651,7 @@ interface GeneralBulletEntry {
   originalPlain: string;
   nested: boolean;
   topicPrefix: string | null;
+  hasColonPrefix: boolean;
 }
 
 type EditorialNode =
@@ -374,6 +705,18 @@ function formatFullDate(iso: string): string {
 
 function getRunsPlainText(runs: PatchNoteInline[]): string {
   return runs.map((r) => r.text).join("");
+}
+
+function cleanPatchTitle(title: string): string {
+  let cleaned = title.replace(/\s*[-–—]\s*\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}\s*$/, "");
+  if (cleaned.includes("\n")) {
+    const parts = cleaned
+      .split("\n")
+      .map((p) => p.trim())
+      .filter(Boolean);
+    cleaned = parts[0] || cleaned;
+  }
+  return cleaned.trim();
 }
 
 function normalizeAbilityKey(raw: string): string {
@@ -909,7 +1252,7 @@ export default function PatchNotesClient({
     setIsExportingHighlights(true);
     try {
       const dateLabel = formatFullDate(activeNote.publishedAt);
-      const patchTitle = activeDisplayTitle.replace(/\s*[-–—]\s*\d{1,2}\/\d{1,2}\/\d{4}\s*$/, "");
+      const patchTitle = cleanPatchTitle(activeDisplayTitle);
 
       await exportPatchHighlightsToPng({
         patchTitle,
@@ -1103,21 +1446,18 @@ export default function PatchNotesClient({
     return null;
   };
 
-  const sections = useMemo(() => {
-    if (!activeNote) return [];
-    const raw = activeNote.blocks.filter(
-      (b): b is Extract<PatchNoteBlock, { type: "section" }> => b.type === "section",
-    );
-
-    const getOrder = (title: string) => {
-      const t = title.toLowerCase();
-      if (t.includes("hero") || t.includes("heró")) return 2;
-      if (t.includes("item") || t.includes("ite")) return 3;
-      return 1;
-    };
-
-    return [...raw].sort((a, b) => getOrder(a.title) - getOrder(b.title));
-  }, [activeNote]);
+  const translateSectionTitle = (title: string): string => {
+    const tr = translateText(title);
+    if (tr) return tr;
+    if (lang === "pt") {
+      const k = title.trim().toLowerCase();
+      if (k === "general") return "Geral";
+      if (k === "heroes") return "Heróis";
+      if (k === "items") return "Itens";
+      if (k === "bug fixes") return "Correções de Bugs";
+    }
+    return title;
+  };
 
   const visibleBlocks = useMemo(() => {
     if (!activeNote) return [];
@@ -1429,6 +1769,12 @@ export default function PatchNotesClient({
     const itemsNodes: EditorialNode[] = [];
     let currentBucket = generalNodes;
 
+    // Consolidação global de cards de tópicos para permitir agrupamento de entradas não consecutivas
+    const topicCardByKey = new Map<
+      string,
+      Extract<EditorialNode, { kind: "topic-card" }>
+    >();
+
     const coverImg = activeNote.heroImage;
     let skippedCoverImg = false;
     let seenStructure = false;
@@ -1436,41 +1782,83 @@ export default function PatchNotesClient({
     const pushGeneralEntries = (entries: GeneralBulletEntry[]) => {
       if (entries.length === 0) return;
 
-      // Agrupa blocos consecutivos com mesmo tópico ("Mid-Boss:", "Permanent Buffs:") quando há >= 2 itens
+      const resolveEntryTopic = (e: GeneralBulletEntry) => {
+        if (e.nested) return { topic: "", visual: null as PatchTopicVisual | null };
+        if (e.topicPrefix) {
+          return {
+            topic: e.topicPrefix,
+            visual: getPatchTopicVisual(e.topicPrefix),
+          };
+        }
+        const ptText = translateText(e.originalPlain);
+        const subVisual =
+          getPatchTopicVisualFromSubject(e.originalPlain) ||
+          (ptText ? getPatchTopicVisualFromSubject(ptText) : null);
+        return {
+          topic: subVisual?.label ?? "",
+          visual: subVisual,
+        };
+      };
+
+      // Agrupa blocos consecutivos e consolida topic-cards do mesmo assunto na mesma execução geral
+      const localNodes: EditorialNode[] = [];
       let idx = 0;
       let plainRun: GeneralBulletEntry[] = [];
 
       const flushPlainRun = () => {
         if (plainRun.length > 0) {
-          currentBucket.push({ kind: "bullet-panel", entries: plainRun });
+          localNodes.push({ kind: "bullet-panel", entries: plainRun });
           plainRun = [];
         }
       };
 
       while (idx < entries.length) {
         const current = entries[idx];
-        if (!current.nested && current.topicPrefix) {
-          const topic = current.topicPrefix;
+        const { topic, visual: topicVisual } = resolveEntryTopic(current);
+
+        if (!current.nested && (topic || topicVisual)) {
           let end = idx + 1;
           while (end < entries.length) {
             const next = entries[end];
-            if (next.nested || next.topicPrefix === topic) {
+            if (next.nested) {
+              end += 1;
+              continue;
+            }
+            const nextResolved = resolveEntryTopic(next);
+            const sameExplicit = Boolean(topic && nextResolved.topic === topic);
+            const sameVisual = Boolean(
+              topicVisual && nextResolved.visual?.key === topicVisual.key,
+            );
+            if (sameExplicit || sameVisual) {
               end += 1;
             } else {
               break;
             }
           }
-          const primaryCount = entries
-            .slice(idx, end)
-            .filter((e) => !e.nested).length;
 
-          if (primaryCount >= 2) {
+          const slice = entries.slice(idx, end);
+          const mergeKey = topicVisual
+            ? `visual:${topicVisual.key}`
+            : `topic:${topic.toLowerCase()}`;
+          const existingCard = topicCardByKey.get(mergeKey);
+
+          if (existingCard) {
+            existingCard.entries.push(...slice);
+            idx = end;
+            continue;
+          }
+
+          const primaryCount = slice.filter((e) => !e.nested).length;
+
+          if (topicVisual || primaryCount >= 2) {
             flushPlainRun();
-            currentBucket.push({
+            const card: Extract<EditorialNode, { kind: "topic-card" }> = {
               kind: "topic-card",
-              topic,
-              entries: entries.slice(idx, end),
-            });
+              topic: current.hasColonPrefix ? topic : (topicVisual?.label || topic),
+              entries: slice,
+            };
+            topicCardByKey.set(mergeKey, card);
+            localNodes.push(card);
             idx = end;
             continue;
           }
@@ -1480,6 +1868,7 @@ export default function PatchNotesClient({
       }
 
       flushPlainRun();
+      currentBucket.push(...localNodes);
     };
 
     let i = 0;
@@ -1699,14 +2088,13 @@ export default function PatchNotesClient({
             : "";
         if (!cur.nested && (heroLinks[curKey] || itemLinks[curKey])) break;
 
+        const hasColonPrefix = !cur.nested && curColon > 1 && curColon <= 28;
         generalRun.push({
           block: cur,
           originalPlain: curFull,
           nested: Boolean(cur.nested),
-          topicPrefix:
-            !cur.nested && curColon > 1 && curColon <= 28
-              ? curFull.slice(0, curColon).trim()
-              : null,
+          topicPrefix: hasColonPrefix ? curFull.slice(0, curColon).trim() : null,
+          hasColonPrefix,
         });
         i += 1;
       }
@@ -1714,8 +2102,62 @@ export default function PatchNotesClient({
       pushGeneralEntries(generalRun);
     }
 
+    // Garante cabeçalhos de seção para Minor Updates sem marcadores explícitos no BBCode
+    const hasGeneralContent = generalNodes.some(
+      (n) => n.kind !== "quote" && n.kind !== "divider",
+    );
+    if (hasGeneralContent && !generalNodes.some((n) => n.kind === "section")) {
+      const insertAt = generalNodes.findIndex((n) => n.kind !== "quote");
+      const secNode: EditorialNode = { kind: "section", id: "general", title: "General" };
+      if (insertAt === -1) generalNodes.push(secNode);
+      else generalNodes.splice(insertAt, 0, secNode);
+    }
+    if (heroesNodes.length > 0 && !heroesNodes.some((n) => n.kind === "section")) {
+      heroesNodes.unshift({ kind: "section", id: "heroes", title: "Heroes" });
+    }
+    if (itemsNodes.length > 0 && !itemsNodes.some((n) => n.kind === "section")) {
+      itemsNodes.unshift({ kind: "section", id: "items", title: "Items" });
+    }
+
     return [...generalNodes, ...heroesNodes, ...itemsNodes];
-  }, [activeNote, visibleBlocks, noteSearch, heroLinks, itemLinks]);
+  }, [activeNote, visibleBlocks, noteSearch, heroLinks, itemLinks, translateText]);
+
+  const groupedEditorialNodes = useMemo(() => {
+    const groups: { isGrid: boolean; nodes: { node: EditorialNode; idx: number }[] }[] = [];
+    let currentGridGroup: { node: EditorialNode; idx: number }[] = [];
+
+    const isSmall = (node: EditorialNode) => {
+      if (node.kind === "topic-card") return node.entries.length <= 2;
+      if (node.kind === "item-card") return node.entries.length <= 2;
+      return false;
+    };
+
+    editorialNodes.forEach((node, idx) => {
+      if (isSmall(node)) {
+        currentGridGroup.push({ node, idx });
+      } else {
+        if (currentGridGroup.length > 0) {
+          groups.push({ isGrid: currentGridGroup.length > 1, nodes: currentGridGroup });
+          currentGridGroup = [];
+        }
+        groups.push({ isGrid: false, nodes: [{ node, idx }] });
+      }
+    });
+
+    if (currentGridGroup.length > 0) {
+      groups.push({ isGrid: currentGridGroup.length > 1, nodes: currentGridGroup });
+    }
+
+    return groups;
+  }, [editorialNodes]);
+
+  const sections = useMemo(
+    () =>
+      editorialNodes.filter(
+        (n): n is Extract<EditorialNode, { kind: "section" }> => n.kind === "section",
+      ),
+    [editorialNodes],
+  );
 
   const selectPatch = (id: string) => {
     clearCardHighlight();
@@ -1945,7 +2387,7 @@ export default function PatchNotesClient({
                             : "font-semibold text-neutral-200 group-hover:text-white"
                         }`}
                       >
-                        {itemTitle}
+                        {cleanPatchTitle(itemTitle)}
                       </p>
                     </button>
                   );
@@ -1970,17 +2412,29 @@ export default function PatchNotesClient({
                 />
 
                 {activeNote.heroImage && (
-                  <div className="relative h-44 sm:h-60 w-full overflow-hidden border-b border-white/10">
+                  <div
+                    className="relative w-full overflow-hidden"
+                    style={{
+                      WebkitMaskImage:
+                        "linear-gradient(to bottom, black 58%, rgba(0,0,0,0.85) 78%, transparent 100%)",
+                      maskImage:
+                        "linear-gradient(to bottom, black 58%, rgba(0,0,0,0.85) 78%, transparent 100%)",
+                    }}
+                  >
                     <img
                       src={activeNote.heroImage}
-                      alt={activeDisplayTitle}
-                      className="h-full w-full object-cover object-center"
+                      alt={cleanPatchTitle(activeDisplayTitle)}
+                      className="block w-full h-auto"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#060807] via-[#060807]/55 to-black/20" />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060807]/85 via-[#060807]/20 to-transparent" />
                   </div>
                 )}
 
-                <div className={`relative p-5 sm:p-7 space-y-5 ${activeNote.heroImage ? "-mt-10 sm:-mt-14" : ""}`}>
+                <div
+                  className={`relative px-5 pb-5 sm:px-7 sm:pb-7 space-y-5 ${
+                    activeNote.heroImage ? "-mt-12 sm:-mt-16 pt-0" : "pt-5 sm:pt-7"
+                  }`}
+                >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2.5 text-[11px]">
                       {activeNote.id === latestId && (
@@ -2100,7 +2554,7 @@ export default function PatchNotesClient({
                   </div>
 
                   <h2 className="font-deadlock text-3xl sm:text-5xl font-black uppercase italic leading-[1.05] tracking-tight text-[#f4efe6] drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
-                    {activeDisplayTitle.replace(/\s*[-–—]\s*\d{1,2}\/\d{1,2}\/\d{4}\s*$/, "")}
+                    {cleanPatchTitle(activeDisplayTitle)}
                   </h2>
 
                   {/* Divisor com Losango Âmbar */}
@@ -2181,7 +2635,7 @@ export default function PatchNotesClient({
                           onClick={(e) => handleJumpToPatchCard(e, sec.id)}
                           className="rounded-[4px] border border-neutral-700/80 bg-[#070807] px-3 py-1.5 font-deadlock text-[11px] font-black uppercase tracking-wider text-neutral-300 shadow-[0_2px_10px_rgba(0,0,0,0.35)] transition-[color,border-color,transform] duration-150 hover:-translate-y-px hover:border-amber-500/60 hover:text-amber-300"
                         >
-                          {translateText(sec.title) ?? sec.title}
+                          {translateSectionTitle(sec.title)}
                         </a>
                       ))}
                     </div>
@@ -2503,7 +2957,12 @@ export default function PatchNotesClient({
                 </div>
               ) : (
                 <div className="space-y-5">
-                  {editorialNodes.map((node, idx) => {
+                  {groupedEditorialNodes.map((group, gIdx) => (
+                    <div
+                      key={`group-${gIdx}`}
+                      className={group.isGrid ? "grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch" : "space-y-5"}
+                    >
+                      {group.nodes.map(({ node, idx }) => {
                     if (node.kind === "quote") {
                       return (
                         <blockquote
@@ -2564,7 +3023,7 @@ export default function PatchNotesClient({
                         >
                           <div className="h-px flex-1 bg-gradient-to-l from-amber-500/45 via-white/15 to-transparent" />
                           <h3 className="font-deadlock text-xl sm:text-2xl font-black uppercase italic tracking-wider text-amber-400 text-center">
-                            {translateText(node.title) ?? node.title}
+                            {translateSectionTitle(node.title)}
                           </h3>
                           <div className="h-px flex-1 bg-gradient-to-r from-amber-500/45 via-white/15 to-transparent" />
                         </div>
@@ -3018,7 +3477,9 @@ export default function PatchNotesClient({
                             borderColor: `color-mix(in srgb, ${itemColor} 45%, #1b2621)`,
                             boxShadow: "inset 0 0 36px rgba(0,0,0,0.65), 0 16px 40px rgba(0,0,0,0.75)",
                           }}
-                          className="dl-noise dl-halftone scroll-mt-6 relative overflow-hidden rounded-[3px_8px_3px_6px] border-2 bg-[#070908]"
+                          className={`dl-noise dl-halftone scroll-mt-6 relative overflow-hidden rounded-[3px_8px_3px_6px] border-2 bg-[#070908] ${
+                            group.isGrid ? "flex flex-col h-full" : ""
+                          }`}
                         >
                           {isHighlighted && (
                             <span
@@ -3182,202 +3643,40 @@ export default function PatchNotesClient({
                     }
 
                     if (node.kind === "topic-card") {
-                      const firstPt = translateText(node.entries[0]?.originalPlain ?? "");
+                      const hasColon = node.entries[0]?.hasColonPrefix ?? false;
+                      const firstPt = hasColon
+                        ? translateText(node.entries[0]?.originalPlain ?? "")
+                        : null;
                       const colonPt = firstPt ? firstPt.indexOf(":") : -1;
                       const displayTopic =
-                        firstPt && colonPt > 1 && colonPt <= 36
+                        hasColon && firstPt && colonPt > 1 && colonPt <= 36
                           ? firstPt.slice(0, colonPt).trim()
                           : node.topic;
-                      const topicCount = node.entries.length;
-
-                      const topicVisual = getPatchTopicVisual(node.topic, displayTopic);
-                      const topicAccent = topicVisual?.accent ?? "#f59e0b";
-                      const topicGlow = topicVisual?.glow ?? "rgba(245, 158, 11, 0.45)";
 
                       return (
-                        <section
+                        <TopicCard
                           key={`topic-${node.topic}-${idx}`}
-                          style={{
-                            borderLeftColor: topicAccent,
-                            borderColor: topicVisual
-                              ? `color-mix(in srgb, ${topicAccent} 35%, rgba(255,255,255,0.08))`
-                              : undefined,
-                          }}
-                          className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_8px_3px_6px] border border-amber-500/25 border-l-[3px] border-l-amber-500/75 bg-gradient-to-b from-amber-500/[0.06] via-[#0a0d0c] to-[#060807] shadow-[inset_0_0_32px_rgba(0,0,0,0.6),0_14px_34px_rgba(0,0,0,0.65)]"
-                        >
-                          {/* Luz ambiente temática de fundo */}
-                          {topicVisual && (
-                            <div
-                              aria-hidden
-                              className="pointer-events-none absolute inset-0 -z-10"
-                              style={{
-                                background: `radial-gradient(circle at 92% 30%, ${topicGlow}, transparent 65%)`,
-                              }}
-                            />
-                          )}
-
-                          {/* Arte de fundo com fade à direita */}
-                          {topicVisual?.imageUrl && (
-                            <div
-                              aria-hidden
-                              className={`pointer-events-none absolute inset-y-0 right-0 z-0 flex w-40 sm:w-60 md:w-72 items-center justify-end overflow-hidden transition-opacity duration-300 ${
-                                topicVisual.key === "mid-boss" ? "opacity-65 sm:opacity-75" : "opacity-30 sm:opacity-40"
-                              }`}
-                              style={{
-                                WebkitMaskImage:
-                                  "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.35) 28%, rgba(0,0,0,0.9) 65%, black 100%)",
-                                maskImage:
-                                  "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.35) 28%, rgba(0,0,0,0.9) 65%, black 100%)",
-                              }}
-                            >
-                              <img
-                                src={
-                                  topicVisual.key === "mid-boss"
-                                    ? "https://cdn.deadlock.wiki/Midboss.png"
-                                    : topicVisual.imageUrl
-                                }
-                                alt=""
-                                loading="lazy"
-                                decoding="async"
-                                onError={(e) => {
-                                  e.currentTarget.style.display = "none";
-                                }}
-                                className={`h-full w-auto object-contain object-right drop-shadow-[0_8px_24px_rgba(0,0,0,0.95)] brightness-110 contrast-105 ${
-                                  topicVisual.key === "mid-boss" ? "max-h-[250px] scale-100 translate-x-4 translate-y-0 object-center" : "max-h-[190px]"
-                                }`}
-                              />
-                            </div>
-                          )}
-
-                          {/* Ícone mascarado (Melee) com fade à direita caso não tenha imageUrl */}
-                          {!topicVisual?.imageUrl && topicVisual?.iconUrl && (
-                            <div
-                              aria-hidden
-                              className="pointer-events-none absolute inset-y-0 right-2 z-0 flex w-32 sm:w-44 items-center justify-end overflow-hidden opacity-20 sm:opacity-25"
-                              style={{
-                                WebkitMaskImage:
-                                  "linear-gradient(to right, transparent 0%, black 70%)",
-                                maskImage:
-                                  "linear-gradient(to right, transparent 0%, black 70%)",
-                              }}
-                            >
-                              <span
-                                className="h-24 w-24 sm:h-32 sm:w-32 shrink-0"
-                                style={{
-                                  backgroundColor: topicAccent,
-                                  WebkitMaskImage: `url(${topicVisual.iconUrl})`,
-                                  maskImage: `url(${topicVisual.iconUrl})`,
-                                  WebkitMaskRepeat: "no-repeat",
-                                  maskRepeat: "no-repeat",
-                                  WebkitMaskPosition: "center right",
-                                  maskPosition: "center right",
-                                  WebkitMaskSize: "contain",
-                                  maskSize: "contain",
-                                }}
-                              />
-                            </div>
-                          )}
-
-                          <div
-                            aria-hidden
-                            className="pointer-events-none absolute inset-x-0 top-0 h-px"
-                            style={{
-                              background: `linear-gradient(90deg, ${topicAccent} 0%, rgba(255,255,255,0.15) 45%, transparent 85%)`,
-                            }}
-                          />
-                          <div className="relative z-[1] flex items-center justify-between gap-3 border-b border-white/[0.08] bg-gradient-to-r from-amber-500/[0.08] via-white/[0.02] to-transparent px-5 py-3">
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <span
-                                aria-hidden
-                                className="h-3.5 w-1 shrink-0 rounded-full shadow-[0_0_8px_currentColor]"
-                                style={{ backgroundColor: topicAccent, color: topicAccent }}
-                              />
-
-                              {/* Mini-emblema / Indicador no cabeçalho (para Mid-Boss também, igual aos outros tópicos) */}
-                              {topicVisual && (
-                                <div
-                                  className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-[4px] border bg-black/80 shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
-                                  style={{
-                                    borderColor: `color-mix(in srgb, ${topicAccent} 65%, rgba(255,255,255,0.2))`,
-                                    boxShadow: `0 0 10px color-mix(in srgb, ${topicAccent} 30%, transparent)`,
-                                  }}
-                                >
-                                  {topicVisual.imageUrl ? (
-                                    <img
-                                      src={topicVisual.imageUrl}
-                                      alt={topicVisual.label}
-                                      loading="lazy"
-                                      decoding="async"
-                                      className="h-full w-full object-cover object-center p-0.5"
-                                    />
-                                  ) : topicVisual.iconUrl ? (
-                                    <span
-                                      className="h-4 w-4 shrink-0"
-                                      style={{
-                                        backgroundColor: topicAccent,
-                                        WebkitMaskImage: `url(${topicVisual.iconUrl})`,
-                                        maskImage: `url(${topicVisual.iconUrl})`,
-                                        WebkitMaskRepeat: "no-repeat",
-                                        maskRepeat: "no-repeat",
-                                        WebkitMaskPosition: "center",
-                                        maskPosition: "center",
-                                        WebkitMaskSize: "contain",
-                                        maskSize: "contain",
-                                      }}
-                                    />
-                                  ) : null}
-                                </div>
-                              )}
-
-                              <h4 className="truncate font-deadlock text-sm sm:text-base font-black uppercase tracking-wider text-[#f4efe6]">
-                                {renderHighlightedText(displayTopic, highlight)}
-                              </h4>
-                            </div>
-                          </div>
-                          <ul className="relative z-[1] space-y-1 px-5 py-4">
-                            {node.entries.map((entry, eIdx) => {
-                              const ptFull = translateText(entry.originalPlain);
-                              const ptText = ptFull
-                                ? entry.nested
-                                  ? ptFull
-                                  : stripLeadingPrefix(ptFull)
-                                : null;
-                              const skip =
-                                !entry.nested && entry.topicPrefix
-                                  ? entry.originalPlain.indexOf(":") + 1
-                                  : 0;
-                              return (
-                                <li
-                                  key={eIdx}
-                                  className={`group flex items-start gap-3 text-sm leading-relaxed text-neutral-200/95 transition-colors hover:bg-white/[0.03] px-2 py-1.5 -mx-2 rounded-[4px] ${
-                                    entry.nested ? "pl-8 text-[13px] text-neutral-400" : ""
-                                  } ${
-                                    eIdx > 0 && !entry.nested ? "border-t border-white/[0.04]" : ""
-                                  }`}
-                                >
-                                  <span
-                                    aria-hidden
-                                    className={`shrink-0 rotate-45 rounded-[1px] ${
-                                      entry.nested
-                                        ? "mt-[8px] h-1.5 w-1.5 border border-amber-400/50 bg-transparent"
-                                        : "mt-[7px] h-2 w-2 border border-amber-200/40 bg-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.55)] transition-transform group-hover:scale-125"
-                                    }`}
-                                  />
-                                  <div className="min-w-0 flex-1 space-y-1">
-                                    <p>
-                                      {ptText
-                                        ? renderFormattedLine(ptText, highlight)
-                                        : renderRuns(entry.block.runs, highlight, skip)}
-                                    </p>
-                                    {ptText && renderInlineLinksRow(entry.block.runs)}
-                                  </div>
-                                </li>
-                              );
-                            })}
-                          </ul>
-                        </section>
+                          node={node}
+                          idx={idx}
+                          displayTopic={displayTopic}
+                          highlight={highlight}
+                          translateText={translateText}
+                          renderFormattedLine={renderFormattedLine}
+                          renderRuns={renderRuns}
+                          renderInlineLinksRow={renderInlineLinksRow}
+                          stripLeadingPrefix={stripLeadingPrefix}
+                          renderHighlightedText={renderHighlightedText}
+                          isGrid={group.isGrid}
+                        />
                       );
                     }
+
+
+
+
+
+
+
 
                     // bullet-panel: grupo de bullets gerais em painel tático
                     return (
@@ -3424,6 +3723,8 @@ export default function PatchNotesClient({
                       </div>
                     );
                   })}
+                    </div>
+                  ))}
                 </div>
               )}
                 </>
