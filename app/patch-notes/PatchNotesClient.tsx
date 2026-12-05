@@ -302,11 +302,17 @@ function CrossfadeVisual({
   horizontalFade?: boolean;
   scale?: number;
 }) {
+  const [mounted, setMounted] = useState(false);
   const [currentUrl, setCurrentUrl] = useState(url);
   const [prevUrl, setPrevUrl] = useState<string | null>(null);
   const [fadeIn, setFadeIn] = useState(true);
 
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
     if (url !== currentUrl) {
       setPrevUrl(currentUrl);
       setCurrentUrl(url);
@@ -327,7 +333,7 @@ function CrossfadeVisual({
         clearTimeout(timer);
       };
     }
-  }, [url, currentUrl]);
+  }, [url, currentUrl, mounted]);
 
   const horizontalFadeStyle: CSSProperties | undefined = horizontalFade
     ? {
@@ -368,6 +374,7 @@ function CrossfadeVisual({
               src={src}
               alt=""
               aria-hidden
+              suppressHydrationWarning
               className={`h-full w-full object-contain ${imgClassName} ${animateClass}`}
               style={horizontalFadeStyle}
             />
@@ -384,6 +391,7 @@ function CrossfadeVisual({
               src={src}
               alt=""
               aria-hidden
+              suppressHydrationWarning
               className={`h-full w-full object-contain ${imgClassName} ${animateClass}`}
               style={horizontalFadeStyle}
             />
@@ -410,6 +418,7 @@ function CrossfadeVisual({
           alt=""
           loading={isPrev ? undefined : "lazy"}
           aria-hidden={isPrev || undefined}
+          suppressHydrationWarning
           className={`${
             horizontalFade ? "block h-full w-auto max-w-full" : "h-full w-full"
           } object-contain ${imgClassName} ${animateClass}`}
@@ -422,14 +431,18 @@ function CrossfadeVisual({
     </div>
   );
 
+  // No servidor, renderizamos apenas a camada atual de forma estática
+  // No cliente, após montar, habilitamos o sistema de crossfade
+  const displayUrl = mounted ? currentUrl : url;
+
   return (
     <div
       className={`relative ${
         horizontalFade ? "flex items-center justify-end" : ""
       } ${className ?? ""}`}
     >
-      {prevUrl && renderLayer(prevUrl, "prev", !fadeIn, true)}
-      {renderLayer(currentUrl, "curr", fadeIn, false)}
+      {mounted && prevUrl && renderLayer(prevUrl, "prev", !fadeIn, true)}
+      {renderLayer(displayUrl, "curr", fadeIn, false)}
     </div>
   );
 }
@@ -540,6 +553,7 @@ function TopicCard({
           {activeHeaderIcon && (
             <div className="relative flex items-center justify-center pointer-events-none">
               <CrossfadeVisual
+                key="topic-header-icon"
                 url={activeHeaderIcon}
                 className="h-6 w-6 sm:h-[26px] sm:w-[26px]"
                 imgClassName="drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
@@ -558,6 +572,7 @@ function TopicCard({
           >
             <div className={`flex h-full w-full items-center justify-end py-0 ${isGrid ? "pl-2 pr-1.5" : "pl-4 pr-3 sm:pl-6 sm:pr-5"}`}>
               <CrossfadeVisual
+                key="topic-side-image"
                 url={activeImageUrl}
                 smokeColor={topicAccent}
                 horizontalFade
@@ -594,9 +609,19 @@ function TopicCard({
                   aria-hidden
                   className={`shrink-0 rotate-45 rounded-[1px] ${
                     entry.nested
-                      ? "mt-[8px] h-1.5 w-1.5 border border-amber-400/50 bg-transparent"
-                      : "mt-[7px] h-2 w-2 border border-amber-200/40 bg-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.55)] transition-transform group-hover:scale-125"
+                      ? "mt-[8px] h-1.5 w-1.5 border bg-transparent"
+                      : "mt-[7px] h-2 w-2 border border-white/20 transition-transform group-hover:scale-125"
                   }`}
+                  style={
+                    entry.nested
+                      ? {
+                          borderColor: `color-mix(in srgb, ${topicAccent} 50%, transparent)`,
+                        }
+                      : {
+                          backgroundColor: topicAccent,
+                          boxShadow: `0 0 10px color-mix(in srgb, ${topicAccent} 65%, transparent)`,
+                        }
+                  }
                 />
                 <div className="min-w-0 flex-1 space-y-1">
                   <p>

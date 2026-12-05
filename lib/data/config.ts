@@ -757,7 +757,7 @@ const MELEE_SVG =
   "https://assets-bucket.deadlock-api.com/assets-api-res/icons/icons/properties/melee.svg";
 
 const SUBJECT_PREFIX_RE =
-  /(?:(?:\b(?:the|o|a|os|as)\b)\s+)?(?:(?:\b(?:fixed|corre[çc][ãa]o|resist[êe]ncia|resistance|bounty|recompensa|dano|damage|reduction|redu[çc][ãa]o|habilidades|abilities|spawn|respawn|tempo|time|bullet|spirit|arma|bala|espiritual|valor|soul|almas|range|alcance|speed|velocidade|distance|dist[âa]ncia|radius|raio|cooldown|recarga|impact|impacto|scaling|escalonamento|increase|aumento|decrease|not|n[ãa]o|properly|adequadamente|reducing|reduziam|reduzir|error|erro|bug|issue|problema|vulnerability|vulnerabilidade|briefly|brevemente|after|ap[oó]s|being|serem|launched|lan[çc]ados|air|ar)\b)\s*(?:\b(?:to|for|of|from|em|de|das?|dos?|a|à|nas?|nos?|que|n[ãa]o|pelas?|pelos?|as?|os?|com|with|sobre|in|into|during|ao|no|na|and|e|when|quando|the|is|was|were|been|by|por)\b)?\s*)*/
+  /(?:(?:\b(?:the|o|a|os|as|any|cada)\b)\s+)?(?:(?:\b(?:fixed|corre[çc][ãa]o|resist[êe]ncias?|resistance|bounty|recompensa|danos?|damage|reductions?|redu[çc][ãa]o|redu[çc][õo]es|habilidades?|abilities|spawn|respawn|tempos?|times?|bullets?|spirit|arma|balas?|espiritua(?:l|is)|valor|valores|soul|almas|range|alcance|speed|velocidade|distance|dist[âa]ncias?|radius|raio|cooldown|recargas?|impactos?|scaling|escalonamentos?|increase|aumentos?|decrease|not|n[ãa]o|properly|adequadamente|reducing|reduziam|reduzir|error|erros?|bug|issue|problemas?|vulnerabilidades?|briefly|brevemente|after|ap[oó]s|being|serem|launched|lan[çc]ados|air|ar|vidas?|health|hp|coletar|coleta|coletando|collecting|collect|golpear|golpeando|striking|strike|hit|hitting|pegar|taking|take|anel|ring|cron[oô]metro|timer|status|unidades?|unit|b[oô]nus|bonus|usos?|killing|matar|mortes?|death|reward|cost|custo|price|pre[çc]o|amount|quantidade|number|n[uú]mero|duration|dura[çc][ãa]o|her[oó]is?|limites?|rugidos?|roar|global|cad[êe]ncia|fire rate|rate|ataques?|alvos?|inimigos?|jogadores?|tiros?|efetividades?|m[aá]xima?)\b)\s*(?:\b(?:to|for|of|from|em|de|das?|dos?|a|à|nas?|nos?|que|n[ãa]o|pelas?|pelos?|as?|os?|com|with|sobre|in|into|during|ao|no|na|and|e|when|quando|the|is|was|were|been|by|por|um|uma|uns|umas|a|an|no|na)\b)?\s*)*/
     .source;
 
 export const PATCH_TOPIC_VISUALS: Array<{
@@ -765,7 +765,7 @@ export const PATCH_TOPIC_VISUALS: Array<{
   visual: PatchTopicVisual;
 }> = [
   {
-    test: /b[eê]n[cç][aã]o|blessing|sinner|permanent (buff|blessing)/i,
+    test: /b[eê]n[cç][aã]o|blessing|sinner|permanent (buff|blessing)|sacrif[íi]cio|machine/i,
     visual: {
       key: "blessings",
       label: "Bênçãos Permanentes",
@@ -776,13 +776,13 @@ export const PATCH_TOPIC_VISUALS: Array<{
       imageScale: 0.88,
       badgeLabel: "Sinner's Sacrifice",
       subjectTest: new RegExp(
-        `^${SUBJECT_PREFIX_RE}(b[eê]n[cç][aã]o|blessing|sinner|permanent (buff|blessing))\\b`,
+        `^${SUBJECT_PREFIX_RE}(b[eê]n[cç][aã]o|blessing|sinner|permanent (buff|blessing)|sacrif[íi]cio|machine)\\b`,
         "i"
       ),
     },
   },
   {
-    test: /mid[- ]?boss|rejuvenator/i,
+    test: /mid[- ]?boss|rejuvenator|rejuvenescimento|rejuvenescedor|cristal/i,
     visual: {
       key: "mid-boss",
       label: "Mid-Boss",
@@ -792,13 +792,13 @@ export const PATCH_TOPIC_VISUALS: Array<{
       imageUrl: "/images/patch-notes/mid-boss.webp",
       badgeLabel: "Objetivo Central",
       subjectTest: new RegExp(
-        `^${SUBJECT_PREFIX_RE}(mid[- ]?boss|rejuvenator)\\b`,
+        `^${SUBJECT_PREFIX_RE}(mid[- ]?boss|rejuvenator|rejuvenescimento|rejuvenescedor|rejuvenecedor|cristal)\\b`,
         "i"
       ),
     },
   },
   {
-    test: /haunted souls?|almas? assombradas?|soul orbs?/i,
+    test: /haunted[- ]souls?|almas? assombradas?|soul orbs?/i,
     visual: {
       key: "haunted-souls",
       label: "Almas Assombradas",
@@ -808,18 +808,19 @@ export const PATCH_TOPIC_VISUALS: Array<{
       imageUrl: "/images/patch-notes/haunted-souls-orb.webp",
       badgeLabel: "Orbes de Alma",
       subjectTest: new RegExp(
-        `^${SUBJECT_PREFIX_RE}(haunted souls?|almas? assombradas?|soul orbs?)\\b`,
+        `^${SUBJECT_PREFIX_RE}(haunted[- ]souls?|almas? assombradas?|soul orbs?)\\b`,
         "i"
       ),
     },
   },
   {
-    test: /haunts?|creep neutro|acampamento neutro/i,
+    test: /haunts?|creep neutro|acampamento neutro|neutros?|acampamentos?/i,
     visual: {
       key: "haunts",
       label: "Haunts",
       accent: "#10f9a5",
       glow: "rgba(16, 249, 165, 0.45)",
+      imageScale: 0.85,
       variants: [
         // LVL 1
         {
@@ -915,7 +916,7 @@ export const PATCH_TOPIC_VISUALS: Array<{
       ],
       badgeLabel: "Acampamento Neutro",
       subjectTest: new RegExp(
-        `^${SUBJECT_PREFIX_RE}(haunts?|medium haunts?|hard haunts?|denizens?)\\b`,
+        `^${SUBJECT_PREFIX_RE}(haunts?|medium haunts?|hard haunts?|denizens?|neutros?|acampamentos?)\\b`,
         "i"
       ),
     },
@@ -952,17 +953,17 @@ export const PATCH_TOPIC_VISUALS: Array<{
     },
   },
   {
-    test: /unstable rift|fenda inst[aá]vel/i,
+    test: /unstable[- ]rift|fenda inst[aá]vel/i,
     visual: {
       key: "unstable-rift",
       label: "Fenda Instável",
       accent: "#c084fc",
       glow: "rgba(192, 132, 252, 0.45)",
       headerIconUrl: "https://cdn.deadlock.wiki/Unstable_Rift.png",
-      imageUrl: "https://cdn.deadlock.wiki/Unstable_Rift.png",
+      imageUrl: "/images/patch-notes/unstable-rift.webp",
       badgeLabel: "Evento de Mapa",
       subjectTest: new RegExp(
-        `^${SUBJECT_PREFIX_RE}(unstable rift|fenda inst[aá]vel)\\b`,
+        `^${SUBJECT_PREFIX_RE}(unstable[- ]rift|fenda inst[aá]vel)\\b`,
         "i"
       ),
     },
@@ -1060,23 +1061,9 @@ export const PATCH_TOPIC_VISUALS: Array<{
       label: "Tropas",
       accent: "#a3e635",
       glow: "rgba(163, 230, 53, 0.45)",
-      variants: [
-        {
-          headerIconUrl: "https://cdn.deadlock.wiki/Ranged_Troopers.png",
-          imageUrl: "https://cdn.deadlock.wiki/Ranged_Troopers.png",
-          imageScale: 1.18,
-        },
-        {
-          headerIconUrl: "https://cdn.deadlock.wiki/Melee_Troopers.png",
-          imageUrl: "https://cdn.deadlock.wiki/Melee_Troopers.png",
-          imageScale: 1.18,
-        },
-        {
-          headerIconUrl: "https://cdn.deadlock.wiki/Medic_Troopers.png",
-          imageUrl: "https://cdn.deadlock.wiki/Medic_Troopers.png",
-          imageScale: 1.05,
-        },
-      ],
+      headerIconUrl: "https://cdn.deadlock.wiki/Souls.png",
+      imageUrl: "/images/patch-notes/trooper-sandbox.webp",
+      imageScale: 0.95,
       badgeLabel: "Unidades",
       subjectTest: new RegExp(
         `^${SUBJECT_PREFIX_RE}(?:medic|super|middle lane|rift\\s+)?(troopers?|tropas?)\\b`,
@@ -1107,8 +1094,14 @@ export function getPatchTopicVisual(
 ): PatchTopicVisual | null {
   const combined = `${topicEn ?? ""} ${topicPt ?? ""}`.trim();
   if (!combined) return null;
+
+  const en = (topicEn ?? "").trim().toLowerCase();
+  const pt = (topicPt ?? "").trim().toLowerCase();
+
   const match = PATCH_TOPIC_VISUALS.find(
     (entry) =>
+      entry.visual.key === en ||
+      entry.visual.key === pt ||
       entry.test.test(combined) ||
       (entry.visual.subjectTest && entry.visual.subjectTest.test(combined)),
   );
