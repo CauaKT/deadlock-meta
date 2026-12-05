@@ -12,10 +12,8 @@ import {
   type SteamPatchNote,
   type WikiPatchClassification,
 } from "@/lib/deadlock";
-import PatchNotesClient, {
-  type PatchHeroRef,
-  type PatchItemRef,
-} from "./PatchNotesClient";
+import PatchNotesClient from "./PatchNotesClient";
+import type { PatchHeroRef, PatchItemRef } from "./patchShared";
 
 export const instant = false;
 
