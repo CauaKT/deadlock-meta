@@ -146,3 +146,5 @@ export type EditorialNode =
     };
 
 export type LanguageMode = "pt" | "en";
+
+export type CategoryFilter = "all" | "balance" | "feature";
