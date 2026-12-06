@@ -144,3 +144,5 @@ export type EditorialNode =
       kind: "bullet-panel";
       entries: GeneralBulletEntry[];
     };
+
+export type LanguageMode = "pt" | "en";
