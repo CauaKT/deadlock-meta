@@ -46,7 +46,7 @@ export function PatchHighlightsSection({ patchHighlights, highlightedTarget, han
                         <div
                           key={band.kind}
                           id={`band-${band.kind}`}
-                          className={`dl-noise dl-halftone relative isolate scroll-mt-6 rounded-[5px] border bg-[#060807]/95 hover:z-20 focus-within:z-20 ${band.borderClass}`}
+                          className={`dl-noise dl-halftone relative isolate scroll-mt-6 rounded-[5px] border bg-[#060807]/95 hover:z-20 focus-within:z-20 shadow-[12px_12px_0_rgba(0,0,0,0.25)] ${band.borderClass}`}
                         >
                           {highlightedTarget?.id === `band-${band.kind}` && (
                             <span
@@ -65,11 +65,6 @@ export function PatchHighlightsSection({ patchHighlights, highlightedTarget, han
                               }
                             />
                           )}
-                          <span
-                            aria-hidden
-                            className="pointer-events-none absolute inset-0 -z-10 rounded-[5px] shadow-[0_14px_34px_rgba(0,0,0,0.48)]"
-                            style={{ clipPath: "inset(-40px -40px -12px -40px)" }}
-                          />
                           <span
                             aria-hidden
                             className={`pointer-events-none absolute inset-0 -z-10 rounded-[5px] ${band.fadeClass}`}
