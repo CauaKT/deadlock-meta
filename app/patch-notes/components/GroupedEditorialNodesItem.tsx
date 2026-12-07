@@ -60,7 +60,7 @@ export function GroupedEditorialNodesItem({
                         <blockquote
                           key={`q-${idx}`}
                           style={{ backgroundColor: "color-mix(in srgb, #f59e0b 8%, #070807)" }}
-                          className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_10px_3px_8px] border border-amber-500/35 border-l-[3px] border-l-amber-400 px-6 py-5 sm:px-7 sm:py-6 shadow-[12px_12px_0_rgba(0,0,0,0.25)]"
+                          className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_10px_3px_8px] border border-amber-500/35 border-l-[3px] border-l-amber-400 px-6 py-5 sm:px-7 sm:py-6 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)]"
                         >
                           {/* Luz ambiente e brilhos horizontais */}
                           <div
@@ -195,7 +195,7 @@ export function GroupedEditorialNodesItem({
                         <div
                           key={`p-${idx}`}
                           style={{ backgroundColor: "color-mix(in srgb, #f59e0b 8%, #070807)" }}
-                          className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_8px_3px_6px] border border-amber-500/20 border-l-[3px] border-l-amber-500/65 px-5 py-4 shadow-[12px_12px_0_rgba(0,0,0,0.25)] space-y-1.5"
+                          className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_8px_3px_6px] border border-amber-500/20 border-l-[3px] border-l-amber-500/65 px-5 py-4 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)] space-y-1.5"
                         >
                           <div
                             aria-hidden
@@ -237,7 +237,7 @@ export function GroupedEditorialNodesItem({
                           key={`hero-${hero.id}-${idx}`}
                           id={heroTargetId}
                           style={cardBorder}
-                          className="dl-noise dl-halftone scroll-mt-6 relative overflow-hidden rounded-[3px_8px_3px_6px] border-2 shadow-[12px_12px_0_rgba(0,0,0,0.25)]"
+                          className="dl-noise dl-halftone scroll-mt-6 relative overflow-hidden rounded-[3px_8px_3px_6px] border-2 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)]"
                         >
                           {isHighlighted && (
                             <span
@@ -584,7 +584,7 @@ export function GroupedEditorialNodesItem({
                             borderColor: `color-mix(in srgb, ${itemColor} 45%, #1b2621)`,
                             backgroundColor: `color-mix(in srgb, ${itemColor} 8%, #070807)`,
                           }}
-                          className={`dl-noise dl-halftone scroll-mt-6 relative overflow-hidden rounded-[3px_8px_3px_6px] border-2 shadow-[12px_12px_0_rgba(0,0,0,0.25)] ${
+                          className={`dl-noise dl-halftone scroll-mt-6 relative overflow-hidden rounded-[3px_8px_3px_6px] border-2 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)] ${
                             group.isGrid ? "flex flex-col h-full" : ""
                           }`}
                         >
@@ -779,7 +779,7 @@ export function GroupedEditorialNodesItem({
                       <div
                         key={`bp-${idx}`}
                         style={{ backgroundColor: "color-mix(in srgb, #f59e0b 8%, #070807)" }}
-                        className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_8px_3px_6px] border border-amber-500/25 border-l-[3px] border-l-amber-500/75 px-5 py-4 sm:px-6 sm:py-4.5 shadow-[12px_12px_0_rgba(0,0,0,0.25)]"
+                        className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_8px_3px_6px] border border-amber-500/25 border-l-[3px] border-l-amber-500/75 px-5 py-4 sm:px-6 sm:py-4.5 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)]"
                       >
                         <div
                           aria-hidden

@@ -794,7 +794,7 @@ export default function HomeTracker({
               <span className="inline-block font-deadlock text-[10px] font-black uppercase tracking-[0.18em] text-amber-400">
                 Deadlock Stat Tracker
               </span>
-              <h1 className="font-deadlock text-3xl sm:text-4xl font-black tracking-tight text-[#f4efe6] leading-none mt-0.5">
+              <h1 className="font-deadlock font-title-official text-3xl sm:text-4xl font-black tracking-tight text-[#f4efe6] leading-none mt-0.5">
                 LOCK<span className="text-amber-500">PRO</span>
               </h1>
             </div>
@@ -808,7 +808,7 @@ export default function HomeTracker({
           <div ref={searchBoxRef} className="space-y-2">
             <form
               onSubmit={handleSubmit}
-              className="dl-noise relative flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 rounded-[5px] border border-white/15 bg-[#0a0d0c]/95 p-1.5 shadow-2xl focus-within:border-amber-500/60 transition-colors"
+              className="dl-noise relative flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 rounded-[5px] border border-white/15 bg-[#0a0d0c]/95 p-1.5 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)] focus-within:border-amber-500/60 transition-colors"
             >
               <div className="flex flex-1 items-center gap-2.5 min-w-0 px-2.5">
                 <svg
@@ -1096,7 +1096,7 @@ export default function HomeTracker({
         <div className="lg:col-span-7 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
             <div className="flex items-baseline gap-2.5 min-w-0">
-              <h2 className="font-deadlock text-sm font-black uppercase tracking-wider text-[#f4efe6]">
+              <h2 className="font-deadlock font-title-official text-sm font-black uppercase tracking-wider text-[#f4efe6]">
                 Leaderboard Regional
               </h2>
               <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400 truncate">
@@ -1130,7 +1130,7 @@ export default function HomeTracker({
             </div>
           </div>
 
-          <div className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 overflow-hidden">
+          <div className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 overflow-hidden shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)]">
             {mmrLoading ? (
               <div className="p-4 space-y-2">
                 {[0, 1, 2, 3, 4, 5].map((n) => (
@@ -1245,7 +1245,7 @@ export default function HomeTracker({
         <div className="lg:col-span-5 space-y-5">
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2 px-0.5">
-              <h2 className="font-deadlock text-sm font-black uppercase tracking-wider text-[#f4efe6]">
+              <h2 className="font-deadlock font-title-official text-sm font-black uppercase tracking-wider text-[#f4efe6]">
                 Torneios
               </h2>
               <Link
@@ -1257,7 +1257,7 @@ export default function HomeTracker({
               </Link>
             </div>
 
-            <div className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 p-3 space-y-2">
+            <div className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 p-3 space-y-2 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)]">
               {communityLoading ? (
                 <div className="space-y-2">
                   {[0, 1, 2].map((n) => (
@@ -1298,7 +1298,7 @@ export default function HomeTracker({
 
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2 px-0.5">
-              <h2 className="font-deadlock text-sm font-black uppercase tracking-wider text-[#f4efe6]">
+              <h2 className="font-deadlock font-title-official text-sm font-black uppercase tracking-wider text-[#f4efe6]">
                 Builds
               </h2>
               <Link
@@ -1310,7 +1310,7 @@ export default function HomeTracker({
               </Link>
             </div>
 
-            <div className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 p-3 space-y-2">
+            <div className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 p-3 space-y-2 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)]">
               {communityLoading ? (
                 <div className="space-y-2">
                   {[0, 1, 2].map((n) => (

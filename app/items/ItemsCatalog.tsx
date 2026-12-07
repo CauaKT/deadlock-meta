@@ -333,14 +333,14 @@ export default function ItemsCatalog({ items }: { items: ShopItem[] }) {
         return (
           <section
             key={b.key}
-            className="dl-noise relative space-y-4 overflow-hidden rounded-[4px] border-4 p-4 shadow-[0_20px_40px_rgba(0,0,0,0.7)] sm:p-5"
+            className="dl-noise relative space-y-4 overflow-hidden rounded-[4px] border-4 p-4 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)] sm:p-5"
             style={{ background: v.board, borderColor: v.plate }}
           >
             <div
               className="inline-flex items-baseline gap-3 rounded-[3px] px-5 py-2"
               style={{ background: v.plate }}
             >
-              <h2 className="font-deadlock text-2xl font-black uppercase tracking-wider text-[#f4efe6]">{v.name}</h2>
+              <h2 className="font-deadlock font-title-official text-2xl font-black uppercase tracking-wider text-[#f4efe6]">{v.name}</h2>
               <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: v.accent }}>
                 {v.label}
               </span>

@@ -18,6 +18,7 @@ import {
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 import type { TierKey } from "@/app/tiers";
 import HeroGrainFilter from "@/components/ui/HeroGrainFilter";
+import { TagLabel } from "@/components/ui/TagLabel";
 import {
   DEADLOCK_UI_COLORS,
   HERO_TYPE_OPTIONS,
@@ -1008,7 +1009,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
             <p className="font-oracle text-[11px] font-semibold uppercase tracking-[0.24em] text-[#6d8a85] min-[2100px]:text-xs">
               Deadlock
             </p>
-            <h1 className="font-deadlock text-4xl font-black uppercase leading-none tracking-tight text-[#6d8a85] sm:text-5xl xl:text-[54px] min-[2100px]:text-6xl">
+            <h1 className="font-deadlock font-title-official text-4xl font-black uppercase leading-none tracking-tight text-[#6d8a85] sm:text-5xl xl:text-[54px] min-[2100px]:text-6xl">
               Heróis
             </h1>
           </div>
@@ -1472,6 +1473,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
         </div>
 
         <div className="relative z-20 -mt-8 flex flex-col items-center px-4 pb-6 sm:mt-0 sm:w-[58%] sm:items-start sm:p-8 md:w-[56%] md:p-10 wide:pointer-events-none wide:absolute wide:bottom-8 wide:right-10 wide:w-auto wide:origin-bottom-right wide:scale-110 wide:items-center wide:p-0 wide:2xl:scale-125">
+          {!active.released && <TagLabel text="Novo" className="mb-2" />}
           <div className="mb-3.5 flex h-[84px] w-[240px] items-end justify-center sm:h-[104px] sm:w-[290px] sm:justify-start md:mb-4 md:h-[120px] md:w-[350px] wide:mb-5 wide:block wide:h-auto wide:w-auto">
             {nameFail >= active.nameSvgs.length ? (
               <span

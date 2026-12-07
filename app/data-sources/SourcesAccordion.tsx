@@ -105,7 +105,7 @@ export default function SourcesAccordion() {
         return (
           <div
             key={group.id}
-            className="rounded-2xl border border-neutral-800/90 bg-neutral-900/50 shadow-xl backdrop-blur-sm overflow-hidden transition-all"
+            className="rounded-2xl border border-neutral-800/90 bg-neutral-900/50 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)] backdrop-blur-sm overflow-hidden transition-all"
           >
             {/* Cabeçalho Clicável da Fonte */}
             <button
@@ -116,7 +116,7 @@ export default function SourcesAccordion() {
             >
               <div className="space-y-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h2 className="font-deadlock text-xl sm:text-2xl font-black text-[#f4efe6]">
+                  <h2 className="font-deadlock font-title-official text-xl sm:text-2xl font-black text-[#f4efe6]">
                     {group.name}
                   </h2>
                   <span className="font-mono text-[11px] text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded">

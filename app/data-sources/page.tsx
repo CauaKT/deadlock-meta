@@ -51,7 +51,7 @@ export default async function DataSourcesPage() {
     <div className="max-w-5xl mx-auto p-4 md:p-10 space-y-8">
       <header className="border-b border-neutral-800 pb-6">
         <BackButton />
-        <h1 className="font-deadlock text-3xl md:text-5xl font-black tracking-tight text-[#f4efe6]">
+        <h1 className="font-deadlock font-title-official text-3xl md:text-5xl font-black tracking-tight text-[#f4efe6]">
           Fontes de <span className="text-amber-500">Dados & Transparência</span>
         </h1>
         <p className="text-neutral-400 text-xs md:text-sm max-w-2xl font-medium tracking-wide mt-2">
@@ -101,7 +101,7 @@ export default async function DataSourcesPage() {
           background="linear-gradient(160deg, rgba(44,28,12,0.88), rgba(8,10,10,0.96))"
           className="space-y-3"
         >
-          <h2 className="font-deadlock text-sm font-black uppercase tracking-wider text-amber-400 border-b border-white/10 pb-2">
+          <h2 className="font-deadlock font-title-official text-sm font-black uppercase tracking-wider text-amber-400 border-b border-white/10 pb-2">
             Limitações Conhecidas
           </h2>
           <ul className="space-y-2 text-xs text-neutral-300 leading-relaxed list-disc pl-4">
@@ -127,7 +127,7 @@ export default async function DataSourcesPage() {
           background="linear-gradient(160deg, rgba(22,38,14,0.88), rgba(8,11,9,0.96))"
           className="space-y-3"
         >
-          <h2 className="font-deadlock text-sm font-black uppercase tracking-wider text-emerald-400 border-b border-white/10 pb-2">
+          <h2 className="font-deadlock font-title-official text-sm font-black uppercase tracking-wider text-emerald-400 border-b border-white/10 pb-2">
             Privacidade & Dados da Conta (LGPD)
           </h2>
           <ul className="space-y-2 text-xs text-neutral-300 leading-relaxed list-disc pl-4">

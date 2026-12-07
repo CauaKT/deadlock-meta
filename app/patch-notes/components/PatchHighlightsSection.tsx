@@ -46,7 +46,7 @@ export function PatchHighlightsSection({ patchHighlights, highlightedTarget, han
                         <div
                           key={band.kind}
                           id={`band-${band.kind}`}
-                          className={`dl-noise dl-halftone relative isolate scroll-mt-6 rounded-[5px] border bg-[#060807]/95 hover:z-20 focus-within:z-20 shadow-[12px_12px_0_rgba(0,0,0,0.25)] ${band.borderClass}`}
+                          className={`dl-noise dl-halftone relative isolate scroll-mt-6 rounded-[5px] border bg-[#060807]/95 hover:z-20 focus-within:z-20 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)] ${band.borderClass}`}
                         >
                           {highlightedTarget?.id === `band-${band.kind}` && (
                             <span

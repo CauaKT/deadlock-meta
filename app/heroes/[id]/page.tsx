@@ -91,9 +91,9 @@ async function CommunityHeroBuilds({
 }) {
   const builds = await getServerBuilds({ heroId });
   return (
-    <section className="rounded-[5px] border-2 border-neutral-800/90 bg-[#0a0d0c]/95 p-5 space-y-3">
+    <section className="rounded-[5px] border-2 border-neutral-800/90 bg-[#0a0d0c]/95 p-5 space-y-3 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)]">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-deadlock text-lg font-black uppercase tracking-wider text-[#f4efe6]">
+        <h2 className="font-deadlock font-title-official text-lg font-black uppercase tracking-wider text-[#f4efe6]">
           Builds da Comunidade ({builds.length})
         </h2>
         <Link
@@ -162,7 +162,7 @@ export default async function HeroPage({
   if (!hero) {
     return (
       <div className="max-w-4xl mx-auto p-10 text-center">
-        <h1 className="text-3xl font-black text-rose-500">Herói Não Encontrado</h1>
+        <h1 className="font-title-official text-3xl font-black text-rose-500">Herói Não Encontrado</h1>
         <Link
           href="/tier-list"
           className="mt-6 inline-block px-5 py-2.5 rounded-xl bg-amber-500 text-black font-bold text-sm hover:bg-amber-400 transition-colors"
@@ -245,7 +245,7 @@ export default async function HeroPage({
       {/* HERO BANNER PRINCIPAL COM 3 TÍTULOS E LORE EXPANSÍVEL                     */}
       {/* ========================================================================= */}
          <section
-        className="dl-noise relative rounded-[3px_8px_3px_6px] border-2 overflow-hidden p-6 md:p-10 shadow-[0_25px_60px_rgba(0,0,0,0.95)] flex flex-col md:flex-row items-center md:items-stretch justify-between gap-8 min-h-[460px]"
+        className="dl-noise relative rounded-[3px_8px_3px_6px] border-2 overflow-hidden p-6 md:p-10 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)] flex flex-col md:flex-row items-center md:items-stretch justify-between gap-8 min-h-[460px]"
         style={{
           borderColor: `color-mix(in srgb, ${tagBg} 45%, #1b2621)`,
           background: `radial-gradient(ellipse at 80% 45%, color-mix(in srgb, ${tagBg} 35%, transparent), transparent 60%), linear-gradient(135deg, color-mix(in srgb, ${tagBg} 18%, #0c1110), #0c1110 70%)`,
@@ -355,7 +355,7 @@ export default async function HeroPage({
       {/* ========================================================================= */}
       <section className="space-y-4">
         {/* Título sem '(ESTATÍSTICAS BASE)' */}
-        <h2 className="text-xl md:text-2xl font-black text-[#f4efe6]">
+        <h2 className="font-title-official text-xl md:text-2xl font-black text-[#f4efe6]">
           Atributos de Combate
         </h2>
 
@@ -374,7 +374,7 @@ export default async function HeroPage({
       {/* HABILIDADES REAIS DO HERÓI (SLOTS 1, 2, 3 E ULTIMATE)                     */}
       {/* ========================================================================= */}
       <section className="space-y-4">
-        <h2 className="text-center text-xl md:text-2xl font-black text-[#f4efe6]">
+        <h2 className="font-title-official text-center text-xl md:text-2xl font-black text-[#f4efe6]">
           Habilidades
         </h2>
         <AbilityBar key={heroId} abilities={abilities} accent={tagBg} accentText={tagText} />
@@ -382,7 +382,7 @@ export default async function HeroPage({
 
       {/* Como jogar: classe, complexidade e itens mais escolhidos */}
       <section className="space-y-4">
-        <h2 className="text-xl md:text-2xl font-black text-[#f4efe6]">Como Jogar de {enName}</h2>
+        <h2 className="font-title-official text-xl md:text-2xl font-black text-[#f4efe6]">Como Jogar de {enName}</h2>
         <HeroGuide
           heroType={heroesMap[heroId]?.hero_type}
           complexity={heroesMap[heroId]?.complexity}
@@ -396,7 +396,7 @@ export default async function HeroPage({
 
       {(matchups.bestWith.length > 0 || matchups.bestAgainst.length > 0) && (
         <section className="space-y-4">
-          <h2 className="text-xl md:text-2xl font-black text-[#f4efe6]">
+          <h2 className="font-title-official text-xl md:text-2xl font-black text-[#f4efe6]">
             Melhores & Piores Matchups
           </h2>
           <HeroMatchups heroName={enName} matchups={matchups} accent={tagBg} />
@@ -406,7 +406,7 @@ export default async function HeroPage({
       {/* Histórico de Patches & Mudança do Win Rate */}
       {patchHistory.length > 1 && (
         <section className="space-y-4">
-          <h2 className="text-xl md:text-2xl font-black text-[#f4efe6]">
+          <h2 className="font-title-official text-xl md:text-2xl font-black text-[#f4efe6]">
             Mudança do Win Rate por Patch
           </h2>
           <HeroPatchEvolution history={patchHistory} accent={tagBg} />

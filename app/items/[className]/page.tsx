@@ -59,7 +59,7 @@ export default async function ItemDetailPage({
       </div>
 
       <article
-        className="overflow-hidden rounded-[4px] border-2 bg-[#14110d] text-[#e9e2d3] shadow-[0_20px_48px_rgba(0,0,0,0.75)]"
+        className="overflow-hidden rounded-[4px] border-2 bg-[#14110d] text-[#e9e2d3] shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)]"
         style={{ borderColor: slot.accent }}
       >
         <header className="flex flex-wrap items-center gap-4 border-b border-white/10 bg-black/45 p-5 sm:p-6">
@@ -73,7 +73,7 @@ export default async function ItemDetailPage({
           )}
 
           <div className="min-w-0 flex-1 space-y-1.5">
-            <h1 className="font-deadlock text-2xl font-black uppercase tracking-wide text-[#f4efe6] sm:text-4xl">
+            <h1 className="font-deadlock font-title-official text-2xl font-black uppercase tracking-wide text-[#f4efe6] sm:text-4xl">
               {item.name}
             </h1>
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-black uppercase tracking-widest">

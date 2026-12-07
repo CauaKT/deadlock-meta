@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { TagLabel } from "@/components/ui/TagLabel";
 import type { RefObject, Dispatch, SetStateAction, MouseEvent } from "react";
 import { getPatchTopicVisual, PATCH_TEXTURES } from "@/lib/data/config";
 import type { SteamPatchNote } from "@/lib/deadlock";
@@ -63,7 +64,7 @@ export function PatchEditorialHeader({
   translateSectionTitle,
 }: Props) {
   return (
-<div className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_10px_3px_8px] border border-amber-500/25 border-l-[3px] border-l-amber-400 bg-gradient-to-br from-amber-500/[0.08] via-[#090c0b] to-[#050706] shadow-[inset_0_0_32px_rgba(0,0,0,0.65),0_18px_40px_rgba(0,0,0,0.65)]">
+<div className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_10px_3px_8px] border border-amber-500/25 border-l-[3px] border-l-amber-400 bg-gradient-to-br from-amber-500/[0.08] via-[#090c0b] to-[#050706] shadow-[inset_0_0_32px_rgba(0,0,0,0.65),6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[inset_0_0_32px_rgba(0,0,0,0.65),12px_12px_0_rgba(0,0,0,0.25)]">
                 {/* Luz ambiente superior */}
                 <div
                   aria-hidden
@@ -101,9 +102,7 @@ export function PatchEditorialHeader({
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2.5 text-[11px]">
                       {activeNote.id === latestId && (
-                        <span className="-skew-x-6 inline-flex items-center gap-1 rounded-[3px] border border-amber-400/60 bg-amber-500/20 px-2.5 py-1 font-deadlock text-[11px] font-black uppercase tracking-wider text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.25)]">
-                          <span className="skew-x-6">Mais recente</span>
-                        </span>
+                        <TagLabel text="MAIS RECENTE" />
                       )}
                       <span
                         className={`-skew-x-6 inline-flex items-center rounded-[3px] border px-2.5 py-1 font-deadlock text-[11px] font-black uppercase tracking-wider shadow-sm ${
@@ -216,7 +215,7 @@ export function PatchEditorialHeader({
                     </div>
                   </div>
 
-                  <h2 className="font-deadlock text-3xl sm:text-5xl font-black uppercase italic leading-[1.05] tracking-tight text-[#f4efe6] drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
+                  <h2 className="font-deadlock font-title-official text-3xl sm:text-5xl font-black uppercase italic leading-[1.05] tracking-tight text-[#f4efe6] drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
                     {cleanPatchTitle(activeDisplayTitle)}
                   </h2>
 

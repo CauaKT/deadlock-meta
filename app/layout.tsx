@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
+import { Jost } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Analytics } from "@vercel/analytics/next";
@@ -8,6 +9,13 @@ import AppSidebar from "./AppSidebar";
 import EmailVerifyBanner from "./EmailVerifyBanner";
 import PageTransitionBar from "./PageTransitionBar";
 import "./globals.css";
+
+const jost = Jost({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-jost",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://lockpro.vercel.app"),
@@ -21,7 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" className="dark">
+    <html lang="pt-BR" className={`dark ${jost.variable}`}>
       <body className="min-h-screen bg-[#070807] text-neutral-100 font-sans relative flex flex-col lg:flex-row overflow-x-hidden selection:bg-[#5ce1b6] selection:text-[#0a1612]">
         <Suspense fallback={null}>
           <PageTransitionBar />
