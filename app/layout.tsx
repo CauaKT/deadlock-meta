@@ -4,6 +4,7 @@ import { Jost } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Analytics } from "@vercel/analytics/next";
+import { GLOBAL_BG_ASSETS } from "@/lib/data/config";
 import RouteTracker from "@/components/RouteTracker";
 import AppSidebar from "./AppSidebar";
 import EmailVerifyBanner from "./EmailVerifyBanner";
@@ -30,25 +31,39 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" className={`dark ${jost.variable}`}>
-      <body className="min-h-screen bg-[#070807] text-neutral-100 font-sans relative flex flex-col lg:flex-row overflow-x-hidden selection:bg-[#5ce1b6] selection:text-[#0a1612]">
+      <body className="min-h-screen bg-[#070707] text-[#f7e9d5] font-sans relative flex flex-col lg:flex-row overflow-x-hidden selection:bg-[#60cde3] selection:text-[#070707]">
         <Suspense fallback={null}>
           <PageTransitionBar />
         </Suspense>
         <RouteTracker />
 
-        {/* WALLPAPER FIXO DE FUNDO */}
+        {/* FUNDO ATMOSFÉRICO OFICIAL (CITY NEVER SLEEPS) */}
         <div
-          className="fixed inset-0 pointer-events-none z-0 bg-cover bg-center bg-no-repeat opacity-[0.12]"
-          style={{ backgroundImage: "url('/bg.webp')" }}
+          aria-hidden
+          className="fixed inset-x-0 top-0 h-[560px] pointer-events-none z-0 overflow-hidden"
+        >
+          <div
+            className="absolute inset-0 bg-cover bg-top bg-no-repeat opacity-[0.22] grayscale contrast-125"
+            style={{ backgroundImage: `url('${GLOBAL_BG_ASSETS.nycCityscape}')` }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(ellipse 75% 65% at 50% 18%, transparent 15%, rgba(7, 7, 7, 0.72) 72%, #070707 100%), linear-gradient(to bottom, rgba(7, 7, 7, 0.35) 0%, rgba(7, 7, 7, 0.72) 60%, #070707 100%)",
+            }}
+          />
+        </div>
+        <div
+          aria-hidden
+          className="dl-film-grain fixed inset-0 pointer-events-none z-[5]"
         />
-        <div className="fixed inset-0 pointer-events-none z-0 bg-gradient-to-b from-[#070807]/80 via-[#070807]/60 to-[#070807]/95" />
-        <div className="fixed inset-0 pointer-events-none z-0 bg-[radial-gradient(ellipse_65%_40%_at_55%_0%,rgba(245,158,11,0.08),transparent_70%)]" />
 
         {/* SIDEBAR ESQUERDA (DESKTOP) + TOPBAR/DRAWER (MOBILE) */}
         <AppSidebar />
 
         {/* COLUNA PRINCIPAL */}
-        <div className="flex-1 min-w-0 flex flex-col justify-between min-h-svh relative z-10">
+        <div className="flex-1 min-w-0 flex flex-col justify-between min-h-svh relative">
           <EmailVerifyBanner />
 
           {/* CONTEÚDO DINÂMICO */}
@@ -57,7 +72,7 @@ export default function RootLayout({
           </main>
 
           {/* BANNER INFERIOR / FOOTER */}
-          <footer className="w-full relative z-20 border-t border-neutral-800/80 bg-neutral-950/[0.97] py-10 px-4 text-neutral-400">
+          <footer className="w-full relative z-20 border-t border-[#f7e9d5]/10 bg-[#070707]/[0.97] py-10 px-4 text-[#f7e9d5]/60">
             <div className="max-w-6xl mx-auto space-y-8">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div className="space-y-3 md:col-span-2">
@@ -67,17 +82,17 @@ export default function RootLayout({
                       alt="LockPro"
                       className="w-7 h-7 object-contain opacity-90"
                     />
-                    <span className="font-deadlock text-lg font-black tracking-tight text-[#f4efe6]">
-                      LOCK<span className="text-amber-500">PRO</span>
+                    <span className="font-deadlock text-lg font-black tracking-tight text-[#f7e9d5]">
+                      LOCK<span className="text-[#d95b2a]">PRO</span>
                     </span>
                   </div>
-                  <p className="text-xs leading-relaxed text-neutral-400 max-w-md">
+                  <p className="text-xs leading-relaxed text-[#f7e9d5]/60 max-w-md">
                     Plataforma comunitária de estatísticas, tier list por patch, catálogo de itens e simulador de habilidades para Deadlock.
                   </p>
                 </div>
 
                 <div className="space-y-2.5 md:text-right">
-                  <p className="text-[11px] font-black uppercase tracking-wider text-[#f4efe6]">
+                  <p className="text-[11px] font-black uppercase tracking-wider text-[#f7e9d5]">
                     Transparência
                   </p>
                   <ul className="space-y-2 text-xs font-semibold">

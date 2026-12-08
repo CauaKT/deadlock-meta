@@ -791,16 +791,16 @@ export default function HomeTracker({
               />
             </div>
             <div>
-              <span className="inline-block font-deadlock text-[10px] font-black uppercase tracking-[0.18em] text-amber-400">
+              <span className="inline-block font-deadlock text-[10px] font-black uppercase tracking-[0.18em] text-[#d95b2a]">
                 Deadlock Stat Tracker
               </span>
-              <h1 className="font-deadlock font-title-official text-3xl sm:text-4xl font-black tracking-tight text-[#f4efe6] leading-none mt-0.5">
-                LOCK<span className="text-amber-500">PRO</span>
+              <h1 className="font-deadlock font-title-official text-3xl sm:text-4xl font-black tracking-tight text-[#f7e9d5] leading-none mt-0.5">
+                LOCK<span className="text-[#d95b2a]">PRO</span>
               </h1>
             </div>
           </div>
 
-          <p className="text-xs sm:text-sm leading-relaxed text-neutral-300 max-w-xl mx-auto text-center">
+          <p className="text-xs sm:text-sm leading-relaxed text-[#f7e9d5]/70 max-w-xl mx-auto text-center">
             Estatísticas competitivas de Deadlock, histórico de partidas, comparador 1v1, builds da comunidade e análise do meta por patch e patente.
           </p>
 
@@ -808,13 +808,13 @@ export default function HomeTracker({
           <div ref={searchBoxRef} className="space-y-2">
             <form
               onSubmit={handleSubmit}
-              className="dl-noise relative flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 rounded-[5px] border border-white/15 bg-[#0a0d0c]/95 p-1.5 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)] focus-within:border-amber-500/60 transition-colors"
+              className="dl-noise relative flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 rounded-[4px] border border-[#f7e9d5]/15 bg-[#0e1316]/95 p-1.5 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)] focus-within:border-[#60cde3]/70 transition-colors"
             >
               <div className="flex flex-1 items-center gap-2.5 min-w-0 px-2.5">
                 <svg
                   aria-hidden
                   viewBox="0 0 24 24"
-                  className="h-4 w-4 shrink-0 text-amber-400"
+                  className="h-4 w-4 shrink-0 text-[#60cde3]"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
@@ -843,14 +843,14 @@ export default function HomeTracker({
                     }
                   }}
                   placeholder="Buscar jogador (Steam / @handle), Match ID, herói ou item..."
-                  className="w-full min-w-0 bg-transparent py-2 text-xs sm:text-sm text-[#f4efe6] placeholder:text-neutral-500 focus:outline-none"
+                  className="w-full min-w-0 bg-transparent py-2 text-xs sm:text-sm text-[#f7e9d5] placeholder:text-[#f7e9d5]/40 focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={resolving}
-                className="rounded-[4px] bg-amber-500 px-5 py-2 font-deadlock text-xs font-black uppercase tracking-wider text-black hover:brightness-110 disabled:opacity-50 cursor-pointer shrink-0"
+                className="rounded-[3px] bg-[#d95b2a] px-5 py-2 font-deadlock text-xs font-black uppercase tracking-wider text-[#f7e9d5] hover:brightness-110 disabled:opacity-50 cursor-pointer shrink-0 transition-all"
               >
                 {resolving ? "Buscando..." : "Rastrear"}
               </button>
@@ -930,7 +930,7 @@ export default function HomeTracker({
                             )}
 
                             <div className="min-w-0">
-                              <p className="truncate text-xs font-bold text-[#f4efe6] group-hover:text-amber-400 transition-colors">
+                              <p className="truncate text-xs font-bold text-[#f7e9d5] group-hover:text-amber-400 transition-colors">
                                 {r.label}
                               </p>
                               <p className="truncate font-mono text-[10px] text-neutral-500">
@@ -963,7 +963,7 @@ export default function HomeTracker({
                   >
                     {h.image && <img src={h.image} alt="" className="h-7 w-7 rounded-[3px] object-cover shrink-0" />}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-bold text-[#f4efe6]">{h.name}</p>
+                      <p className="truncate text-xs font-bold text-[#f7e9d5]">{h.name}</p>
                       <p className="text-[10px] uppercase tracking-wider text-amber-400">Herói</p>
                     </div>
                   </Link>
@@ -977,7 +977,7 @@ export default function HomeTracker({
                   >
                     {it.image && <img src={it.image} alt="" className="h-7 w-7 rounded-[3px] object-cover shrink-0" />}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-bold text-[#f4efe6]">{it.name}</p>
+                      <p className="truncate text-xs font-bold text-[#f7e9d5]">{it.name}</p>
                       <span className={`inline-block rounded border px-1 text-[9px] font-bold ${SLOT_BADGE[it.slot]}`}>
                         {it.cost}
                       </span>
@@ -1055,7 +1055,7 @@ export default function HomeTracker({
                         href: `/player/${disambiguate.steamId}`,
                       })
                     }
-                    className="rounded-[4px] border border-white/20 bg-white/5 px-2.5 py-1 font-bold text-[#f4efe6] hover:border-amber-400"
+                    className="rounded-[4px] border border-white/20 bg-white/5 px-2.5 py-1 font-bold text-[#f7e9d5] hover:border-amber-400"
                   >
                     Perfil Steam ({disambiguate.steamName})
                   </Link>
@@ -1079,8 +1079,8 @@ export default function HomeTracker({
                   href={href}
                   className={`inline-flex items-center gap-1.5 rounded-[4px] border px-3 py-1.5 font-deadlock text-[10px] font-black uppercase tracking-wider transition-colors ${
                     idx === 0
-                      ? "border-amber-500/40 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20"
-                      : "border-white/12 bg-[#0a0d0c]/90 text-[#f4efe6] hover:border-amber-500/50 hover:text-amber-400"
+                      ? "border-[#d95b2a]/50 bg-[#d95b2a]/15 text-[#ffe14d] hover:bg-[#d95b2a]/25"
+                      : "border-[#f7e9d5]/15 bg-[#121d22]/85 text-[#f7e9d5] hover:border-[#60cde3]/55 hover:text-[#60cde3]"
                   }`}
                 >
                   {meta.icon}
@@ -1091,15 +1091,15 @@ export default function HomeTracker({
           </div>
         </div>
 
-        {/* LINHA 2: LEADERBOARD REGIONAL (ESQUERDA) + TORNEIOS & BUILDS (DIREITA) */}
+        {/* LINHA 2: LEADERBOARD REGIONAL (ESQUERDA - BLUE LANE) + TORNEIOS & BUILDS (DIREITA - YELLOW/ORANGE) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
             <div className="flex items-baseline gap-2.5 min-w-0">
-              <h2 className="font-deadlock font-title-official text-sm font-black uppercase tracking-wider text-[#f4efe6]">
+              <h2 className="font-deadlock font-title-official text-sm font-black uppercase tracking-wider text-[#f7e9d5]">
                 Leaderboard Regional
               </h2>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400 truncate">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#60cde3]/80 truncate">
                 .{regionLabel}
               </span>
             </div>
@@ -1112,7 +1112,7 @@ export default function HomeTracker({
                   setTopLeaders([]);
                 }}
                 aria-label="Região do Leaderboard"
-                className="rounded-[4px] border border-white/12 bg-[#0a0d0c] px-2 py-1 font-deadlock text-[10px] font-black uppercase text-[#f4efe6] focus:border-amber-500 focus:outline-none cursor-pointer"
+                className="rounded-[4px] border border-[#60cde3]/25 bg-[#0e1316] px-2 py-1 font-deadlock text-[10px] font-black uppercase text-[#f7e9d5] focus:border-[#60cde3] focus:outline-none cursor-pointer"
               >
                 {REGIONS.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -1122,7 +1122,7 @@ export default function HomeTracker({
               </select>
               <Link
                 href="/leaderboard"
-                className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 font-deadlock text-[10px] font-black uppercase tracking-wider text-amber-400 hover:text-amber-300"
+                className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 font-deadlock text-[10px] font-black uppercase tracking-wider text-[#60cde3] hover:text-[#f7e9d5]"
               >
                 <span>Ranking completo</span>
                 <ArrowRightIcon />
@@ -1130,7 +1130,7 @@ export default function HomeTracker({
             </div>
           </div>
 
-          <div className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 overflow-hidden shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)]">
+          <div className="dl-noise relative rounded-[4px] border border-[#f7e9d5]/12 border-t-2 border-t-[#60cde3]/70 bg-[#0e1316]/92 overflow-hidden shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)]">
             {mmrLoading ? (
               <div className="p-4 space-y-2">
                 {[0, 1, 2, 3, 4, 5].map((n) => (
@@ -1175,12 +1175,12 @@ export default function HomeTracker({
                             {entry.accountId ? (
                               <Link
                                 href={`/player/${entry.accountId}`}
-                                className="block truncate font-bold text-[#f4efe6] hover:text-amber-400 transition-colors"
+                                className="block truncate font-bold text-[#f7e9d5] hover:text-amber-400 transition-colors"
                               >
                                 {entry.accountName}
                               </Link>
                             ) : (
-                              <span className="block truncate font-bold text-[#f4efe6]">
+                              <span className="block truncate font-bold text-[#f7e9d5]">
                                 {entry.accountName}
                               </span>
                             )}
@@ -1194,7 +1194,7 @@ export default function HomeTracker({
                         <div className="flex items-center gap-3 shrink-0">
                           <div className="hidden sm:block text-right font-mono leading-tight">
                             {typeof entry.points === "number" ? (
-                              <p className="text-[11px] font-black text-[#f4efe6]">
+                              <p className="text-[11px] font-black text-[#f7e9d5]">
                                 {entry.points.toLocaleString("pt-BR")} pts
                               </p>
                             ) : typeof entry.winRate === "number" ? (
@@ -1245,19 +1245,19 @@ export default function HomeTracker({
         <div className="lg:col-span-5 space-y-5">
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2 px-0.5">
-              <h2 className="font-deadlock font-title-official text-sm font-black uppercase tracking-wider text-[#f4efe6]">
+              <h2 className="font-deadlock font-title-official text-sm font-black uppercase tracking-wider text-[#f7e9d5]">
                 Torneios
               </h2>
               <Link
                 href="/tournaments"
-                className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 font-deadlock text-[10px] font-black uppercase tracking-wider text-amber-400 hover:text-amber-300"
+                className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 font-deadlock text-[10px] font-black uppercase tracking-wider text-[#ffe14d] hover:text-[#f7e9d5]"
               >
                 <span>Ver todos</span>
                 <ArrowRightIcon />
               </Link>
             </div>
 
-            <div className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 p-3 space-y-2 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)]">
+            <div className="dl-noise relative rounded-[4px] border border-[#f7e9d5]/12 border-t-2 border-t-[#ffe14d]/70 bg-[#0e1316]/92 p-3 space-y-2 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)]">
               {communityLoading ? (
                 <div className="space-y-2">
                   {[0, 1, 2].map((n) => (
@@ -1278,7 +1278,7 @@ export default function HomeTracker({
                       className="flex items-center justify-between gap-3 rounded-[4px] border border-white/10 bg-black/40 p-2.5 hover:border-amber-500/45 transition-colors"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-[#f4efe6]">{t.title}</p>
+                        <p className="truncate text-xs font-bold text-[#f7e9d5]">{t.title}</p>
                         <p className="text-[10px] text-neutral-400 mt-0.5">
                           {t.region}
                           {t.prizePool ? ` • ${t.prizePool}` : ""}
@@ -1298,19 +1298,19 @@ export default function HomeTracker({
 
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2 px-0.5">
-              <h2 className="font-deadlock font-title-official text-sm font-black uppercase tracking-wider text-[#f4efe6]">
+              <h2 className="font-deadlock font-title-official text-sm font-black uppercase tracking-wider text-[#f7e9d5]">
                 Builds
               </h2>
               <Link
                 href="/builds"
-                className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 font-deadlock text-[10px] font-black uppercase tracking-wider text-amber-400 hover:text-amber-300"
+                className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 font-deadlock text-[10px] font-black uppercase tracking-wider text-[#d95b2a] hover:text-[#ffe14d]"
               >
                 <span>Editor de Builds</span>
                 <ArrowRightIcon />
               </Link>
             </div>
 
-            <div className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 p-3 space-y-2 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)]">
+            <div className="dl-noise relative rounded-[4px] border border-[#f7e9d5]/12 border-t-2 border-t-[#d95b2a]/75 bg-[#0e1316]/92 p-3 space-y-2 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)]">
               {communityLoading ? (
                 <div className="space-y-2">
                   {[0, 1, 2].map((n) => (
@@ -1338,7 +1338,7 @@ export default function HomeTracker({
                         />
                       )}
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-bold text-[#f4efe6]">{b.title}</p>
+                        <p className="truncate text-xs font-bold text-[#f7e9d5]">{b.title}</p>
                         <p className="truncate text-[10px] text-neutral-400">
                           {hero?.name ?? `Herói #${b.heroId}`} • por {b.author}
                         </p>
@@ -1352,16 +1352,16 @@ export default function HomeTracker({
         </div>
       </div>
 
-      {/* LINHA 3: META, PATCH TRACKER & COMUNIDADE (ALINHADOS) */}
+      {/* LINHA 3: META (BLUE LANE), PATCH TRACKER (YELLOW LANE) & COMUNIDADE (GREEN LANE) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-4 dl-noise dl-halftone relative rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 p-4 flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5">
-            <h3 className="font-deadlock text-xs font-black uppercase tracking-wider text-[#f4efe6] truncate">
+        <div className="lg:col-span-4 dl-noise dl-halftone relative rounded-[4px] border border-[#f7e9d5]/12 border-t-2 border-t-[#60cde3]/70 bg-[#0e1316]/92 p-4 flex flex-col gap-3 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)]">
+          <div className="flex items-center justify-between gap-2 border-b border-[#60cde3]/15 pb-2.5">
+            <h3 className="font-deadlock text-xs font-black uppercase tracking-wider text-[#f7e9d5] truncate">
               Meta ({patchLabel})
             </h3>
             <Link
               href="/tier-list"
-              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 font-deadlock text-[10px] font-black uppercase tracking-wider text-amber-400 hover:text-amber-300"
+              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 font-deadlock text-[10px] font-black uppercase tracking-wider text-[#60cde3] hover:text-[#f7e9d5]"
             >
               <span>Tier List</span>
               <ArrowRightIcon />
@@ -1379,7 +1379,7 @@ export default function HomeTracker({
                     <img src={h.image} alt="" className="h-7 w-7 rounded-[3px] object-cover shrink-0" />
                   )}
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-bold text-[#f4efe6]">{h.name}</p>
+                    <p className="truncate text-xs font-bold text-[#f7e9d5]">{h.name}</p>
                     <p className="text-[10px] text-neutral-400">
                       {h.matches.toLocaleString("pt-BR")} jogos
                     </p>
@@ -1398,14 +1398,14 @@ export default function HomeTracker({
           </div>
         </div>
 
-        <div className="lg:col-span-4 dl-noise relative rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 p-4 flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5">
-            <h3 className="font-deadlock text-xs font-black uppercase tracking-wider text-[#f4efe6] truncate">
+        <div className="lg:col-span-4 dl-noise relative rounded-[4px] border border-[#f7e9d5]/12 border-t-2 border-t-[#ffe14d]/70 bg-[#0e1316]/92 p-4 flex flex-col gap-3 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)]">
+          <div className="flex items-center justify-between gap-2 border-b border-[#ffe14d]/15 pb-2.5">
+            <h3 className="font-deadlock text-xs font-black uppercase tracking-wider text-[#f7e9d5] truncate">
               Impacto vs {prevPatchLabel}
             </h3>
             <Link
               href="/patches"
-              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 font-deadlock text-[10px] font-black uppercase tracking-wider text-amber-400 hover:text-amber-300"
+              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 font-deadlock text-[10px] font-black uppercase tracking-wider text-[#ffe14d] hover:text-[#f7e9d5]"
             >
               <span>Patch Tracker</span>
               <ArrowRightIcon />
@@ -1425,7 +1425,7 @@ export default function HomeTracker({
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     {m.image && <img src={m.image} alt="" className="h-5 w-5 rounded-[3px] object-cover" />}
-                    <span className="truncate text-xs font-bold text-[#f4efe6]">{m.name}</span>
+                    <span className="truncate text-xs font-bold text-[#f7e9d5]">{m.name}</span>
                   </span>
                   <span className="font-mono text-[11px] font-black text-emerald-400 shrink-0">
                     +{m.winDelta.toFixed(2)}%
@@ -1446,7 +1446,7 @@ export default function HomeTracker({
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     {m.image && <img src={m.image} alt="" className="h-5 w-5 rounded-[3px] object-cover" />}
-                    <span className="truncate text-xs font-bold text-[#f4efe6]">{m.name}</span>
+                    <span className="truncate text-xs font-bold text-[#f7e9d5]">{m.name}</span>
                   </span>
                   <span className="font-mono text-[11px] font-black text-rose-400 shrink-0">
                     {m.winDelta.toFixed(2)}%
@@ -1457,17 +1457,17 @@ export default function HomeTracker({
           </div>
         </div>
 
-        <div className="lg:col-span-4 dl-noise relative rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 p-4 flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5">
-            <h3 className="font-deadlock text-xs font-black uppercase tracking-wider text-[#f4efe6]">
+        <div className="lg:col-span-4 dl-noise relative rounded-[4px] border border-[#f7e9d5]/12 border-t-2 border-t-[#97da79]/70 bg-[#0e1316]/92 p-4 flex flex-col gap-3 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)]">
+          <div className="flex items-center justify-between gap-2 border-b border-[#97da79]/15 pb-2.5">
+            <h3 className="font-deadlock text-xs font-black uppercase tracking-wider text-[#f7e9d5]">
               Comunidade & Procurar Duo
             </h3>
             <div className="flex items-center gap-2 font-deadlock text-[10px] font-black uppercase tracking-wider shrink-0">
-              <Link href="/lfg" className="text-amber-400 hover:text-amber-300">
+              <Link href="/lfg" className="text-[#97da79] hover:text-[#f7e9d5]">
                 LFG
               </Link>
-              <span className="text-neutral-700">•</span>
-              <Link href="/feed" className="text-amber-400 hover:text-amber-300">
+              <span className="text-[#f7e9d5]/25">•</span>
+              <Link href="/feed" className="text-[#97da79] hover:text-[#f7e9d5]">
                 Feed
               </Link>
             </div>
@@ -1495,7 +1495,7 @@ export default function HomeTracker({
                     <span>Procurar Duo • {post.region} • {post.rankTier}</span>
                     <span>{post.mode}</span>
                   </div>
-                  <p className="mt-1 truncate text-xs font-bold text-[#f4efe6]">{post.note}</p>
+                  <p className="mt-1 truncate text-xs font-bold text-[#f7e9d5]">{post.note}</p>
                   <p className="text-[10px] text-neutral-400">por {post.author.username}</p>
                 </Link>
               ))}
@@ -1505,7 +1505,7 @@ export default function HomeTracker({
                   href="/feed"
                   className="block rounded-[4px] border border-white/10 bg-black/40 p-2.5 hover:border-amber-500/45 transition-colors"
                 >
-                  <p className="truncate text-xs text-[#f4efe6]">{post.content}</p>
+                  <p className="truncate text-xs text-[#f7e9d5]">{post.content}</p>
                   <p className="text-[10px] text-neutral-400 mt-0.5">
                     Feed • {post.author.username}
                   </p>

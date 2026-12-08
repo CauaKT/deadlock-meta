@@ -128,8 +128,8 @@ const SORTS: { key: SortKey; label: string; fn: (a: ShopItem, b: ShopItem) => nu
 const chipClass = (active: boolean) =>
   `px-3.5 py-1.5 rounded-[3px] border text-xs font-black uppercase tracking-wider transition-colors ${
     active
-      ? "border-amber-500/70 bg-amber-500/15 text-amber-300"
-      : "border-neutral-800 bg-black/40 text-neutral-400 hover:text-neutral-200"
+      ? "border-[#d95b2a]/80 bg-[#d95b2a]/20 text-[#ffe14d]"
+      : "border-[#f7e9d5]/15 bg-[#121d22]/60 text-[#f7e9d5]/65 hover:text-[#f7e9d5] hover:border-[#f7e9d5]/30"
   }`;
 
 function Tile({ item, vendor, tierIndex, last, dim, onTip }: { item: ShopItem; vendor: Vendor; tierIndex: number; last: boolean; dim: boolean; onTip: (item: ShopItem | null, el?: HTMLElement) => void }) {
@@ -236,7 +236,7 @@ export default function ItemsCatalog({ items }: { items: ShopItem[] }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Buscar por nome, atributo ou efeito (ex: cura, escudo, stamina)"
-          className="w-full max-w-md rounded-[3px] border border-neutral-800 bg-black/50 px-4 py-2.5 text-sm text-[#f4efe6] placeholder:text-neutral-500 focus:border-amber-500/60 focus:outline-none"
+          className="w-full max-w-md rounded-[3px] border border-[#f7e9d5]/15 bg-[#121d22]/75 px-4 py-2.5 text-sm text-[#f7e9d5] placeholder:text-[#f7e9d5]/40 focus:border-[#ffe14d]/60 focus:outline-none"
         />
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => setSlot(null)} className={chipClass(slot === null)}>
@@ -262,7 +262,7 @@ export default function ItemsCatalog({ items }: { items: ShopItem[] }) {
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
-              className="rounded-[3px] border border-neutral-800 bg-black/50 px-3 py-1.5 text-xs font-bold normal-case tracking-normal text-[#f4efe6] focus:border-amber-500/60 focus:outline-none"
+              className="rounded-[3px] border border-[#f7e9d5]/15 bg-[#121d22]/75 px-3 py-1.5 text-xs font-bold normal-case tracking-normal text-[#f7e9d5] focus:border-[#ffe14d]/60 focus:outline-none"
             >
               {SORTS.map((o) => (
                 <option key={o.key} value={o.key}>
@@ -325,7 +325,7 @@ export default function ItemsCatalog({ items }: { items: ShopItem[] }) {
         )}
       </div>
 
-      {boards.length === 0 && <p className="text-sm text-neutral-500 italic">Nenhum item encontrado.</p>}
+      {boards.length === 0 && <p className="text-sm text-[#f7e9d5]/55 italic">Nenhum item encontrado.</p>}
       {tip && <ItemTooltip item={tip.item} accent={VENDORS[tip.item.slot].accent} x={tip.x} y={tip.y} />}
 
       {boards.map((b) => {
@@ -333,14 +333,14 @@ export default function ItemsCatalog({ items }: { items: ShopItem[] }) {
         return (
           <section
             key={b.key}
-            className="dl-noise relative space-y-4 overflow-hidden rounded-[4px] border-4 p-4 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)] sm:p-5"
+            className="dl-noise relative space-y-4 overflow-hidden rounded-[4px] border-4 p-4 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)] sm:p-5"
             style={{ background: v.board, borderColor: v.plate }}
           >
             <div
               className="inline-flex items-baseline gap-3 rounded-[3px] px-5 py-2"
               style={{ background: v.plate }}
             >
-              <h2 className="font-deadlock font-title-official text-2xl font-black uppercase tracking-wider text-[#f4efe6]">{v.name}</h2>
+              <h2 className="font-deadlock font-title-official text-2xl font-black uppercase tracking-wider text-[#f7e9d5]">{v.name}</h2>
               <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: v.accent }}>
                 {v.label}
               </span>
@@ -364,7 +364,7 @@ export default function ItemsCatalog({ items }: { items: ShopItem[] }) {
                       </span>
                       <span
                         className={`font-deadlock text-sm font-black uppercase tracking-wider ${
-                          last ? "text-[#f4efe6]/70" : "text-[#3b2d1a]/70"
+                          last ? "text-[#f7e9d5]/70" : "text-[#3b2d1a]/70"
                         }`}
                       >
                         Tier {g.tier}

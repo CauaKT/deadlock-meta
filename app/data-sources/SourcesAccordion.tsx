@@ -105,36 +105,36 @@ export default function SourcesAccordion() {
         return (
           <div
             key={group.id}
-            className="rounded-2xl border border-neutral-800/90 bg-neutral-900/50 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)] backdrop-blur-sm overflow-hidden transition-all"
+            className="dl-noise relative rounded-[4px] border border-[#f7e9d5]/15 bg-[#0e1316]/90 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)] backdrop-blur-sm overflow-hidden transition-all"
           >
             {/* Cabeçalho Clicável da Fonte */}
             <button
               type="button"
               onClick={() => toggle(group.id)}
               aria-expanded={isOpen}
-              className="w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left hover:bg-neutral-800/30 transition-colors"
+              className="w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left hover:bg-[#f7e9d5]/[0.04] transition-colors"
             >
               <div className="space-y-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h2 className="font-deadlock font-title-official text-xl sm:text-2xl font-black text-[#f4efe6]">
+                  <h2 className="font-deadlock font-title-official text-xl sm:text-2xl font-black text-[#f7e9d5]">
                     {group.name}
                   </h2>
-                  <span className="font-mono text-[11px] text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded">
+                  <span className="font-mono text-[11px] text-[#ffe14d] bg-[#262115] border border-[#ffe14d]/30 px-2 py-0.5 rounded-[3px]">
                     {group.domain}
                   </span>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400 bg-neutral-800 px-2 py-0.5 rounded">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#f7e9d5]/70 bg-[#2c2e31] px-2 py-0.5 rounded-[3px]">
                     {group.endpoints.length} endpoints
                   </span>
                 </div>
-                <p className="text-xs text-neutral-400 leading-relaxed max-w-2xl">
+                <p className="text-xs text-[#f7e9d5]/60 leading-relaxed max-w-2xl">
                   {group.description}
                 </p>
               </div>
 
               {/* Setinha para Baixo / Cima */}
               <div
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-neutral-700 bg-black/40 text-neutral-300 transition-transform duration-300 ease-in-out ${
-                  isOpen ? "rotate-180 border-amber-500/70 text-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.25)]" : ""
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-[#f7e9d5]/15 bg-[#070707]/60 text-[#f7e9d5]/75 transition-transform duration-300 ease-in-out ${
+                  isOpen ? "rotate-180 border-[#60cde3]/70 text-[#60cde3] shadow-[0_0_12px_rgba(96,205,227,0.25)]" : ""
                 }`}
               >
                 <svg
@@ -161,7 +161,7 @@ export default function SourcesAccordion() {
               }`}
             >
               <div className="overflow-hidden">
-                <div className="divide-y divide-neutral-800/80 bg-neutral-950/60 p-4 sm:p-6 space-y-4">
+                <div className="divide-y divide-[#f7e9d5]/10 bg-[#070707]/65 p-4 sm:p-6 space-y-4">
                   {group.endpoints.map((ep, i) => (
                     <div
                       key={i}
@@ -177,20 +177,20 @@ export default function SourcesAccordion() {
                       }`}
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                        <h3 className="font-deadlock text-base font-bold text-[#f4efe6]">
+                        <h3 className="font-deadlock text-base font-bold text-[#f7e9d5]">
                           {ep.title}
                         </h3>
-                        <span className="text-[10px] font-bold text-amber-300/90 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded w-fit">
+                        <span className="text-[10px] font-bold text-[#60cde3] bg-[#121d22] border border-[#60cde3]/30 px-2 py-0.5 rounded-[3px] w-fit">
                           {ep.cache}
                         </span>
                       </div>
 
-                      <p className="font-mono text-[11px] text-neutral-400 bg-black/60 px-3 py-1.5 rounded border border-neutral-800/80 break-all select-all">
+                      <p className="font-mono text-[11px] text-[#f7e9d5]/70 bg-[#070707]/80 px-3 py-1.5 rounded-[3px] border border-[#f7e9d5]/10 break-all select-all">
                         {ep.url}
                       </p>
 
-                      <p className="text-xs text-neutral-300 leading-relaxed">
-                        <strong className="text-neutral-400">O que alimenta:</strong> {ep.useCase}
+                      <p className="text-xs text-[#f7e9d5]/80 leading-relaxed">
+                        <strong className="text-[#f7e9d5]/55">O que alimenta:</strong> {ep.useCase}
                       </p>
                     </div>
                   ))}
@@ -257,7 +257,7 @@ export function BackButton() {
     <a
       href={targetHref}
       onClick={handleClick}
-      className="group inline-flex items-center gap-1.5 font-deadlock text-xs font-black uppercase tracking-wider text-amber-500 hover:text-amber-400 transition-colors mb-3 cursor-pointer"
+      className="group inline-flex items-center gap-1.5 font-deadlock text-xs font-black uppercase tracking-wider text-[#d95b2a] hover:text-[#ffe14d] transition-colors mb-3 cursor-pointer"
     >
       <svg
         aria-hidden

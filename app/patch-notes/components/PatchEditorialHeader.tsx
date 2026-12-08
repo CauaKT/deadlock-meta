@@ -64,15 +64,15 @@ export function PatchEditorialHeader({
   translateSectionTitle,
 }: Props) {
   return (
-<div className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_10px_3px_8px] border border-amber-500/25 border-l-[3px] border-l-amber-400 bg-gradient-to-br from-amber-500/[0.08] via-[#090c0b] to-[#050706] shadow-[inset_0_0_32px_rgba(0,0,0,0.65),6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[inset_0_0_32px_rgba(0,0,0,0.65),12px_12px_0_rgba(0,0,0,0.25)]">
+<div className="dl-noise dl-halftone relative z-20 overflow-hidden rounded-[3px_10px_3px_8px] border border-[#d95b2a]/30 border-l-[3px] border-l-[#d95b2a] bg-gradient-to-br from-[#262115] via-[#0e1316] to-[#070707] shadow-[inset_0_0_32px_rgba(0,0,0,0.65),6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[inset_0_0_32px_rgba(0,0,0,0.65),12px_12px_0_rgba(0,0,0,0.3)]">
                 {/* Luz ambiente superior */}
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(245,158,11,0.12),transparent_60%)]"
+                  className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,rgba(217,91,42,0.14),transparent_60%)]"
                 />
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-amber-400/80 via-white/15 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[#d95b2a]/85 via-[#f7e9d5]/20 to-transparent"
                 />
 
                 {activeNote.heroImage && (
@@ -90,7 +90,7 @@ export function PatchEditorialHeader({
                       alt={cleanPatchTitle(activeDisplayTitle)}
                       className="block w-full h-auto"
                     />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060807]/85 via-[#060807]/20 to-transparent" />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070707]/85 via-[#070707]/20 to-transparent" />
                   </div>
                 )}
 
@@ -105,17 +105,17 @@ export function PatchEditorialHeader({
                         <TagLabel text="MAIS RECENTE" />
                       )}
                       <span
-                        className={`-skew-x-6 inline-flex items-center rounded-[3px] border px-2.5 py-1 font-deadlock text-[11px] font-black uppercase tracking-wider shadow-sm ${
+                        className={`-skew-x-6 inline-flex items-center rounded-none border px-3 py-1 font-deadlock text-[11px] font-black uppercase tracking-wider shadow-[4px_4px_0_rgba(0,0,0,0.35)] ${
                           activeNote.category === "balance"
-                            ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-300"
-                            : "border-sky-500/40 bg-sky-500/12 text-sky-300"
+                            ? "border-[#10b981] bg-[#0b3d2e] text-[#5ce1b6]"
+                            : "border-[#0ea5e9] bg-[#0c2f3d] text-[#60cde3]"
                         }`}
                       >
                         <span className="skew-x-6">
                           {activeNote.category === "balance" ? "Atualização / Balance" : "Anúncio Oficial"}
                         </span>
                       </span>
-                      <div className="flex items-center gap-1.5 font-mono text-xs text-neutral-300 bg-black/40 border border-white/10 px-2.5 py-0.5 rounded-[3px]">
+                      <div className="inline-flex items-center gap-1.5 font-mono text-xs text-[#f4efe6] bg-[#121615] border border-[#2b3532] px-3 py-1 rounded-none shadow-[4px_4px_0_rgba(0,0,0,0.35)]">
                         <svg aria-hidden viewBox="0 0 16 16" className="h-3 w-3 text-amber-400" fill="currentColor">
                           <path d="M4 1.75C4 .995 4.595.4 5.35.4h5.3c.755 0 1.35.595 1.35 1.35v.65h1.25c.966 0 1.75.784 1.75 1.75v8.5a1.75 1.75 0 0 1-1.75 1.75H2.75A1.75 1.75 0 0 1 1 12.65v-8.5C1 3.184 1.784 2.4 2.75 2.4H4v-.65Zm1.5.65h5v-.65a.15.15 0 0 0-.15-.15h-4.7a.15.15 0 0 0-.15.15v.65ZM2.5 5.5v7.15c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V5.5H2.5Z" />
                         </svg>
@@ -144,7 +144,7 @@ export function PatchEditorialHeader({
                           </button>
 
                             <div 
-                              className={`absolute right-0 top-full z-40 mt-2 w-48 origin-top-right overflow-hidden rounded-[8px] border border-neutral-800 bg-[#0c100f]/98 shadow-[0_12px_32px_rgba(0,0,0,0.85)] backdrop-blur-md transition-all duration-200 ease-out ${
+                              className={`absolute right-0 top-full z-40 mt-2 w-48 origin-top-right overflow-hidden rounded-[8px] border border-neutral-800 bg-[#0c100f] shadow-[0_12px_32px_rgba(0,0,0,0.85)] backdrop-blur-md transition-all duration-200 ease-out ${
                                 menuOpen 
                                   ? "translate-y-0 scale-100 opacity-100 pointer-events-auto" 
                                   : "-translate-y-2 scale-95 opacity-0 pointer-events-none"
@@ -215,17 +215,17 @@ export function PatchEditorialHeader({
                     </div>
                   </div>
 
-                  <h2 className="font-deadlock font-title-official text-3xl sm:text-5xl font-black uppercase italic leading-[1.05] tracking-tight text-[#f4efe6] drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
+                  <h2 className="font-deadlock font-title-official text-3xl sm:text-5xl font-black uppercase italic leading-[1.05] tracking-tight text-[#f7e9d5] drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
                     {cleanPatchTitle(activeDisplayTitle)}
                   </h2>
 
-                  {/* Divisor com Losango Âmbar */}
+                  {/* Divisor com Losango */}
                   <div className="flex items-center gap-2">
                     <span
                       aria-hidden
-                      className="h-2 w-2 shrink-0 rotate-45 rounded-[1px] bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.8)]"
+                      className="h-2 w-2 shrink-0 rotate-45 rounded-[1px] bg-[#d95b2a] shadow-[0_0_8px_rgba(217,91,42,0.8)]"
                     />
-                    <div className="h-px flex-1 bg-gradient-to-r from-amber-500/70 via-amber-500/20 to-transparent" />
+                    <div className="h-px flex-1 bg-gradient-to-r from-[#d95b2a]/70 via-[#ffe14d]/20 to-transparent" />
                   </div>
 
                   {/* Campo de Filtro Interno */}
@@ -248,7 +248,7 @@ export function PatchEditorialHeader({
                       value={noteSearch}
                       onChange={(e) => setNoteSearch(e.target.value)}
                       placeholder="Filtrar linhas, heróis ou itens nesta atualização..."
-                      className="w-full rounded-[5px] border border-neutral-700/80 bg-black/60 py-2.5 pl-9 pr-8 text-sm text-[#f4efe6] placeholder:text-neutral-500 outline-none transition-all shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] focus:border-amber-500/70 focus:shadow-[0_0_0_3px_rgba(245,158,11,0.12)]"
+                      className="w-full rounded-[5px] border border-[#f7e9d5]/15 bg-[#0a0d0c] py-2.5 pl-9 pr-8 text-sm text-[#f7e9d5] placeholder:text-[#f7e9d5]/40 outline-none transition-all shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] focus:border-[#60cde3]/70 focus:shadow-[0_0_0_3px_rgba(96,205,227,0.12)]"
                     />
                     {noteSearch && (
                       <button
@@ -265,37 +265,47 @@ export function PatchEditorialHeader({
                   </div>
 
                   {showHighlights && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {patchHighlights.bands.map((band) => (
-                        <a
-                          key={band.kind}
-                          href={`#band-${band.kind}`}
-                          onClick={(e) => handleJumpToPatchCard(e, `band-${band.kind}`)}
-                          className={`inline-flex items-center gap-2 rounded-[4px] border px-3 py-1.5 font-deadlock text-[11px] font-black uppercase tracking-wider shadow-[0_2px_10px_rgba(0,0,0,0.35)] transition-[transform,filter] duration-150 hover:-translate-y-px hover:brightness-125 ${band.headerClass}`}
-                        >
-                          <WikiChangeIcon kind={band.kind} className="h-2.5 w-2.5" />
-                          <span>{band.title}</span>
-                          <span className="opacity-80">
-                            {[
-                              band.heroes.length > 0 ? `${band.heroes.length} heróis` : "",
-                              band.itemsCount > 0 ? `${band.itemsCount} itens` : "",
-                            ]
-                              .filter(Boolean)
-                              .join(" • ")}
-                          </span>
-                        </a>
-                      ))}
+                    <div className="flex flex-wrap gap-2">
+                      {patchHighlights.bands.map((band) => {
+                        const solidBandClass =
+                          band.kind === "buff"
+                            ? "border-[#10b981] bg-[#0a3a2a] text-[#6ee7b7]"
+                            : band.kind === "nerf"
+                              ? "border-[#f43f5e] bg-[#3d0c18] text-[#fda4af]"
+                              : band.kind === "new"
+                                ? "border-[#f59e0b] bg-[#3d2607] text-[#fde68a]"
+                                : "border-[#f59e0b] bg-[#332208] text-[#fcd34d]";
+                        return (
+                          <a
+                            key={band.kind}
+                            href={`#band-${band.kind}`}
+                            onClick={(e) => handleJumpToPatchCard(e, `band-${band.kind}`)}
+                            className={`inline-flex items-center gap-2 rounded-none border px-3 py-1.5 font-deadlock text-[11px] font-black uppercase tracking-wider shadow-[4px_4px_0_rgba(0,0,0,0.35)] transition-[transform,filter] duration-150 hover:-translate-y-0.5 hover:brightness-115 ${solidBandClass}`}
+                          >
+                            <WikiChangeIcon kind={band.kind} className="h-2.5 w-2.5" />
+                            <span>{band.title}</span>
+                            <span className="opacity-85">
+                              {[
+                                band.heroes.length > 0 ? `${band.heroes.length} heróis` : "",
+                                band.itemsCount > 0 ? `${band.itemsCount} itens` : "",
+                              ]
+                                .filter(Boolean)
+                                .join(" • ")}
+                            </span>
+                          </a>
+                        );
+                      })}
                     </div>
                   )}
 
                   {sections.length > 0 && !highlight && (
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-wrap gap-2">
                       {sections.map((sec) => (
                         <a
                           key={sec.id}
                           href={`#${sec.id}`}
                           onClick={(e) => handleJumpToPatchCard(e, sec.id)}
-                          className="rounded-[4px] border border-neutral-700/80 bg-[#070807] px-3 py-1.5 font-deadlock text-[11px] font-black uppercase tracking-wider text-neutral-300 shadow-[0_2px_10px_rgba(0,0,0,0.35)] transition-[color,border-color,transform] duration-150 hover:-translate-y-px hover:border-amber-500/60 hover:text-amber-300"
+                          className="rounded-none border border-[#2a3431] bg-[#101413] px-3.5 py-1.5 font-deadlock text-[11px] font-black uppercase tracking-wider text-[#f7e9d5] shadow-[4px_4px_0_rgba(0,0,0,0.35)] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#60cde3] hover:bg-[#161c1a] hover:text-[#60cde3]"
                         >
                           {translateSectionTitle(sec.title)}
                         </a>

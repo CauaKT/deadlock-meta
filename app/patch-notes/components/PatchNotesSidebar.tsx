@@ -34,7 +34,7 @@ export function PatchNotesSidebar({
   translationsByGid,
 }: Props) {
   return (
-<aside className="dl-noise dl-halftone relative rounded-[3px_8px_3px_6px] border border-white/12 bg-[#060807]/95 p-3.5 sm:p-4 space-y-3.5 shadow-[inset_0_0_24px_rgba(0,0,0,0.5),6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[inset_0_0_24px_rgba(0,0,0,0.5),12px_12px_0_rgba(0,0,0,0.25)] lg:sticky lg:top-6">
+<aside className="dl-noise dl-halftone relative z-20 rounded-[3px_8px_3px_6px] border border-white/12 bg-[#060807] p-3.5 sm:p-4 space-y-3.5 shadow-[inset_0_0_24px_rgba(0,0,0,0.5),6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[inset_0_0_24px_rgba(0,0,0,0.5),12px_12px_0_rgba(0,0,0,0.25)] lg:sticky lg:top-6">
             <span
               aria-hidden
               className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-500/50 to-transparent"
@@ -60,7 +60,7 @@ export function PatchNotesSidebar({
                 value={listSearch}
                 onChange={(e) => setListSearch(e.target.value)}
                 placeholder="Buscar patch, herói ou item..."
-                className="w-full rounded-[5px] border border-neutral-700/80 bg-[#080b0a] py-2 pl-8 pr-7 text-xs text-[#f4efe6] placeholder:text-neutral-500 outline-none transition-all focus:border-amber-500/70 focus:shadow-[0_0_0_3px_rgba(245,158,11,0.12)]"
+                className="w-full rounded-[5px] border border-[#f7e9d5]/15 bg-[#070707] py-2 pl-8 pr-7 text-xs text-[#f7e9d5] placeholder:text-[#f7e9d5]/40 outline-none transition-all focus:border-[#60cde3]/70 focus:shadow-[0_0_0_3px_rgba(96,205,227,0.12)]"
               />
               {listSearch && (
                 <button
@@ -91,8 +91,8 @@ export function PatchNotesSidebar({
                   onClick={() => setCategory(tab.id)}
                   className={`rounded-[4px] py-1.5 font-deadlock text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
                     category === tab.id
-                      ? "bg-gradient-to-b from-amber-400 to-amber-500 text-black shadow-[0_2px_8px_rgba(245,158,11,0.35)]"
-                      : "text-neutral-400 hover:text-neutral-100 hover:bg-white/[0.04]"
+                      ? "bg-[#d95b2a] text-[#f7e9d5] shadow-[0_2px_8px_rgba(217,91,42,0.35)]"
+                      : "text-[#f7e9d5]/60 hover:text-[#f7e9d5] hover:bg-white/[0.04]"
                   }`}
                 >
                   {tab.label}
@@ -105,7 +105,7 @@ export function PatchNotesSidebar({
               <select
                 value={activeNote?.id ?? ""}
                 onChange={(e) => selectPatch(e.target.value)}
-                className="w-full rounded-[5px] border border-neutral-700 bg-[#080b0a] px-3 py-2.5 text-xs font-bold text-[#f4efe6] outline-none focus:border-amber-500/70"
+                className="w-full rounded-[5px] border border-[#f7e9d5]/15 bg-[#070707] px-3 py-2.5 text-xs font-bold text-[#f7e9d5] outline-none focus:border-[#60cde3]/70"
               >
                 {filteredNotes.map((n) => (
                   <option key={n.id} value={n.id}>
@@ -137,8 +137,8 @@ export function PatchNotesSidebar({
                       onClick={() => selectPatch(n.id)}
                       className={`group relative w-full text-left rounded-[3px_6px_3px_5px] border p-2.5 transition-all cursor-pointer space-y-1.5 ${
                         isActive
-                          ? "border-amber-500/60 border-l-[3px] border-l-amber-400 bg-gradient-to-r from-amber-500/[0.14] via-[#0d1110] to-[#070908] shadow-[inset_0_0_16px_rgba(245,158,11,0.12),0_4px_16px_rgba(0,0,0,0.5)]"
-                          : "border-white/[0.08] bg-[#080b0a]/90 hover:border-white/20 hover:bg-[#0c100f] shadow-[0_2px_8px_rgba(0,0,0,0.35)]"
+                          ? "border-amber-500/60 border-l-[3px] border-l-amber-400 bg-gradient-to-r from-[#281d0c] via-[#0d1110] to-[#070908] shadow-[inset_0_0_16px_rgba(245,158,11,0.12),0_4px_16px_rgba(0,0,0,0.5)]"
+                          : "border-white/[0.08] bg-[#080b0a] hover:border-white/20 hover:bg-[#0c100f] shadow-[0_2px_8px_rgba(0,0,0,0.35)]"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">

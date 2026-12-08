@@ -79,7 +79,7 @@ export function renderStatTransitions(text: string, highlight: string): ReactNod
             {renderHighlightedText(match[1], highlight)}
           </span>
           <ArrowRightSvg />
-          <strong className="font-bold text-[#f4efe6]">
+          <strong className="font-bold text-[#f7e9d5]">
             {renderHighlightedText(match[2], highlight)}
           </strong>
         </span>,
@@ -123,7 +123,7 @@ export function renderStatTransitions(text: string, highlight: string): ReactNod
             {renderHighlightedText(oldVal, highlight)}
           </span>
           <ArrowRightSvg />
-          <strong className="font-bold text-[#f4efe6]">
+          <strong className="font-bold text-[#f7e9d5]">
             {renderHighlightedText(newVal, highlight)}
           </strong>
         </span>
@@ -193,7 +193,7 @@ export function renderRuns(
       content = renderStatTransitions(text, highlight);
     }
 
-    if (run.bold) content = <strong className="font-bold text-[#f4efe6]">{content}</strong>;
+    if (run.bold) content = <strong className="font-bold text-[#f7e9d5]">{content}</strong>;
     if (run.italic) content = <em className="italic text-neutral-200">{content}</em>;
     if (run.underline) content = <span className="underline underline-offset-2">{content}</span>;
     return <Fragment key={idx}>{content}</Fragment>;

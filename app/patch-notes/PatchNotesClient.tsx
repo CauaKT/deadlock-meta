@@ -2,6 +2,10 @@
 /* eslint-disable @next/next/no-img-element */
 import Image from "next/image";
 import Link from "next/link";
+import { useLayoutEffect } from "react";
+import { PatchSectionGroup } from "./components/PatchSectionGroup";
+import { SECTION_STYLE_META } from "./patchShared";
+
 import { useEffect, useMemo, useState, useRef, type CSSProperties, type MouseEvent } from "react";
 import { getHeroAbilities } from "./actions";
 import DeadlockLoadingLogo from "@/components/ui/DeadlockLoadingLogo";
@@ -45,6 +49,11 @@ export default function PatchNotesClient({
   initialPatchId,
   initialTranslations,
 }: Props) {
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const articleRef = useRef<HTMLElement | null>(null);
+
+  const useIsomorphicLayoutEffect =
+    typeof window !== "undefined" ? useLayoutEffect : useEffect;
   const [selectedId, setSelectedId] = useState<string>(() => {
     if (initialPatchId && notes.some((n) => n.id === initialPatchId)) {
       return initialPatchId;
@@ -420,11 +429,37 @@ export default function PatchNotesClient({
 
   const patchHighlights = usePatchHighlights({ activeNote, activeCached, lang, heroLinks, itemLinks, wikiByGid });
 
-  const editorialNodes = useEditorialNodes({ activeNote, visibleBlocks, noteSearch, heroLinks, itemLinks, translateText });
+  const editorialNodes = useEditorialNodes({
+    activeNote,
+    visibleBlocks,
+    noteSearch,
+    heroLinks,
+    itemLinks,
+    translateText,
+  });
 
-  const groupedEditorialNodes = useMemo(() => {
-    const groups: { isGrid: boolean; nodes: { node: EditorialNode; idx: number }[] }[] = [];
+  const sectionGroups = useMemo(() => {
+    const result: {
+      id: string;
+      title: string;
+      translatedTitle: string;
+      color: string;
+      groups: { isGrid: boolean; nodes: { node: EditorialNode; idx: number }[] }[];
+    }[] = [];
+    let currentSection: (typeof result)[0] | null = null;
     let currentGridGroup: { node: EditorialNode; idx: number }[] = [];
+
+    const flushGridGroup = () => {
+      if (currentGridGroup.length > 0) {
+        if (currentSection) {
+          currentSection.groups.push({
+            isGrid: currentGridGroup.length > 1,
+            nodes: currentGridGroup,
+          });
+        }
+        currentGridGroup = [];
+      }
+    };
 
     const isSmall = (node: EditorialNode) => {
       if (node.kind === "topic-card") return node.entries.length <= 2;
@@ -433,31 +468,86 @@ export default function PatchNotesClient({
     };
 
     editorialNodes.forEach((node, idx) => {
-      if (isSmall(node)) {
-        currentGridGroup.push({ node, idx });
+      if (node.kind === "section") {
+        flushGridGroup();
+        const translatedTitle = translateSectionTitle(node.title);
+        const topicVisual = getPatchTopicVisual(node.title, translatedTitle);
+        const sectionMeta =
+          SECTION_STYLE_META[node.title.trim().toLowerCase()] ??
+          SECTION_STYLE_META[translatedTitle.trim().toLowerCase()];
+        const color = topicVisual?.accent ?? sectionMeta?.color ?? "#60cde3";
+
+        currentSection = {
+          id: node.id,
+          title: node.title,
+          translatedTitle,
+          color,
+          groups: [],
+        };
+        result.push(currentSection);
       } else {
-        if (currentGridGroup.length > 0) {
-          groups.push({ isGrid: currentGridGroup.length > 1, nodes: currentGridGroup });
-          currentGridGroup = [];
+        if (!currentSection) {
+          currentSection = {
+            id: "intro",
+            title: "General",
+            translatedTitle: translateSectionTitle("General"),
+            color: "#60cde3",
+            groups: [],
+          };
+          result.push(currentSection);
         }
-        groups.push({ isGrid: false, nodes: [{ node, idx }] });
+
+        if (isSmall(node)) {
+          currentGridGroup.push({ node, idx });
+        } else {
+          flushGridGroup();
+          currentSection.groups.push({ isGrid: false, nodes: [{ node, idx }] });
+        }
       }
     });
 
-    if (currentGridGroup.length > 0) {
-      groups.push({ isGrid: currentGridGroup.length > 1, nodes: currentGridGroup });
-    }
+    flushGridGroup();
+    return result;
+  }, [editorialNodes, translateSectionTitle]);
 
-    return groups;
-  }, [editorialNodes]);
-
-  const sections = useMemo(
+  const editorialSections = useMemo(
     () =>
-      editorialNodes.filter(
-        (n): n is Extract<EditorialNode, { kind: "section" }> => n.kind === "section",
-      ),
-    [editorialNodes],
+      sectionGroups.map((s) => ({
+        kind: "section" as const,
+        id: s.id,
+        title: s.title,
+      })),
+    [sectionGroups],
   );
+
+
+  useIsomorphicLayoutEffect(() => {
+    const root = rootRef.current;
+    const article = articleRef.current;
+    if (!root || !article) return;
+
+    const updateOffset = () => {
+      const rootRect = root.getBoundingClientRect();
+      const articleRect = article.getBoundingClientRect();
+      const offset = Math.max(0, articleRect.left - rootRect.left);
+      root.style.setProperty("--wide-offset", `${offset}px`);
+      root.style.setProperty("--wide-w", `${rootRect.width}px`);
+      root.style.setProperty("--wide-ready", "1");
+    };
+
+    updateOffset();
+
+    const observer = new ResizeObserver(() => {
+      updateOffset();
+    });
+
+    observer.observe(root);
+    observer.observe(article);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [activeNote?.id, lang, !!activeTranslation, editorialNodes.length]);
 
   const selectPatch = (id: string) => {
     clearCardHighlight();
@@ -513,161 +603,188 @@ export default function PatchNotesClient({
   const showHighlights = !highlight && !isWaitingPt && patchHighlights.bands.length > 0;
 
   return (
-    <div className="max-w-7xl mx-auto p-4 md:p-8 lg:p-10 space-y-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-white/10 pb-5">
-        <div className="space-y-1.5">
-          <h1 className="font-title-official text-3xl md:text-5xl font-black tracking-tight text-[#f4efe6]">
-            Patch <span className="text-amber-500">Notes</span>
-          </h1>
-          <p className="text-neutral-400 text-xs md:text-sm max-w-2xl font-medium tracking-wide">
-            Notas oficiais de atualização do Deadlock publicadas na Steam, organizadas por seção, herói, habilidade e item.
-          </p>
-        </div>
+    <div
+      ref={rootRef}
+      style={
+        {
+          "--skyline-h": "clamp(130px, 13vw, 165px)",
+        } as CSSProperties
+      }
+      className="lp-patch-notes-root relative w-full overflow-x-clip [--wrapper-pb:1rem] md:[--wrapper-pb:2rem] lg:[--wrapper-pb:2.5rem]"
+    >
+      <div className="max-w-7xl mx-auto pt-4 md:pt-8 lg:pt-10 px-4 md:px-8 lg:px-10 pb-[var(--wrapper-pb)] space-y-6">
+        <header className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#f7e9d5]/12 pb-5">
+          <div className="space-y-1.5">
+            <h1 className="font-title-official text-3xl md:text-5xl font-black tracking-tight text-[#f7e9d5]">
+              Patch <span className="text-[#d95b2a]">Notes</span>
+            </h1>
+            <p className="text-[#f7e9d5]/60 text-xs md:text-sm max-w-2xl font-medium tracking-wide">
+              Notas oficiais de atualização do Deadlock publicadas na Steam, organizadas por seção, herói, habilidade e item.
+            </p>
+          </div>
 
-        <Link
-          href="/patches"
-          className="group inline-flex w-fit shrink-0 items-center gap-2 rounded-[5px] border border-amber-500/40 bg-amber-500/10 px-4 py-2 font-deadlock text-xs font-black uppercase tracking-wider text-amber-300 transition-colors hover:border-amber-400 hover:bg-amber-500/20"
-        >
-          <span>Patch Tracker (Impacto)</span>
-          <svg
-            aria-hidden
-            viewBox="0 0 16 16"
-            className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
-            fill="currentColor"
+          <Link
+            href="/patches"
+            className="group inline-flex w-fit shrink-0 items-center gap-2 rounded-[4px] border border-[#d95b2a]/50 bg-[#d95b2a]/15 px-4 py-2 font-deadlock text-xs font-black uppercase tracking-wider text-[#ffe14d] transition-colors hover:border-[#ffe14d] hover:bg-[#d95b2a]/25"
           >
-            <path
-              fillRule="evenodd"
-              d="M1 8a.75.75 0 0 1 .75-.75h9.793L8.27 4.03a.75.75 0 0 1 1.06-1.06l4.5 4.5a.75.75 0 0 1 0 1.06l-4.5 4.5a.75.75 0 0 1-1.06-1.06l3.273-3.22H1.75A.75.75 0 0 1 1 8Z"
-              clipRule="evenodd"
-            />
-          </svg>
-        </Link>
-      </header>
-
-      {notes.length === 0 ? (
-        <div className="rounded-[5px] border border-neutral-800/90 bg-[#0a0d0c]/95 p-8 text-center">
-          <p className="text-sm text-rose-400">
-            Não foi possível carregar as notas oficiais da Steam agora. Tente novamente em alguns minutos.
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-[290px_minmax(0,1fr)] gap-6 items-start">
-          {/* COLUNA ESQUERDA: LISTA E BUSCA DE PATCHES */}
-          <PatchNotesSidebar
-            listSearch={listSearch}
-            setListSearch={setListSearch}
-            setCategory={setCategory}
-            category={category}
-            activeNote={activeNote}
-            selectPatch={selectPatch}
-            filteredNotes={filteredNotes}
-            latestId={latestId}
-            lang={lang}
-            translationsByGid={translationsByGid}
-          />
-
-          {/* COLUNA DIREITA: EDITORIAL PATCH NOTES */}
-          {activeNote && (
-            <article className="min-w-0 space-y-6">
-              {/* CABEÇALHO EDITORIAL + BANNER OPCIONAL */}
-              <PatchEditorialHeader
-                activeNote={activeNote}
-                activeDisplayTitle={activeDisplayTitle}
-                latestId={latestId}
-                menuRef={menuRef}
-                setMenuOpen={setMenuOpen}
-                menuOpen={menuOpen}
-                copyShareLink={copyShareLink}
-                copied={copied}
-                patchHighlights={patchHighlights}
-                isWaitingPt={isWaitingPt}
-                isExportingHighlights={isExportingHighlights}
-                handleExportHighlights={handleExportHighlights}
-                noteSearch={noteSearch}
-                setNoteSearch={setNoteSearch}
-                showHighlights={showHighlights}
-                handleJumpToPatchCard={handleJumpToPatchCard}
-                sections={sections}
-                highlight={highlight}
-                translateSectionTitle={translateSectionTitle}
+            <span>Patch Tracker (Impacto)</span>
+            <svg
+              aria-hidden
+              viewBox="0 0 16 16"
+              className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
+              fill="currentColor"
+            >
+              <path
+                fillRule="evenodd"
+                d="M1 8a.75.75 0 0 1 .75-.75h9.793L8.27 4.03a.75.75 0 0 1 1.06-1.06l4.5 4.5a.75.75 0 0 1 0 1.06l-4.5 4.5a.75.75 0 0 1-1.06-1.06l3.273-3.22H1.75A.75.75 0 0 1 1 8Z"
+                clipRule="evenodd"
               />
+            </svg>
+          </Link>
+        </header>
 
-              {isWaitingPt ? (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className="dl-noise relative overflow-hidden rounded-[5px] border border-amber-500/25 bg-[#0a0d0c]/95 px-6 py-14 text-center shadow-[0_18px_40px_rgba(0,0,0,0.55)]"
-                >
-                  <div className="pointer-events-none absolute top-0 inset-x-0 h-0.5 overflow-hidden bg-amber-500/10">
-                    <div className="lp-bar h-full w-1/3 bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.8)]" />
-                  </div>
+        {notes.length === 0 ? (
+          <div className="relative z-10 rounded-[5px] border border-neutral-800/90 bg-[#0a0d0c]/95 p-8 text-center">
+            <p className="text-sm text-rose-400">
+              Não foi possível carregar as notas oficiais da Steam agora. Tente novamente em alguns minutos.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-[290px_minmax(0,1fr)] gap-6 items-start">
+            {/* COLUNA ESQUERDA: LISTA E BUSCA DE PATCHES */}
+            <PatchNotesSidebar
+              listSearch={listSearch}
+              setListSearch={setListSearch}
+              setCategory={setCategory}
+              category={category}
+              activeNote={activeNote}
+              selectPatch={selectPatch}
+              filteredNotes={filteredNotes}
+              latestId={latestId}
+              lang={lang}
+              translationsByGid={translationsByGid}
+            />
 
-                  <div className="relative flex flex-col items-center gap-5">
-                    <DeadlockLoadingLogo size="sm" />
-                    <div className="space-y-1.5">
-                      <p className="font-deadlock text-base sm:text-lg font-black uppercase tracking-[0.2em] text-[#f4efe6]">
-                        Traduzindo <span className="text-amber-500">Patch Notes</span>
-                      </p>
-                      <p className="text-xs text-neutral-400">
-                        Traduzindo notas para PT-BR e classificando buffs, nerfs e ajustes…
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setLang("en")}
-                      className="rounded-[4px] border border-neutral-700/90 bg-neutral-900/90 px-3 py-1.5 font-deadlock text-[10px] font-black uppercase tracking-wider text-neutral-300 transition-colors hover:border-amber-500/50 hover:text-amber-300 cursor-pointer"
-                    >
-                      Ler em inglês enquanto carrega
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <>
-                  {/* DESTAQUES DO PATCH (FAIXAS NERFS / AJUSTES / BUFFS COM HEROIS + ITENS) */}
-                  {showHighlights && (
-                <PatchHighlightsSection patchHighlights={patchHighlights} highlightedTarget={highlightedTarget} handleJumpToPatchCard={handleJumpToPatchCard} />
-              )}
+            {/* COLUNA DIREITA: EDITORIAL PATCH NOTES */}
+            {activeNote && (
+              <article ref={articleRef} className="min-w-0 flex flex-col gap-6 relative lg:self-stretch">
+                {/* CABEÇALHO EDITORIAL + BANNER OPCIONAL */}
+                <PatchEditorialHeader
+                  activeNote={activeNote}
+                  activeDisplayTitle={activeDisplayTitle}
+                  latestId={latestId}
+                  menuRef={menuRef}
+                  setMenuOpen={setMenuOpen}
+                  menuOpen={menuOpen}
+                  copyShareLink={copyShareLink}
+                  copied={copied}
+                  patchHighlights={patchHighlights}
+                  isWaitingPt={isWaitingPt}
+                  isExportingHighlights={isExportingHighlights}
+                  handleExportHighlights={handleExportHighlights}
+                  noteSearch={noteSearch}
+                  setNoteSearch={setNoteSearch}
+                  showHighlights={showHighlights}
+                  handleJumpToPatchCard={handleJumpToPatchCard}
+                  sections={editorialSections}
+                  highlight={highlight}
+                  translateSectionTitle={translateSectionTitle}
+                />
 
-              {/* CORPO EDITORIAL */}
-              {editorialNodes.length === 0 ? (
-                <div className="rounded-[5px] border border-neutral-800/90 bg-[#0a0d0c]/92 p-10 text-center space-y-3">
-                  <p className="text-sm text-neutral-400">
-                    Nenhuma linha encontrada para &ldquo;{noteSearch}&rdquo; nesta atualização.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setNoteSearch("")}
-                    className="rounded-[4px] border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 font-deadlock text-[11px] font-black uppercase tracking-wider text-amber-300 hover:bg-amber-500/20 cursor-pointer"
+                {isWaitingPt ? (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="dl-noise relative z-10 overflow-hidden rounded-[4px] border border-[#d95b2a]/35 bg-[#0e1316]/92 px-6 py-14 text-center shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)]"
                   >
-                    Limpar filtro
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-5">
-                  {groupedEditorialNodes.map((group, gIdx) => (
-                    <GroupedEditorialNodesItem
-                      key={`group-${gIdx}`}
-                      group={group}
-                      gIdx={gIdx}
-                      translateText={translateText}
-                      highlight={highlight}
-                      translateSectionTitle={translateSectionTitle}
-                      renderInlineLinksRow={renderInlineLinksRow}
-                      patchHighlights={patchHighlights}
-                      highlightedTarget={highlightedTarget}
-                      lang={lang}
-                      activeAbility={activeAbility}
-                      handleAbilityClick={handleAbilityClick}
-                    />
-                  ))}
-                </div>
-              )}
-                </>
-              )}
-            </article>
-          )}
-        </div>
-      )}
+                    <div className="pointer-events-none absolute top-0 inset-x-0 h-0.5 overflow-hidden bg-[#d95b2a]/15">
+                      <div className="lp-bar h-full w-1/3 bg-[#d95b2a] shadow-[0_0_8px_rgba(217,91,42,0.8)]" />
+                    </div>
+
+                    <div className="relative flex flex-col items-center gap-5">
+                      <DeadlockLoadingLogo size="sm" />
+                      <div className="space-y-1.5">
+                        <p className="font-deadlock text-base sm:text-lg font-black uppercase tracking-[0.2em] text-[#f7e9d5]">
+                          Traduzindo <span className="text-[#d95b2a]">Patch Notes</span>
+                        </p>
+                        <p className="text-xs text-neutral-400">
+                          Traduzindo notas para PT-BR e classificando buffs, nerfs e ajustes…
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setLang("en")}
+                        className="rounded-[4px] border border-neutral-700/90 bg-neutral-900/90 px-3 py-1.5 font-deadlock text-[10px] font-black uppercase tracking-wider text-neutral-300 transition-colors hover:border-amber-500/50 hover:text-amber-300 cursor-pointer"
+                      >
+                        Ler em inglês enquanto carrega
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {/* DESTAQUES DO PATCH (FAIXAS NERFS / AJUSTES / BUFFS COM HEROIS + ITENS) */}
+                    {showHighlights && (
+                      <PatchHighlightsSection
+                        patchHighlights={patchHighlights}
+                        highlightedTarget={highlightedTarget}
+                        handleJumpToPatchCard={handleJumpToPatchCard}
+                      />
+                    )}
+
+                    {/* CORPO EDITORIAL AGRUPADO POR SEÇÃO */}
+                    {editorialNodes.length === 0 ? (
+                      <div className="relative z-10 rounded-[5px] border border-neutral-800/90 bg-[#0a0d0c]/92 p-10 text-center space-y-3">
+                        <p className="text-sm text-neutral-400">
+                          Nenhuma linha encontrada para &ldquo;{noteSearch}&rdquo; nesta atualização.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setNoteSearch("")}
+                          className="rounded-[4px] border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 font-deadlock text-[11px] font-black uppercase tracking-wider text-amber-300 hover:bg-amber-500/20 cursor-pointer"
+                        >
+                          Limpar filtro
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="relative grow flex flex-col">
+                        {sectionGroups.map((section, sIdx) => (
+                          <PatchSectionGroup
+                            key={`${section.id}-${sIdx}`}
+                            id={section.id}
+                            translatedTitle={section.translatedTitle}
+                            color={section.color}
+                            index={sIdx}
+                            isFirst={sIdx === 0}
+                            isLast={sIdx === sectionGroups.length - 1}
+                          >
+                            {section.groups.map((group, gIdx) => (
+                              <GroupedEditorialNodesItem
+                                key={`s${sIdx}-g${gIdx}`}
+                                group={group}
+                                gIdx={gIdx}
+                                translateText={translateText}
+                                highlight={highlight}
+                                translateSectionTitle={translateSectionTitle}
+                                renderInlineLinksRow={renderInlineLinksRow}
+                                patchHighlights={patchHighlights}
+                                highlightedTarget={highlightedTarget}
+                                lang={lang}
+                                activeAbility={activeAbility}
+                                handleAbilityClick={handleAbilityClick}
+                              />
+                            ))}
+                          </PatchSectionGroup>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </article>
+            )}
+          </div>
+        )}
+      </div>
+
       {activeAbility && (
         <AbilityTooltip
           hero={activeAbility.hero}

@@ -148,3 +148,15 @@ export type EditorialNode =
 export type LanguageMode = "pt" | "en";
 
 export type CategoryFilter = "all" | "balance" | "feature";
+
+export const SECTION_STYLE_META: Record<string, { color: string }> = {
+  general: { color: "#60cde3" },
+  geral: { color: "#60cde3" },
+  heroes: { color: "#ffe14d" },
+  "heróis": { color: "#ffe14d" },
+  items: { color: "#97da79" },
+  itens: { color: "#97da79" },
+  "bug fixes": { color: "#d95b2a" },
+  "correções de bugs": { color: "#d95b2a" },
+};
+

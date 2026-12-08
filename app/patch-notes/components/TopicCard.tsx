@@ -86,7 +86,7 @@ export function TopicCard({
             : undefined,
         } as CSSProperties
       }
-      className={`dl-noise dl-halftone relative isolate flex flex-col overflow-hidden rounded-[3px_8px_3px_6px] border border-amber-500/25 border-l-[3px] border-l-amber-500/75 bg-gradient-to-b from-amber-500/[0.06] via-[#0a0d0c] to-[#060807] shadow-[inset_0_0_32px_rgba(0,0,0,0.6),0_14px_34px_rgba(0,0,0,0.65)] ${
+      className={`dl-noise dl-halftone relative isolate flex flex-col overflow-hidden rounded-[3px_8px_3px_6px] border border-[#d95b2a]/30 border-l-[3px] border-l-[#d95b2a]/80 bg-gradient-to-b from-[#0e1316] via-[#0a0d0e] to-[#070707] shadow-[inset_0_0_32px_rgba(0,0,0,0.6),6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[inset_0_0_32px_rgba(0,0,0,0.6),12px_12px_0_rgba(0,0,0,0.25)] ${
         activeImageUrl ? (isGrid ? "min-h-[160px]" : "min-h-[208px]") : ""
       } ${isGrid ? "h-full" : ""}`}
     >
@@ -105,7 +105,7 @@ export function TopicCard({
             style={{ backgroundColor: topicAccent, color: topicAccent }}
           />
 
-          <h4 className="truncate font-deadlock text-sm sm:text-base font-black uppercase tracking-wider text-[#f4efe6]">
+          <h4 className="truncate font-deadlock text-sm sm:text-base font-black uppercase tracking-wider text-[#f7e9d5]">
             {renderHighlightedText(displayTopic, highlight)}
           </h4>
 

@@ -820,7 +820,7 @@ export const PATCH_TOPIC_VISUALS: Array<{
       label: "Haunts",
       accent: "#10f9a5",
       glow: "rgba(16, 249, 165, 0.45)",
-      imageScale: 0.85,
+      imageScale: 1.25,
       variants: [
         // LVL 1
         {
@@ -1126,6 +1126,25 @@ export const DEADLOCK_UI_COLORS = {
   soulColor: "#70f8c1",
   offWhite: "#ffefd7",
   offBlack: "#10130d",
+} as const;
+
+export const DEADLOCK_OFFICIAL_PALETTE = {
+  bg: "#070707",
+  ivory: "#f7e9d5",
+  ivoryMuted: "rgba(247, 233, 213, 0.58)",
+  panel: "#2c2e31",
+  blue: "#60cde3",
+  blueSurface: "#121d22",
+  green: "#97da79",
+  greenSurface: "#101b0a",
+  yellow: "#ffe14d",
+  yellowSurface: "#262115",
+  orange: "#d95b2a",
+  orangePanel: "#dd6638",
+} as const;
+
+export const GLOBAL_BG_ASSETS = {
+  nycCityscape: "https://assets-bucket.deadlock-api.com/assets-api-res/images/main_menu/background_nyc_cityscape_bw.webp",
 } as const;
 
 export const PICK_SCREEN_SOUNDS = {

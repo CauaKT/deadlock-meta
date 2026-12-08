@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { JSX, MouseEvent, CSSProperties } from "react";
 import { getPatchTopicVisual, getPatchTopicVisualFromSubject, SLOT_META } from "@/lib/data/config";
 import type { PatchHeroAbilityRef, PatchNoteInline } from "@/lib/deadlock";
-import { WIKI_BADGE_META, type EditorialNode, type LanguageMode, type PatchHeroRef, type PatchItemRef, type WikiHeroChangeKind, type PatchBandKind, type ImpactCounters } from "../patchShared";
+import { WIKI_BADGE_META, SECTION_STYLE_META, type EditorialNode, type LanguageMode, type PatchHeroRef, type PatchItemRef, type WikiHeroChangeKind, type PatchBandKind, type ImpactCounters } from "../patchShared";
 import type { PatchImpactBand } from "../hooks/usePatchHighlights";
 import { renderFormattedLine, renderHighlightedText, renderRuns, renderStatTransitions } from "./patchRender";
 import { getRunsPlainText, stripLeadingPrefix, stripAbilityDashPrefix } from "../patchText";
@@ -13,6 +13,9 @@ import { WikiChangeIcon } from "./WikiChangeIcon";
 import { TopicCard } from "./TopicCard";
 import { AbilityTooltip } from "./AbilityTooltip";
 import { SkylineDivider } from "@/components/ui/SkylineDivider";
+import { SectionTitle } from "./SectionTitle";
+
+
 
 
 interface Props {
@@ -59,8 +62,8 @@ export function GroupedEditorialNodesItem({
                       return (
                         <blockquote
                           key={`q-${idx}`}
-                          style={{ backgroundColor: "color-mix(in srgb, #f59e0b 8%, #070807)" }}
-                          className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_10px_3px_8px] border border-amber-500/35 border-l-[3px] border-l-amber-400 px-6 py-5 sm:px-7 sm:py-6 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)]"
+                          style={{ backgroundColor: "color-mix(in srgb, #d95b2a 10%, #070707)" }}
+                          className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_10px_3px_8px] border border-[#d95b2a]/40 border-l-[3px] border-l-[#ffe14d] px-6 py-5 sm:px-7 sm:py-6 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)]"
                         >
                           {/* Luz ambiente e brilhos horizontais */}
                           <div
@@ -83,7 +86,7 @@ export function GroupedEditorialNodesItem({
                           >
                             &ldquo;
                           </span>
-                          <div className="relative pl-4 sm:pl-5 pr-4 text-[15px] sm:text-base italic leading-relaxed text-[#f4efe6]/95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)] space-y-2">
+                          <div className="relative pl-4 sm:pl-5 pr-4 text-[15px] sm:text-base italic leading-relaxed text-[#f7e9d5]/95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)] space-y-2">
                             {node.blocks.map((qb, qIdx) => {
                               if (qb.type !== "bullet" && qb.type !== "paragraph") return null;
                               const plain = getRunsPlainText(qb.runs);
@@ -109,35 +112,13 @@ export function GroupedEditorialNodesItem({
 
                     if (node.kind === "section") {
                       const translatedTitle = translateSectionTitle(node.title);
-                      const topicVisual = getPatchTopicVisual(node.title, translatedTitle);
-                      const sectionColor = topicVisual?.accent ?? "#f59e0b";
-                      const overline = topicVisual?.badgeLabel;
                       return (
-                        <div key={`${node.id}-${idx}`} className="pt-5 first:pt-1 space-y-3">
-                          {gIdx > 0 && <SkylineDivider color={sectionColor} className="opacity-25" />}
-                          <div
-                            id={node.id}
-                            style={{
-                              backgroundColor: `color-mix(in srgb, ${sectionColor} 8%, #070807)`,
-                            }}
-                            className="scroll-mt-6 flex items-center gap-4 rounded-[4px] px-4 py-3"
-                          >
-                            <div className="h-px flex-1 bg-gradient-to-l from-amber-500/45 via-white/15 to-transparent" />
-                            <div className="text-center">
-                              {overline && (
-                                <span
-                                  className="block font-deadlock text-[10px] font-black uppercase tracking-[0.2em]"
-                                  style={{ color: sectionColor }}
-                                >
-                                  {overline}
-                                </span>
-                              )}
-                              <h3 className="font-deadlock text-xl sm:text-2xl font-black uppercase italic tracking-wider text-amber-400 text-center">
-                                {translatedTitle}
-                              </h3>
-                            </div>
-                            <div className="h-px flex-1 bg-gradient-to-r from-amber-500/45 via-white/15 to-transparent" />
-                          </div>
+                        <div 
+                          key={`${node.id}-${idx}`} 
+                          id={node.id} 
+                          className="scroll-mt-[calc(var(--skyline-h,200px)+2rem)] pt-10 first:pt-4 pb-2"
+                        >
+                          <SectionTitle title={translatedTitle} />
                         </div>
                       );
                     }
@@ -147,7 +128,7 @@ export function GroupedEditorialNodesItem({
                       return (
                         <h4
                           key={`h-${idx}`}
-                          className="pt-2 font-deadlock text-lg sm:text-xl font-black tracking-tight text-[#f4efe6]"
+                          className="pt-2 font-deadlock text-lg sm:text-xl font-black tracking-tight text-[#f7e9d5]"
                         >
                           {renderHighlightedText(text, highlight)}
                         </h4>
@@ -194,8 +175,8 @@ export function GroupedEditorialNodesItem({
                       return (
                         <div
                           key={`p-${idx}`}
-                          style={{ backgroundColor: "color-mix(in srgb, #f59e0b 8%, #070807)" }}
-                          className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_8px_3px_6px] border border-amber-500/20 border-l-[3px] border-l-amber-500/65 px-5 py-4 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)] space-y-1.5"
+                          style={{ backgroundColor: "color-mix(in srgb, #60cde3 8%, #070707)" }}
+                          className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_8px_3px_6px] border border-[#60cde3]/25 border-l-[3px] border-l-[#60cde3]/75 px-5 py-4 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)] space-y-1.5"
                         >
                           <div
                             aria-hidden
@@ -226,7 +207,7 @@ export function GroupedEditorialNodesItem({
                         borderColor: rgb
                           ? `color-mix(in srgb, ${heroColor} 45%, #1b2621)`
                           : "rgba(255, 255, 255, 0.16)",
-                        backgroundColor: `color-mix(in srgb, ${heroColor} 8%, #070807)`,
+                        backgroundColor: `color-mix(in srgb, ${heroColor} 9%, #070707)`,
                       };
 
                       const heroTargetId = `hero-${hero.id}`;
@@ -425,7 +406,7 @@ export function GroupedEditorialNodesItem({
                                       className="h-3.5 w-1 rounded-full shadow-[0_0_8px_currentColor]"
                                       style={{ backgroundColor: heroColor, color: heroColor }}
                                     />
-                                    <h4 className="font-deadlock text-xs sm:text-sm font-black uppercase tracking-widest text-[#f4efe6]">
+                                    <h4 className="font-deadlock text-xs sm:text-sm font-black uppercase tracking-widest text-[#f7e9d5]">
                                       Status Base &amp; Geral
                                     </h4>
                                   </div>
@@ -516,7 +497,7 @@ export function GroupedEditorialNodesItem({
                                         />
                                       )}
                                       <div className="min-w-0">
-                                        <h4 className="truncate font-deadlock text-base sm:text-lg font-black tracking-wide text-[#f4efe6] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] transition-colors group-hover/ab-tip:text-white">
+                                        <h4 className="truncate font-deadlock text-base sm:text-lg font-black tracking-wide text-[#f7e9d5] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] transition-colors group-hover/ab-tip:text-white">
                                           {abTitle}
                                         </h4>
                                       </div>
@@ -582,7 +563,7 @@ export function GroupedEditorialNodesItem({
                           id={itemTargetId}
                           style={{
                             borderColor: `color-mix(in srgb, ${itemColor} 45%, #1b2621)`,
-                            backgroundColor: `color-mix(in srgb, ${itemColor} 8%, #070807)`,
+                            backgroundColor: `color-mix(in srgb, ${itemColor} 8%, #070707)`,
                           }}
                           className={`dl-noise dl-halftone scroll-mt-6 relative overflow-hidden rounded-[3px_8px_3px_6px] border-2 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)] ${
                             group.isGrid ? "flex flex-col h-full" : ""
@@ -778,8 +759,7 @@ export function GroupedEditorialNodesItem({
                     return (
                       <div
                         key={`bp-${idx}`}
-                        style={{ backgroundColor: "color-mix(in srgb, #f59e0b 8%, #070807)" }}
-                        className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_8px_3px_6px] border border-amber-500/25 border-l-[3px] border-l-amber-500/75 px-5 py-4 sm:px-6 sm:py-4.5 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)]"
+                        className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_8px_3px_6px] border border-white/10 border-l-[3px] border-l-amber-500/80 bg-gradient-to-b from-[#0e1316] via-[#0a0d0e] to-[#070707] px-5 py-4 sm:px-6 sm:py-4.5 shadow-[inset_0_0_32px_rgba(0,0,0,0.6),6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[inset_0_0_32px_rgba(0,0,0,0.6),12px_12px_0_rgba(0,0,0,0.25)]"
                       >
                         <div
                           aria-hidden

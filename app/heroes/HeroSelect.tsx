@@ -862,7 +862,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-svh select-none flex-col overflow-hidden bg-[#070807] wide:h-svh"
+      className="relative flex min-h-svh select-none flex-col overflow-hidden bg-[#070707] wide:h-svh"
     >
       {/* Palco A1: textura oficial de ardósia + fumaça + atmosfera dinâmica na cor do herói */}
       <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
@@ -877,7 +877,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
             background: `
               radial-gradient(ellipse 56% 78% at 76% 52%, rgba(${active.rgb.join(", ")}, 0.24) 0%, rgba(${active.rgb.join(", ")}, 0.08) 44%, transparent 76%),
               radial-gradient(ellipse 50% 70% at 24% 48%, rgba(${active.rgb.join(", ")}, 0.07) 0%, transparent 72%),
-              linear-gradient(135deg, rgba(10, 14, 13, 0.72) 0%, rgba(7, 8, 7, 0.5) 55%, rgba(7, 8, 7, 0.85) 100%)
+              linear-gradient(135deg, rgba(18, 29, 34, 0.72) 0%, rgba(7, 7, 7, 0.5) 55%, rgba(7, 7, 7, 0.85) 100%)
             `,
           }}
         />
@@ -1006,10 +1006,10 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
         {/* Cabeçalho z-40 sempre acima da grade e da chama */}
         <div className="relative z-40 mb-2 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="font-oracle text-[11px] font-semibold uppercase tracking-[0.24em] text-[#6d8a85] min-[2100px]:text-xs">
+            <p className="font-oracle text-[11px] font-semibold uppercase tracking-[0.24em] text-[#60cde3] min-[2100px]:text-xs">
               Deadlock
             </p>
-            <h1 className="font-deadlock font-title-official text-4xl font-black uppercase leading-none tracking-tight text-[#6d8a85] sm:text-5xl xl:text-[54px] min-[2100px]:text-6xl">
+            <h1 className="font-deadlock font-title-official text-4xl font-black uppercase leading-none tracking-tight text-[#f7e9d5] sm:text-5xl xl:text-[54px] min-[2100px]:text-6xl">
               Heróis
             </h1>
           </div>
@@ -1034,7 +1034,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Pesquisar..."
                 aria-label="Pesquisar herói"
-                className="min-w-0 flex-1 bg-transparent font-deadlock text-xs font-bold uppercase tracking-wider text-[#f4efe6] placeholder:text-neutral-500 focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent font-deadlock text-xs font-bold uppercase tracking-wider text-[#f7e9d5] placeholder:text-neutral-500 focus:outline-none"
               />
               {searchQuery && (
                 <button
@@ -1066,7 +1066,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
               className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[5px] border bg-[#0a0e0d]/95 shadow-[0_4px_14px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-amber-400/70 min-[2100px]:h-11 min-[2100px]:w-11 ${
                 soundOn
                   ? "border-emerald-400/70 bg-emerald-500/15 text-[#a8ffc9] shadow-[0_0_18px_rgba(16,185,129,0.22)]"
-                  : "border-neutral-700/80 text-neutral-400 hover:border-amber-500/70 hover:text-[#f4efe6]"
+                  : "border-neutral-700/80 text-neutral-400 hover:border-amber-500/70 hover:text-[#f7e9d5]"
               }`}
             >
               <span
@@ -1100,7 +1100,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
                     ? "border-amber-500 text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.3)] ring-1 ring-amber-500/50"
                     : hasActiveFilters
                       ? "border-amber-500/70 bg-amber-500/10 text-amber-300"
-                      : "border-neutral-700/80 text-neutral-300 hover:border-amber-500/70 hover:text-[#f4efe6]"
+                      : "border-neutral-700/80 text-neutral-300 hover:border-amber-500/70 hover:text-[#f7e9d5]"
                 }`}
               >
                 <span
@@ -1114,7 +1114,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
                 {hasActiveFilters && (
                   <span
                     aria-hidden
-                    className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border border-[#070807] bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.9)]"
+                    className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border border-[#070707] bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.9)]"
                   />
                 )}
               </button>
@@ -1123,7 +1123,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
                 <div
                   role="dialog"
                   aria-label="Filtros e Ordenação"
-                  className="absolute right-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] origin-top-right rounded-[6px] border border-neutral-800/90 bg-neutral-950/95 p-3 text-[#f4efe6] shadow-[0_20px_45px_rgba(0,0,0,0.9)] backdrop-blur-md"
+                  className="absolute right-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] origin-top-right rounded-[6px] border border-neutral-800/90 bg-neutral-950/95 p-3 text-[#f7e9d5] shadow-[0_20px_45px_rgba(0,0,0,0.9)] backdrop-blur-md"
                 >
                   <div className="mb-2 flex items-center justify-between">
                     <p className="font-deadlock text-[11px] font-black uppercase tracking-widest text-amber-400">
@@ -1164,7 +1164,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
                           className={`flex w-full cursor-pointer items-center justify-between rounded-[4px] border px-2.5 py-1.5 text-left font-deadlock text-xs font-black uppercase tracking-wider transition-colors ${
                             activeSort
                               ? "border-amber-500/40 bg-amber-500/15 text-amber-300"
-                              : "border-transparent text-neutral-300 hover:bg-neutral-800/70 hover:text-[#f4efe6]"
+                              : "border-transparent text-neutral-300 hover:bg-neutral-800/70 hover:text-[#f7e9d5]"
                           }`}
                         >
                           <span>{o.label}</span>
@@ -1196,7 +1196,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
                       className={`cursor-pointer rounded-[4px] border px-2 py-1 font-deadlock text-[10px] font-black uppercase tracking-wider transition-colors ${
                         heroTypeFilter === "all"
                           ? "border-amber-500/50 bg-amber-500/15 text-amber-300"
-                          : "border-neutral-800 bg-[#0a0e0d] text-neutral-400 hover:border-neutral-600 hover:text-[#f4efe6]"
+                          : "border-neutral-800 bg-[#0a0e0d] text-neutral-400 hover:border-neutral-600 hover:text-[#f7e9d5]"
                       }`}
                     >
                       Todas
@@ -1214,7 +1214,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
                           className={`cursor-pointer rounded-[4px] border px-2 py-1 font-deadlock text-[10px] font-black uppercase tracking-wider transition-colors ${
                             activeType
                               ? "border-amber-500/50 bg-amber-500/15 text-amber-300"
-                              : "border-neutral-800 bg-[#0a0e0d] text-neutral-400 hover:border-neutral-600 hover:text-[#f4efe6]"
+                              : "border-neutral-800 bg-[#0a0e0d] text-neutral-400 hover:border-neutral-600 hover:text-[#f7e9d5]"
                           }`}
                         >
                           {opt.label}
@@ -1477,7 +1477,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
           <div className="mb-3.5 flex h-[84px] w-[240px] items-end justify-center sm:h-[104px] sm:w-[290px] sm:justify-start md:mb-4 md:h-[120px] md:w-[350px] wide:mb-5 wide:block wide:h-auto wide:w-auto">
             {nameFail >= active.nameSvgs.length ? (
               <span
-                style={{ color: active.titleColor || "#f4efe6" }}
+                style={{ color: active.titleColor || "#f7e9d5" }}
                 className="font-deadlock text-center text-3xl font-black uppercase leading-none drop-shadow-[0_6px_18px_rgba(0,0,0,0.9)] sm:text-left sm:text-4xl md:text-5xl wide:block wide:text-center wide:text-[42px]"
               >
                 {active.name}

@@ -24,13 +24,13 @@ type Props = {
 
 export function PatchHighlightsSection({ patchHighlights, highlightedTarget, handleJumpToPatchCard }: Props) {
   return (
-<section className="space-y-4">
+<section className="relative z-20 space-y-4">
                   <div className="flex items-center gap-4">
-                    <div className="h-px flex-1 bg-gradient-to-l from-amber-500/45 via-white/15 to-transparent" />
-                    <h3 className="font-deadlock text-lg sm:text-xl font-black uppercase italic tracking-wider text-amber-400 text-center">
+                    <div className="h-px flex-1 bg-gradient-to-l from-[#d95b2a]/55 via-[#f7e9d5]/15 to-transparent" />
+                    <h3 className="font-deadlock text-lg sm:text-xl font-black uppercase italic tracking-wider text-[#ffe14d] text-center">
                       Destaques do Patch
                     </h3>
-                    <div className="h-px flex-1 bg-gradient-to-r from-amber-500/45 via-white/15 to-transparent" />
+                    <div className="h-px flex-1 bg-gradient-to-r from-[#d95b2a]/55 via-[#f7e9d5]/15 to-transparent" />
                   </div>
 
                   <div className="space-y-3">
@@ -46,7 +46,7 @@ export function PatchHighlightsSection({ patchHighlights, highlightedTarget, han
                         <div
                           key={band.kind}
                           id={`band-${band.kind}`}
-                          className={`dl-noise dl-halftone relative isolate scroll-mt-6 rounded-[5px] border bg-[#060807]/95 hover:z-20 focus-within:z-20 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)] ${band.borderClass}`}
+                          className={`dl-noise dl-halftone relative isolate scroll-mt-6 rounded-[4px] border bg-[#070707] hover:z-20 focus-within:z-20 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)] ${band.borderClass}`}
                         >
                           {highlightedTarget?.id === `band-${band.kind}` && (
                             <span
@@ -213,7 +213,7 @@ export function PatchHighlightsSection({ patchHighlights, highlightedTarget, han
                             )}
 
                             {band.itemsCount > 0 && (
-                              <div className="p-3.5 sm:p-4 bg-[#040505]/50 rounded-b-[4px] xl:rounded-bl-none">
+                              <div className="p-3.5 sm:p-4 bg-[#080b0a] rounded-b-[4px] xl:rounded-bl-none">
                                 <div className={`grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-2.5 ${hasBoth ? "xl:grid-cols-3" : ""}`}>
                                   {slotOrder.flatMap((slot) => {
                                     const slotStyle = SLOT_META[slot];
@@ -251,7 +251,7 @@ export function PatchHighlightsSection({ patchHighlights, highlightedTarget, han
                                                 className="flex flex-col overflow-hidden rounded-[6px] border bg-[#0e1211]"
                                                 style={{ borderColor: slotStyle.accent }}
                                               >
-                                                <div className="aspect-square w-full overflow-hidden bg-black/75">
+                                                <div className="aspect-square w-full overflow-hidden bg-[#050606]">
                                                   {it.image && (
                                                     <img
                                                       src={it.image}

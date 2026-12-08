@@ -3,8 +3,21 @@
 @custom-variant wide (@media (min-width: 1024px) and (min-aspect-ratio: 6/5));
 
 :root {
-  --background: #070807;
-  --foreground: #f4efe6;
+  --background: #070707;
+  --foreground: #f7e9d5;
+  --dl-ivory: #f7e9d5;
+  --dl-ivory-muted: rgba(247, 233, 213, 0.58);
+  --dl-panel: #2c2e31;
+  --dl-blue: #60cde3;
+  --dl-blue-surface: #121d22;
+  --dl-green: #97da79;
+  --dl-green-surface: #101b0a;
+  --dl-yellow: #ffe14d;
+  --dl-yellow-surface: #262115;
+  --dl-orange: #d95b2a;
+  --noise-url: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --grain-opacity: 0.22;
+  --grain-blend: overlay;
   color-scheme: dark;
 }
 
@@ -16,8 +29,8 @@
 
 html,
 body {
-  background-color: #070807;
-  color: #f4efe6;
+  background-color: #070707;
+  color: #f7e9d5;
   font-family: var(--font-sans);
 }
 
@@ -255,13 +268,21 @@ h1, h2, h3, h4 {
   outline: none;
   background: linear-gradient(to right, var(--c) var(--p), rgba(255, 255, 255, 0.12) var(--p));
 }
+.dl-film-grain {
+  opacity: var(--grain-opacity, 0.22);
+  mix-blend-mode: var(--grain-blend, overlay);
+  background-image: url("/textures/film-grain.webp");
+  background-repeat: repeat;
+  background-size: 512px 512px;
+}
+
 .dl-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 24px;
   height: 24px;
   border-radius: 50%;
   border: 3px solid #120c0c;
-  background: #f4efe6;
+  background: #f7e9d5;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
   cursor: pointer;
 }
@@ -270,7 +291,7 @@ h1, h2, h3, h4 {
   height: 18px;
   border-radius: 50%;
   border: 3px solid #120c0c;
-  background: #f4efe6;
+  background: #f7e9d5;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
   cursor: pointer;
 }
@@ -333,7 +354,7 @@ h1, h2, h3, h4 {
 }
 
 .hero-tip-stat {
-  --sc: 244 239 230;
+  --sc: 247 233 213;
   clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
   border-top: 2px solid rgb(var(--sc) / 0.75);
   background:
@@ -446,6 +467,11 @@ h1, h2, h3, h4 {
 main > :not(.lp-load) {
   animation: lp-page-manifest 0.26s cubic-bezier(0.18, 0.9, 0.25, 1) backwards;
 }
+/* Garante z-10 nas demais páginas sem prender /patch-notes (permite grain entre cidade e cards) */
+main > :not(.lp-patch-notes-root):not(:has(.lp-patch-notes-root)) {
+  position: relative;
+  z-index: 10;
+}
 @keyframes lp-page-manifest {
   from {
     opacity: 0;
@@ -513,7 +539,7 @@ main > :not(.lp-load) {
 /* Scrollbar universal de todo o site LockPro */
 html {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.25) #070807;
+  scrollbar-color: rgba(247, 233, 213, 0.25) #070707;
 }
 
 ::-webkit-scrollbar {
@@ -522,22 +548,22 @@ html {
 }
 
 ::-webkit-scrollbar-track {
-  background: #070807;
+  background: #070707;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(247, 233, 213, 0.2);
   border-radius: 9999px;
-  border: 2px solid #070807;
+  border: 2px solid #070707;
   transition: background-color 0.2s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #f59e0b;
+  background: #d95b2a;
 }
 
 ::-webkit-scrollbar-corner {
-  background: #070807;
+  background: #070707;
 }
 
 /* Remove completamente as setas triangulares nativas do sistema */

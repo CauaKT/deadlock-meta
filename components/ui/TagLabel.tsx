@@ -15,7 +15,7 @@ export function TagLabel({ text, subtitle, className = "" }: TagLabelProps) {
         </span>
       )}
       <div className="bg-[#d95b2a] px-3 py-1 shadow-[4px_4px_0_rgba(0,0,0,0.2)]">
-        <span className="font-deadlock text-xs font-black uppercase tracking-wider text-[#f4efe6]">
+        <span className="font-deadlock text-xs font-black uppercase tracking-wider text-[#f7e9d5]">
           {text}
         </span>
       </div>
