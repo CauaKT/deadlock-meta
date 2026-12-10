@@ -261,15 +261,15 @@ export default function WelcomeClient({ heroNames }: { heroNames: string[] }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-[calc(100svh-140px)] items-center justify-center p-4">
+      <div className="flex min-h-[calc(100svh-var(--topbar-h)-140px)] items-center justify-center p-4">
         <div className="h-80 w-full max-w-md rounded-2xl bg-neutral-900/40 animate-pulse" />
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-[calc(100svh-140px)] items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl border border-neutral-800/90 bg-[#0a0d0c]/95 p-6 sm:p-8 shadow-[0_24px_60px_rgba(0,0,0,0.95)] backdrop-blur-md space-y-6">
+    <div className="flex min-h-[calc(100svh-var(--topbar-h)-140px)] items-center justify-center p-4">
+      <div className="w-full max-w-md rounded-2xl border border-neutral-800/90 bg-[#0d0d0d]/95 p-6 sm:p-8 shadow-[0_24px_60px_rgba(0,0,0,0.95)] backdrop-blur-md space-y-6">
         
         {/* Cabeçalho */}
         <div className="text-center space-y-3 pb-5 border-b border-neutral-800/80">
@@ -327,7 +327,7 @@ export default function WelcomeClient({ heroNames }: { heroNames: string[] }) {
             {/* Badge de Câmerazinha no canto inferior direito para indicar que é clicável */}
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="absolute bottom-0 right-0 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 border-[#0a0d0c] bg-amber-500 text-black shadow-md transition-transform hover:scale-110"
+              className="absolute bottom-0 right-0 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 border-[#0d0d0d] bg-amber-500 text-black shadow-md transition-transform hover:scale-110"
               title="Trocar foto"
             >
               <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -429,7 +429,7 @@ export default function WelcomeClient({ heroNames }: { heroNames: string[] }) {
       {/* Modal de Recorte e Redimensionamento */}
       {cropModalOpen && rawImageSrc && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md animate-fade-in">
-          <div className="w-full max-w-md rounded-2xl border border-neutral-800 bg-[#0a0d0c] p-6 sm:p-7 shadow-[0_25px_60px_rgba(0,0,0,0.95)] space-y-6">
+          <div className="w-full max-w-md rounded-2xl border border-neutral-800 bg-[#0d0d0d] p-6 sm:p-7 shadow-[0_25px_60px_rgba(0,0,0,0.95)] space-y-6">
             <div className="text-center space-y-1">
               <h3 className="font-deadlock text-2xl font-black uppercase tracking-wider text-[#f4efe6]">
                 Ajustar <span className="text-amber-500">Avatar</span>

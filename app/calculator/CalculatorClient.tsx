@@ -342,7 +342,7 @@ export default function CalculatorClient({ heroes, items }: Props) {
         <SlantFrame
           shape="slantLeft"
           border="#c97a2e"
-          background="linear-gradient(160deg, rgba(44,28,12,0.88), rgba(8,10,10,0.96))"
+          background="linear-gradient(160deg, rgba(44,28,12,0.88), rgba(10,10,10,0.96))"
           className="space-y-3"
         >
           <div className="border-b border-white/10 pb-2.5 flex items-center justify-between">
@@ -411,7 +411,7 @@ export default function CalculatorClient({ heroes, items }: Props) {
         <SlantFrame
           shape="slantRight"
           border="#659337"
-          background="linear-gradient(160deg, rgba(22,38,14,0.88), rgba(8,11,9,0.96))"
+          background="linear-gradient(160deg, rgba(22,38,14,0.88), rgba(10,10,10,0.96))"
           className="space-y-3"
         >
           <div className="border-b border-white/10 pb-2.5">
@@ -447,7 +447,7 @@ export default function CalculatorClient({ heroes, items }: Props) {
       </div>
 
       {/* COLUNA DIREITA: Catálogo Compacto (Ícone + Win Rate por Campeão) */}
-      <div className="lg:col-span-7 rounded-[5px] border border-white/15 bg-[#0a0d0c]/95 overflow-hidden shadow-2xl">
+      <div className="lg:col-span-7 rounded-[5px] border border-white/15 bg-[#0d0d0d]/95 overflow-hidden shadow-2xl">
         <div className="dl-noise dl-halftone relative border-b border-white/10 bg-[#10181a]/90 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -491,13 +491,13 @@ export default function CalculatorClient({ heroes, items }: Props) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar item por nome ou atributo..."
-              className="flex-1 min-w-[180px] rounded-[4px] border border-neutral-700 bg-[#070908] px-3 py-2 text-xs text-[#f4efe6] placeholder:text-neutral-500 focus:border-amber-500 focus:outline-none"
+              className="flex-1 min-w-[180px] rounded-[4px] border border-neutral-700 bg-[#0a0a0a] px-3 py-2 text-xs text-[#f4efe6] placeholder:text-neutral-500 focus:border-amber-500 focus:outline-none"
             />
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as typeof sort)}
               aria-label="Ordenar itens"
-              className="rounded-[4px] border border-neutral-700 bg-[#070908] px-2.5 py-2 text-xs font-semibold text-[#f4efe6] focus:border-amber-500 focus:outline-none cursor-pointer"
+              className="rounded-[4px] border border-neutral-700 bg-[#0a0a0a] px-2.5 py-2 text-xs font-semibold text-[#f4efe6] focus:border-amber-500 focus:outline-none cursor-pointer"
             >
               <option value="relevance">Relevância (Mais usados)</option>
               <option value="winrate-desc">Maior Win Rate</option>
@@ -542,7 +542,7 @@ export default function CalculatorClient({ heroes, items }: Props) {
                 className={`flex flex-col items-center justify-between gap-1 rounded-[4px] border p-2 transition-all cursor-pointer disabled:cursor-default ${
                   already
                     ? "border-amber-400 bg-amber-500/20 ring-1 ring-amber-400/50"
-                    : `${SLOT_META[item.slot].border} bg-[#070908] hover:scale-105 hover:border-amber-400`
+                    : `${SLOT_META[item.slot].border} bg-[#0a0a0a] hover:scale-105 hover:border-amber-400`
                 }`}
               >
                 <span className={`font-mono text-[10px] font-black leading-none ${wrColor}`}>

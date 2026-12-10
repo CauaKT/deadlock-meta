@@ -220,7 +220,7 @@ export default function TournamentsClient({
               selected.status === "ONGOING"
                 ? "linear-gradient(160deg, rgba(12,42,34,0.9), rgba(7,12,11,0.97))"
                 : selected.status === "UPCOMING"
-                  ? "linear-gradient(160deg, rgba(44,28,12,0.88), rgba(8,10,10,0.97))"
+                  ? "linear-gradient(160deg, rgba(44,28,12,0.88), rgba(10,10,10,0.97))"
                   : "linear-gradient(160deg, rgba(16,40,46,0.88), rgba(7,12,14,0.97))";
 
             return (
@@ -417,7 +417,7 @@ export default function TournamentsClient({
                     className={`rounded-[4px] px-3 py-1.5 font-deadlock text-[11px] font-black uppercase cursor-pointer ${
                       statusFilter === st
                         ? "bg-amber-500 text-black"
-                        : "border border-white/15 bg-[#0a0d0c] text-neutral-300"
+                        : "border border-white/15 bg-[#0d0d0d] text-neutral-300"
                     }`}
                   >
                     {st === "ALL" ? "Todos" : STATUS_BADGE[st].label}{" "}
@@ -441,7 +441,7 @@ export default function TournamentsClient({
               <SlantFrame
                 shape="narrowTop"
                 border="#c97a2e"
-                background="linear-gradient(160deg, rgba(46,30,12,0.88), rgba(8,10,10,0.96))"
+                background="linear-gradient(160deg, rgba(46,30,12,0.88), rgba(10,10,10,0.96))"
               >
                 <form onSubmit={handleCreateTournament} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <input
@@ -504,7 +504,7 @@ export default function TournamentsClient({
             )}
 
             {filtered.length === 0 ? (
-              <div className="rounded-[5px] border border-white/15 bg-[#0a0d0c]/90 p-10 text-center text-xs text-neutral-500">
+              <div className="rounded-[5px] border border-white/15 bg-[#0d0d0d]/90 p-10 text-center text-xs text-neutral-500">
                 Nenhum campeonato cadastrado nesta categoria ainda.
               </div>
             ) : (
@@ -522,7 +522,7 @@ export default function TournamentsClient({
                     t.status === "ONGOING"
                       ? "linear-gradient(160deg, rgba(12,42,34,0.9), rgba(7,12,11,0.97))"
                       : t.status === "UPCOMING"
-                        ? "linear-gradient(160deg, rgba(44,28,12,0.88), rgba(8,10,10,0.97))"
+                        ? "linear-gradient(160deg, rgba(44,28,12,0.88), rgba(10,10,10,0.97))"
                         : "linear-gradient(160deg, rgba(16,40,46,0.88), rgba(7,12,14,0.97))";
 
                   return (
@@ -642,11 +642,11 @@ export default function TournamentsClient({
         )}
       </div>
 
-      <aside className="lg:col-span-4 lg:sticky lg:top-6">
+      <aside className="lg:col-span-4 lg:sticky lg:top-[calc(var(--topbar-h)+1.5rem)]">
         <SlantFrame
           shape="slantRight"
           border="#c97a2e"
-          background="linear-gradient(160deg, rgba(44,28,12,0.88), rgba(8,10,10,0.96))"
+          background="linear-gradient(160deg, rgba(44,28,12,0.88), rgba(10,10,10,0.96))"
           className="space-y-4"
         >
           <div className="border-b border-white/10 pb-2.5">

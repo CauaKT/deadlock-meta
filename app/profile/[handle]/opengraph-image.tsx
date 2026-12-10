@@ -31,7 +31,7 @@ export default async function ProfileOgImage({
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "56px",
-          background: "linear-gradient(135deg, #070807 0%, #102022 60%, #1e160c 100%)",
+          background: "linear-gradient(135deg, #070707 0%, #102022 60%, #1e160c 100%)",
           color: "#f4efe6",
           fontFamily: "sans-serif",
         }}

@@ -336,7 +336,7 @@ export default function BuildsClient({ heroes, items }: Props) {
         </div>
 
         {/* Catálogo de itens para adicionar na fase ativa */}
-        <div className="lg:col-span-5 rounded-[5px] border border-white/15 bg-[#0a0d0c]/95 overflow-hidden shadow-2xl">
+        <div className="lg:col-span-5 rounded-[5px] border border-white/15 bg-[#0d0d0d]/95 overflow-hidden shadow-2xl">
           <div className="dl-noise dl-halftone relative border-b border-white/10 bg-[#10181a]/90 p-3.5 space-y-2.5">
             <div className="flex flex-wrap gap-1.5">
               {(["all", "weapon", "vitality", "spirit"] as const).map((s) => (
@@ -359,7 +359,7 @@ export default function BuildsClient({ heroes, items }: Props) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar item..."
-              className="w-full rounded-[4px] border border-neutral-700 bg-[#070908] px-3 py-1.5 text-xs text-[#f4efe6] placeholder:text-neutral-500 focus:border-amber-500 focus:outline-none"
+              className="w-full rounded-[4px] border border-neutral-700 bg-[#0a0a0a] px-3 py-1.5 text-xs text-[#f4efe6] placeholder:text-neutral-500 focus:border-amber-500 focus:outline-none"
             />
           </div>
 
@@ -375,7 +375,7 @@ export default function BuildsClient({ heroes, items }: Props) {
                   className={`flex flex-col items-center gap-1 rounded-[4px] border p-1.5 transition-all cursor-pointer ${
                     inPhase
                       ? "border-amber-400 bg-amber-500/20"
-                      : "border-neutral-800 bg-[#070908] hover:border-neutral-600"
+                      : "border-neutral-800 bg-[#0a0a0a] hover:border-neutral-600"
                   }`}
                 >
                   {it.image && (
@@ -406,7 +406,7 @@ export default function BuildsClient({ heroes, items }: Props) {
             onChange={(e) =>
               setCommunityHeroFilter(e.target.value === "all" ? "all" : Number(e.target.value))
             }
-            className="rounded-[4px] border border-neutral-700 bg-[#0a0d0c] px-3 py-1.5 text-xs font-semibold text-[#f4efe6] focus:border-amber-500 focus:outline-none cursor-pointer"
+            className="rounded-[4px] border border-neutral-700 bg-[#0d0d0d] px-3 py-1.5 text-xs font-semibold text-[#f4efe6] focus:border-amber-500 focus:outline-none cursor-pointer"
           >
             <option value="all">Todos os heróis</option>
             {heroes.map((h) => (
@@ -420,7 +420,7 @@ export default function BuildsClient({ heroes, items }: Props) {
         {loadingBuilds ? (
           <p className="text-xs text-neutral-400">Carregando builds...</p>
         ) : visibleBuilds.length === 0 ? (
-          <div className="rounded-[5px] border border-neutral-800 bg-[#0a0d0c]/80 p-8 text-center text-xs text-neutral-500">
+          <div className="rounded-[5px] border border-neutral-800 bg-[#0d0d0d]/80 p-8 text-center text-xs text-neutral-500">
             Nenhuma build publicada ainda. Seja o primeiro a criar uma acima!
           </div>
         ) : (
@@ -430,7 +430,7 @@ export default function BuildsClient({ heroes, items }: Props) {
               return (
                 <div
                   key={b.id}
-                  className="dl-noise dl-halftone relative rounded-[5px] border border-white/15 bg-[#0a0d0c]/95 p-4 space-y-3 shadow-lg hover:border-amber-500/45 transition-colors"
+                  className="dl-noise dl-halftone relative rounded-[5px] border border-white/15 bg-[#0d0d0d]/95 p-4 space-y-3 shadow-lg hover:border-amber-500/45 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">

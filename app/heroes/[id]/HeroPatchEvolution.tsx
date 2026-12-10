@@ -250,7 +250,7 @@ export default function HeroPatchEvolution({
                   cy={p.y}
                   r={isSelected ? "6" : "3.5"}
                   fill={isSelected ? "#ffffff" : accent}
-                  stroke="#0c1110"
+                  stroke="#111111"
                   strokeWidth="2.5"
                 />
                 {showDateLabel && (

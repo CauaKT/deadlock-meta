@@ -101,6 +101,7 @@ export function usePatchHighlights({ activeNote, activeCached, lang, heroLinks, 
       bands: [] as PatchImpactBand[],
       heroWikiKinds: new Map<number, WikiHeroChangeKind[]>(),
       itemBandByClass: new Map<string, { band: PatchBandKind; counters: ImpactCounters }>(),
+      heroBandById: new Map<number, PatchBandKind>(),
       hasClassification: false,
     };
     if (!activeNote) return empty;
@@ -342,6 +343,11 @@ export function usePatchHighlights({ activeNote, activeCached, lang, heroLinks, 
       bands,
       heroWikiKinds,
       itemBandByClass,
+      heroBandById: new Map(
+        Array.from(heroBandByKey.entries())
+          .filter(([k]) => k.startsWith("id:"))
+          .map(([k, v]) => [Number(k.slice(3)), v.band])
+      ),
       hasClassification: Object.keys(impacts).length > 0 || Boolean(wikiRow),
     };
   }, [activeNote, activeCached, lang, heroLinks, itemLinks, wikiByGid]);

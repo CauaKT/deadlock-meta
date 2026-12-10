@@ -3,6 +3,7 @@
 @custom-variant wide (@media (min-width: 1024px) and (min-aspect-ratio: 6/5));
 
 :root {
+  --topbar-h: 56px;
   --background: #070707;
   --foreground: #f7e9d5;
   --dl-ivory: #f7e9d5;
@@ -15,9 +16,8 @@
   --dl-yellow: #ffe14d;
   --dl-yellow-surface: #262115;
   --dl-orange: #d95b2a;
-  --noise-url: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  --grain-opacity: 0.22;
-  --grain-blend: overlay;
+  --grain-opacity: 0.25;
+  --grain-blend: hard-light;
   color-scheme: dark;
 }
 
@@ -269,8 +269,8 @@ h1, h2, h3, h4 {
   background: linear-gradient(to right, var(--c) var(--p), rgba(255, 255, 255, 0.12) var(--p));
 }
 .dl-film-grain {
-  opacity: var(--grain-opacity, 0.22);
-  mix-blend-mode: var(--grain-blend, overlay);
+  opacity: var(--grain-opacity, 0.16);
+  mix-blend-mode: var(--grain-blend, hard-light);
   background-image: url("/textures/film-grain.webp");
   background-repeat: repeat;
   background-size: 512px 512px;
@@ -307,7 +307,7 @@ h1, h2, h3, h4 {
 /* Tier list: identidade de cada herói (--hc = RGB do herói) */
 .hero-tip-box {
   border-color: rgb(var(--hc) / 0.35);
-  background: linear-gradient(135deg, color-mix(in srgb, rgb(var(--hc)) 14%, #0b0c0c), #0b0c0c 70%);
+  background: linear-gradient(135deg, color-mix(in srgb, rgb(var(--hc)) 14%, #0d0d0d), #0d0d0d 70%);
 }
 .hero-tip-puff {
   position: absolute;
@@ -360,7 +360,7 @@ h1, h2, h3, h4 {
   background:
     repeating-linear-gradient(135deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 5px),
     linear-gradient(180deg, rgb(var(--sc) / 0.2), rgb(var(--sc) / 0.04) 70%),
-    #0d0f0e;
+    #0f0f0f;
 }
 .hero-tip-stat-win { --sc: 52 211 153; }
 .hero-tip-stat-loss { --sc: 251 113 133; }
@@ -378,7 +378,7 @@ h1, h2, h3, h4 {
 .hero-card-art {
   background:
     radial-gradient(circle at 50% 35%, rgb(var(--hc) / 0.4), rgb(var(--hc) / 0.1) 60%, transparent 85%),
-    #0c0f0e;
+    #0e0e0e;
 }
 
 .hero-card-name {
@@ -683,6 +683,14 @@ html {
 }
 .lp-scroll::-webkit-scrollbar-thumb:hover {
   background: rgba(245, 158, 11, 0.7);
+}
+
+.lp-search-match-active {
+  background-color: #d95b2a !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 12px rgba(217, 91, 42, 0.9), 0 0 0 2px #ffe14d !important;
+  font-weight: 800;
+  border-radius: 2px;
 }
 
 @property --cmp-a {

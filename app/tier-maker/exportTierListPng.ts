@@ -120,7 +120,7 @@ async function exportQuadrantBoardToPng(options: ExportTierListOptions): Promise
   if (!ctx) throw new Error("Canvas 2D indisponível neste navegador.");
   ctx.scale(scale, scale);
 
-  ctx.fillStyle = "#090c0b";
+  ctx.fillStyle = "#0b0b0b";
   ctx.fillRect(0, 0, WIDTH, totalHeight);
 
   const cleanTitle = options.title.trim() || "Minha Tier List";
@@ -237,7 +237,7 @@ async function exportQuadrantBoardToPng(options: ExportTierListOptions): Promise
 
   ctx.save();
   traceBoardShape();
-  ctx.fillStyle = "#070a09";
+  ctx.fillStyle = "#0a0a0a";
   ctx.fill();
   ctx.clip();
 
@@ -372,7 +372,7 @@ async function exportQuadrantBoardToPng(options: ExportTierListOptions): Promise
   const drawPill = (text: string, pillX: number, pillY: number, pillW: number, pillH: number) => {
     const lines = splitAxisLines(text);
     drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 6);
-    ctx.fillStyle = "rgba(9, 13, 12, 0.92)";
+    ctx.fillStyle = "rgba(12, 12, 12, 0.92)";
     ctx.fill();
     ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
     ctx.lineWidth = 1;
@@ -491,7 +491,7 @@ export async function exportTierListToPng(options: ExportTierListOptions): Promi
   ctx.scale(scale, scale);
 
   // Fundo principal
-  ctx.fillStyle = "#090c0b";
+  ctx.fillStyle = "#0b0b0b";
   ctx.fillRect(0, 0, WIDTH, totalHeight);
 
   // Cabeçalho
@@ -535,7 +535,7 @@ export async function exportTierListToPng(options: ExportTierListOptions): Promi
     const rowH = rowHeights[r];
 
     // Fundo da linha
-    ctx.fillStyle = "#0d1110";
+    ctx.fillStyle = "#111111";
     ctx.fillRect(boardX, cursorY, boardW, rowH);
 
     // Bloco colorido do tier
@@ -570,9 +570,9 @@ export async function exportTierListToPng(options: ExportTierListOptions): Promi
 
       ctx.save();
       drawRoundedRect(ctx, x, y, CHIP_W, CHIP_H, 10);
-      ctx.fillStyle = "#161b19";
+      ctx.fillStyle = "#1a1a1a";
       ctx.fill();
-      ctx.strokeStyle = "#262c29";
+      ctx.strokeStyle = "#2b2b2b";
       ctx.lineWidth = 1;
       ctx.stroke();
       ctx.clip();

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getServerPatchNoteTranslation } from "@/lib/backend/server";
+import { getServerPatchNoteTranslation, getServerPatchNoteTitles } from "@/lib/backend/server";
 import {
   extractColor,
   fetchHeroesAssets,
@@ -82,6 +82,7 @@ export default async function PatchNotesPage({
     wikiColors,
     abilitiesByHero,
     wikiUpdates,
+    initialTitleTranslations,
   ] = await Promise.all([
     searchParams,
     fetchSteamPatchNotes(),
@@ -90,6 +91,7 @@ export default async function PatchNotesPage({
     fetchWikiColors(),
     fetchPatchHeroAbilities(),
     fetchWikiPatchUpdates(),
+    getServerPatchNoteTitles(1500),
   ]);
 
   const heroLinks: Record<string, PatchHeroRef> = {};
@@ -165,6 +167,7 @@ export default async function PatchNotesPage({
       wikiByGid={wikiByGid}
       initialPatchId={patchParam}
       initialTranslations={initialTranslations}
+      initialTitleTranslations={initialTitleTranslations}
     />
   );
 }

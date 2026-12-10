@@ -6,10 +6,10 @@ import { useLayoutEffect } from "react";
 import { PatchSectionGroup } from "./components/PatchSectionGroup";
 import { SECTION_STYLE_META } from "./patchShared";
 
-import { useEffect, useMemo, useState, useRef, type CSSProperties, type MouseEvent } from "react";
+import { useEffect, useMemo, useState, useRef, useCallback, type CSSProperties, type MouseEvent } from "react";
 import { getHeroAbilities } from "./actions";
 import DeadlockLoadingLogo from "@/components/ui/DeadlockLoadingLogo";
-import { getPatchNoteTranslation } from "@/lib/backend/client";
+import { getPatchNoteTranslation, getPatchNoteTitles } from "@/lib/backend/client";
 import type { PatchNoteTranslationResponse } from "@/lib/backend/types";
 import { getPatchTopicVisual, getPatchTopicVisualFromSubject, PATCH_TEXTURES, SLOT_META, type PatchTopicVisual } from "@/lib/data/config";
 import { exportPatchHighlightsToPng } from "./exportPatchHighlightsPng";
@@ -35,6 +35,7 @@ interface Props {
   wikiByGid: Record<string, WikiPatchClassificationView>;
   initialPatchId?: string;
   initialTranslations?: Record<string, PatchNoteTranslationResponse>;
+  initialTitleTranslations?: Record<string, string>;
 }
 
 import { PatchNotesSidebar } from "./components/PatchNotesSidebar";
@@ -48,6 +49,7 @@ export default function PatchNotesClient({
   itemLinks,
   initialPatchId,
   initialTranslations,
+  initialTitleTranslations,
 }: Props) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const articleRef = useRef<HTMLElement | null>(null);
@@ -63,11 +65,29 @@ export default function PatchNotesClient({
   const [listSearch, setListSearch] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [noteSearch, setNoteSearch] = useState("");
+  const [searchMatchIndex, setSearchMatchIndex] = useState(0);
+  const [searchTotalMatches, setSearchTotalMatches] = useState(0);
+
   const [copied, setCopied] = useState(false);
   const [lang, setLang] = useState<LanguageMode>("pt");
   const [translationsByGid, setTranslationsByGid] = useState<
     Record<string, PatchNoteTranslationResponse>
   >(() => initialTranslations ?? {});
+  const [titleTranslationsByGid, setTitleTranslationsByGid] = useState<
+    Record<string, string>
+  >(() => initialTitleTranslations ?? {});
+
+  useEffect(() => {
+    // Se não temos quase nada de títulos (ex: SSR timeout), busca do client
+    if (Object.keys(titleTranslationsByGid).length < Math.min(notes.length, 5)) {
+      void getPatchNoteTitles().then((res) => {
+        if (res && Object.keys(res).length > 0) {
+          setTitleTranslationsByGid((prev) => ({ ...prev, ...res }));
+        }
+      });
+    }
+  }, [notes.length]);
+
   const [failedGids, setFailedGids] = useState<Record<string, boolean>>({});
   const [delayedLoadingGid, setDelayedLoadingGid] = useState<string | null>(null);
   const [isExportingHighlights, setIsExportingHighlights] = useState(false);
@@ -293,17 +313,17 @@ export default function PatchNotesClient({
       if (category !== "all" && n.category !== category) return false;
       if (!q) return true;
       const tr = translationsByGid[n.id];
+      const titlePt = tr?.titlePt || titleTranslationsByGid[n.id];
       const ptMatch =
-        tr &&
-        (tr.titlePt.toLowerCase().includes(q) ||
-          Object.values(tr.translations).some((v) => v.toLowerCase().includes(q)));
+        (titlePt && titlePt.toLowerCase().includes(q)) ||
+        (tr && Object.values(tr.translations).some((v) => v.toLowerCase().includes(q)));
       return (
         n.title.toLowerCase().includes(q) ||
         n.plainText.toLowerCase().includes(q) ||
         Boolean(ptMatch)
       );
     });
-  }, [notes, listSearch, category, translationsByGid]);
+  }, [notes, listSearch, category, translationsByGid, titleTranslationsByGid]);
 
   const activeNote =
     notes.find((n) => n.id === selectedId) ?? filteredNotes[0] ?? notes[0] ?? null;
@@ -378,54 +398,8 @@ export default function PatchNotesClient({
   };
 
   const visibleBlocks = useMemo(() => {
-    if (!activeNote) return [];
-    const q = noteSearch.trim().toLowerCase();
-    if (!q) return activeNote.blocks;
-
-    // Mantém cabeçalhos de seção apenas quando há ao menos um bloco correspondente abaixo
-    const result: PatchNoteBlock[] = [];
-    let pendingSection: PatchNoteBlock | null = null;
-
-    for (const block of activeNote.blocks) {
-      if (block.type === "section") {
-        pendingSection = block;
-        continue;
-      }
-      if (block.type === "divider" || block.type === "image") continue;
-
-      const originalText =
-        block.type === "heading" ? block.text : getRunsPlainText(block.runs);
-      const trimmed = originalText.trim();
-      const ptText =
-        (activeTranslation?.translations[trimmed] ??
-          activeTranslation?.translations[`-- ${trimmed}`] ??
-          "") ||
-        "";
-
-      let localizedEntityName = "";
-      if (block.type === "bullet") {
-        const colonIdx = trimmed.indexOf(":");
-        if (colonIdx > 1 && colonIdx <= 32) {
-          const key = trimmed.slice(0, colonIdx).trim().toLowerCase();
-          const item = itemLinks[key];
-          if (item) localizedEntityName = `${item.name} ${item.nameEn}`;
-        }
-      }
-
-      if (
-        originalText.toLowerCase().includes(q) ||
-        ptText.toLowerCase().includes(q) ||
-        localizedEntityName.toLowerCase().includes(q)
-      ) {
-        if (pendingSection) {
-          result.push(pendingSection);
-          pendingSection = null;
-        }
-        result.push(block);
-      }
-    }
-    return result;
-  }, [activeNote, noteSearch, activeTranslation, itemLinks]);
+    return activeNote?.blocks ?? [];
+  }, [activeNote]);
 
   const patchHighlights = usePatchHighlights({ activeNote, activeCached, lang, heroLinks, itemLinks, wikiByGid });
 
@@ -436,7 +410,56 @@ export default function PatchNotesClient({
     heroLinks,
     itemLinks,
     translateText,
+    patchHighlights,
   });
+
+  const updateSearchMatchHighlight = useCallback((index: number) => {
+    const article = articleRef.current;
+    if (!article) return;
+    const matches = article.querySelectorAll('[data-patch-match="true"]');
+    if (!matches || matches.length === 0) {
+      setSearchTotalMatches(0);
+      setSearchMatchIndex(0);
+      return;
+    }
+    const total = matches.length;
+    setSearchTotalMatches(total);
+    const validIdx = index >= total ? 0 : index < 0 ? total - 1 : index;
+    setSearchMatchIndex(validIdx);
+
+    matches.forEach((el, idx) => {
+      if (idx === validIdx) {
+        el.classList.add("lp-search-match-active");
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else {
+        el.classList.remove("lp-search-match-active");
+      }
+    });
+  }, []);
+
+  const handleSearchNext = useCallback(() => {
+    if (searchTotalMatches === 0) return;
+    updateSearchMatchHighlight((searchMatchIndex + 1) % searchTotalMatches);
+  }, [searchMatchIndex, searchTotalMatches, updateSearchMatchHighlight]);
+
+  const handleSearchPrev = useCallback(() => {
+    if (searchTotalMatches === 0) return;
+    updateSearchMatchHighlight((searchMatchIndex - 1 + searchTotalMatches) % searchTotalMatches);
+  }, [searchMatchIndex, searchTotalMatches, updateSearchMatchHighlight]);
+
+  useEffect(() => {
+    if (!noteSearch.trim()) {
+      setSearchTotalMatches(0);
+      setSearchMatchIndex(0);
+      const active = articleRef.current?.querySelectorAll(".lp-search-match-active");
+      active?.forEach((el) => el.classList.remove("lp-search-match-active"));
+      return;
+    }
+    const timer = setTimeout(() => {
+      updateSearchMatchHighlight(0);
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [noteSearch, activeNote?.id, lang, updateSearchMatchHighlight]);
 
   const sectionGroups = useMemo(() => {
     const result: {
@@ -596,9 +619,12 @@ export default function PatchNotesClient({
   };
 
   const latestId = notes[0]?.id;
-  const activeDisplayTitle = activeNote
-    ? activeTranslation?.titlePt || activeNote.title
+  const rawDisplayTitle = activeNote
+    ? lang === "pt"
+      ? activeTranslation?.titlePt || titleTranslationsByGid[activeNote.id] || activeNote.title
+      : activeNote.title
     : "";
+  const activeDisplayTitle = cleanPatchTitle(rawDisplayTitle);
   const highlight = noteSearch.trim();
   const showHighlights = !highlight && !isWaitingPt && patchHighlights.bands.length > 0;
 
@@ -644,7 +670,7 @@ export default function PatchNotesClient({
         </header>
 
         {notes.length === 0 ? (
-          <div className="relative z-10 rounded-[5px] border border-neutral-800/90 bg-[#0a0d0c]/95 p-8 text-center">
+          <div className="relative z-10 rounded-[5px] border border-neutral-800/90 bg-[#0d0d0d]/95 p-8 text-center">
             <p className="text-sm text-rose-400">
               Não foi possível carregar as notas oficiais da Steam agora. Tente novamente em alguns minutos.
             </p>
@@ -663,6 +689,7 @@ export default function PatchNotesClient({
               latestId={latestId}
               lang={lang}
               translationsByGid={translationsByGid}
+              titleTranslationsByGid={titleTranslationsByGid}
             />
 
             {/* COLUNA DIREITA: EDITORIAL PATCH NOTES */}
@@ -684,6 +711,10 @@ export default function PatchNotesClient({
                   handleExportHighlights={handleExportHighlights}
                   noteSearch={noteSearch}
                   setNoteSearch={setNoteSearch}
+                  searchMatchIndex={searchMatchIndex}
+                  searchTotalMatches={searchTotalMatches}
+                  handleSearchNext={handleSearchNext}
+                  handleSearchPrev={handleSearchPrev}
                   showHighlights={showHighlights}
                   handleJumpToPatchCard={handleJumpToPatchCard}
                   sections={editorialSections}
@@ -733,7 +764,7 @@ export default function PatchNotesClient({
 
                     {/* CORPO EDITORIAL AGRUPADO POR SEÇÃO */}
                     {editorialNodes.length === 0 ? (
-                      <div className="relative z-10 rounded-[5px] border border-neutral-800/90 bg-[#0a0d0c]/92 p-10 text-center space-y-3">
+                      <div className="relative z-10 rounded-[5px] border border-neutral-800/90 bg-[#0d0d0d]/92 p-10 text-center space-y-3">
                         <p className="text-sm text-neutral-400">
                           Nenhuma linha encontrada para &ldquo;{noteSearch}&rdquo; nesta atualização.
                         </p>

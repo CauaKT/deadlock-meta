@@ -50,7 +50,7 @@ export default async function PlayerOgImage({
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "56px",
-          background: "linear-gradient(135deg, #070807 0%, #0e2428 60%, #16110a 100%)",
+          background: "linear-gradient(135deg, #070707 0%, #0e2428 60%, #16110a 100%)",
           color: "#f4efe6",
           fontFamily: "sans-serif",
         }}

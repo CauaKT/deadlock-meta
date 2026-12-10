@@ -108,8 +108,8 @@ export default function NotificationBell({ placement = "header" }: { placement?:
 
       {open && (
         <div
-          className={`absolute z-50 w-72 rounded-xl border border-neutral-800 bg-[#0a0d0c]/98 p-2 shadow-[0_20px_50px_rgba(0,0,0,0.95)] backdrop-blur-md ${
-            placement === "sidebar" ? "bottom-full left-0 mb-2" : "right-0 top-full mt-2"
+          className={`absolute z-50 w-72 max-w-[calc(100vw-1rem)] rounded-xl border border-neutral-800 bg-[#0d0d0d]/98 p-2 shadow-[0_20px_50px_rgba(0,0,0,0.95)] backdrop-blur-md ${
+            placement === "sidebar" ? "bottom-full left-0 mb-2" : "-right-11 sm:right-0 top-full mt-2"
           }`}
         >
           <p className="border-b border-neutral-800/80 px-2.5 py-2 font-deadlock text-[11px] font-black uppercase tracking-wider text-amber-400">

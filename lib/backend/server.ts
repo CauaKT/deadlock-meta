@@ -415,3 +415,18 @@ export async function getServerPatchNoteTranslation(
     return null;
   }
 }
+
+export async function getServerPatchNoteTitles(
+  timeoutMs = 1500,
+): Promise<Record<string, string>> {
+  try {
+    const res = await fetch(apiUrl("/external-data/patch-notes/titles/pt-br"), {
+      cache: "no-store",
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) return {};
+    return (await res.json()) as Record<string, string>;
+  } catch {
+    return {};
+  }
+}

@@ -376,7 +376,7 @@ export default function LeaderboardClient({ heroes }: { heroes: LeaderboardHeroO
             <Link
               href="/playerbase"
               title="Ver detalhes da playerbase de Deadlock"
-              className="dl-noise relative block rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 px-4 py-2.5 text-right transition-colors hover:border-amber-500/50"
+              className="dl-noise relative block rounded-[5px] border border-white/12 bg-[#0d0d0d]/92 px-4 py-2.5 text-right transition-colors hover:border-amber-500/50"
             >
               <p className="font-mono text-base font-black text-[#f4efe6]">
                 {totalRankedPlayers.toLocaleString("pt-BR")}
@@ -391,7 +391,7 @@ export default function LeaderboardClient({ heroes }: { heroes: LeaderboardHeroO
               type="button"
               onClick={() => setRegionMenuOpen((o) => !o)}
               aria-expanded={regionMenuOpen}
-              className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 px-4 py-2.5 text-right cursor-pointer transition-colors hover:border-amber-500/50"
+              className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0d0d0d]/92 px-4 py-2.5 text-right cursor-pointer transition-colors hover:border-amber-500/50"
             >
               <p className="font-deadlock text-base font-black text-amber-400 uppercase">
                 {regionLabel}
@@ -402,7 +402,7 @@ export default function LeaderboardClient({ heroes }: { heroes: LeaderboardHeroO
             </button>
 
             {regionMenuOpen && (
-              <div className="absolute right-0 mt-1.5 w-48 z-40 rounded-[5px] border border-white/15 bg-[#0a0d0c]/98 p-1.5 shadow-2xl space-y-1">
+              <div className="absolute right-0 mt-1.5 w-48 z-40 rounded-[5px] border border-white/15 bg-[#0d0d0d]/98 p-1.5 shadow-2xl space-y-1">
                 {REGIONS.map((r) => (
                   <button
                     key={r.id}
@@ -430,7 +430,7 @@ export default function LeaderboardClient({ heroes }: { heroes: LeaderboardHeroO
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* COLUNA LATERAL DE FILTROS + DISTRIBUIÇÃO POR PATENTE */}
         <aside className="lg:col-span-3 lg:order-2 space-y-4">
-          <div className="dl-noise relative z-20 rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 p-4 space-y-4">
+          <div className="dl-noise relative z-20 rounded-[5px] border border-white/12 bg-[#0d0d0d]/92 p-4 space-y-4">
             <div className="space-y-2">
               <label className="block font-deadlock text-[10px] font-black uppercase tracking-wider text-amber-400">
                 Região
@@ -556,7 +556,7 @@ export default function LeaderboardClient({ heroes }: { heroes: LeaderboardHeroO
           </div>
 
           {rankDist.length > 0 && (
-            <div className="dl-noise relative z-10 rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 p-4 space-y-2">
+            <div className="dl-noise relative z-10 rounded-[5px] border border-white/12 bg-[#0d0d0d]/92 p-4 space-y-2">
               <div className="flex items-center justify-between border-b border-white/10 pb-2">
                 <p className="font-deadlock text-[10px] font-black uppercase tracking-wider text-neutral-400">
                   Patentes (14d)
@@ -627,8 +627,8 @@ export default function LeaderboardClient({ heroes }: { heroes: LeaderboardHeroO
             </div>
           )}
 
-          <div className="rounded-[5px] border border-white/15 bg-[#0a0d0c]/95 overflow-hidden shadow-2xl">
-            <div className="dl-noise dl-halftone relative border-b border-white/10 bg-[#101413]/90 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-[5px] border border-white/15 bg-[#0d0d0d]/95 overflow-hidden shadow-2xl">
+            <div className="dl-noise dl-halftone relative border-b border-white/10 bg-[#131313]/90 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-3 flex-1 min-w-0">
                 <input
                   type="text"

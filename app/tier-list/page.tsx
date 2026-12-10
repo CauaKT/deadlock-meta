@@ -251,7 +251,7 @@ export default async function Home({
 
       {/* PRANCHA CONTÍNUA DA TIER LIST DO META */}
       {/* PRANCHA CONTÍNUA TIERMAKER */}
-      <div className="rounded-[5px] border-2 border-neutral-800/90 bg-[#0a0d0c]/95 divide-y divide-neutral-800/90 shadow-[0_20px_50px_rgba(0,0,0,0.85)]">
+      <div className="rounded-[5px] border-2 border-neutral-800/90 bg-[#0d0d0d]/95 divide-y divide-neutral-800/90 shadow-[0_20px_50px_rgba(0,0,0,0.85)]">
         {TIERS.map((tier) => {
           const heroesInTier = heroesByTier[tier.key] || [];
 
@@ -271,7 +271,7 @@ export default async function Home({
 
               {/* Área dos Heróis à Direita */}
               <div
-                className="flex-1 p-2 sm:p-3 flex flex-wrap items-center content-center gap-2 sm:gap-2.5 bg-[#070908]/90"
+                className="flex-1 p-2 sm:p-3 flex flex-wrap items-center content-center gap-2 sm:gap-2.5 bg-[#0a0a0a]/90"
               >
                 {heroesInTier.length === 0 ? (
                   <span className="text-xs text-neutral-600 italic px-2">

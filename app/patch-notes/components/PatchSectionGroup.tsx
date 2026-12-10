@@ -24,10 +24,13 @@ export function PatchSectionGroup({
 }: Props) {
   const groupStyle: CSSProperties = {
     "--lane": color,
+    "--skyline-top": "#191919",
+    "--skyline-base": "#151515",
+    "--skyline-tint": "14%",
     marginTop: isFirst ? "-0.75rem" : "0",
     paddingTop: "var(--skyline-h, 165px)",
     paddingBottom: isLast ? "0" : "0.75rem",
-    scrollMarginTop: "1.5rem",
+    scrollMarginTop: "calc(var(--topbar-h) + 1.5rem)",
   } as CSSProperties;
 
   return (
@@ -58,7 +61,7 @@ export function PatchSectionGroup({
             className="absolute inset-x-0 bottom-0 pointer-events-none"
             style={{
               top: "calc(var(--skyline-h, 165px) - 1px)",
-              backgroundColor: "#2b2b2b",
+              backgroundColor: "var(--skyline-base, #151515)",
             }}
           />
         </div>

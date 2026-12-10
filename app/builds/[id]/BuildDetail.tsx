@@ -24,14 +24,14 @@ const PHASE_LABELS: Array<{
     key: "early",
     label: "Early Game",
     border: "#659337",
-    bg: "linear-gradient(160deg, rgba(22,38,14,0.88), rgba(8,11,9,0.96))",
+    bg: "linear-gradient(160deg, rgba(22,38,14,0.88), rgba(10,10,10,0.96))",
     titleColor: "text-emerald-400",
   },
   {
     key: "mid",
     label: "Mid Game",
     border: "#c97a2e",
-    bg: "linear-gradient(160deg, rgba(44,28,12,0.88), rgba(8,10,10,0.96))",
+    bg: "linear-gradient(160deg, rgba(44,28,12,0.88), rgba(10,10,10,0.96))",
     titleColor: "text-amber-400",
   },
   {
@@ -67,7 +67,7 @@ export default function BuildDetail({ build, heroName, heroImage, items }: Props
       <SlantFrame
         shape="narrowTop"
         border="#c97a2e"
-        background="linear-gradient(160deg, rgba(46,30,12,0.88), rgba(8,10,10,0.96))"
+        background="linear-gradient(160deg, rgba(46,30,12,0.88), rgba(10,10,10,0.96))"
         className="flex flex-wrap items-center justify-between gap-4"
       >
         <div className="flex items-center gap-4 min-w-0">

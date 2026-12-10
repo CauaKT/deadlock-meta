@@ -43,7 +43,7 @@ export default async function MatchOgImage({
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "56px",
-          background: "linear-gradient(135deg, #070807 0%, #1c140c 55%, #0c1f24 100%)",
+          background: "linear-gradient(135deg, #070707 0%, #1c140c 55%, #0c1f24 100%)",
           color: "#f4efe6",
           fontFamily: "sans-serif",
         }}

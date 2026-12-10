@@ -252,7 +252,7 @@ export default function TierCommentsThread({
       {currentUser ? (
         <form
           onSubmit={(e) => void handleSubmit(e)}
-          className={compact ? "space-y-2" : "space-y-2.5 rounded-xl border border-neutral-800/80 bg-[#070908]/90 p-3 sm:p-3.5"}
+          className={compact ? "space-y-2" : "space-y-2.5 rounded-xl border border-neutral-800/80 bg-[#0a0a0a]/90 p-3 sm:p-3.5"}
         >
           {replyTarget && (
             <div className="flex items-center justify-between gap-2 rounded-[5px] border border-amber-500/35 bg-amber-500/10 px-3 py-1.5 text-[11px] text-amber-200">
@@ -283,7 +283,7 @@ export default function TierCommentsThread({
                   ? `Responder a ${replyTarget.author.username}...`
                   : "Deixe seu comentário sobre esta tier list..."
               }
-              className={`min-w-0 flex-1 rounded-[5px] border border-neutral-800/90 bg-[#070908]/95 text-[#f4efe6] placeholder:text-neutral-500 outline-none transition-colors focus:border-amber-500/70 ${
+              className={`min-w-0 flex-1 rounded-[5px] border border-neutral-800/90 bg-[#0a0a0a]/95 text-[#f4efe6] placeholder:text-neutral-500 outline-none transition-colors focus:border-amber-500/70 ${
                 compact ? "px-3 py-1.5 text-xs" : "px-3.5 py-2 text-xs sm:text-sm"
               }`}
             />
@@ -299,7 +299,7 @@ export default function TierCommentsThread({
           </div>
         </form>
       ) : (
-        <div className="rounded-xl border border-neutral-800/80 bg-[#070908]/90 px-3.5 py-2.5 text-xs text-neutral-300">
+        <div className="rounded-xl border border-neutral-800/80 bg-[#0a0a0a]/90 px-3.5 py-2.5 text-xs text-neutral-300">
           <Link
             href={`/login?next=${encodeURIComponent(loginRedirectPath)}`}
             className="font-deadlock font-black uppercase tracking-wider text-amber-400 hover:text-amber-300 hover:underline"
@@ -313,7 +313,7 @@ export default function TierCommentsThread({
       {loading ? (
         <p className="py-3 text-xs text-neutral-400">Carregando comentários...</p>
       ) : threads.length === 0 ? (
-        <div className="rounded-xl border border-neutral-800/80 bg-[#070908]/90 px-4 py-5 text-center text-xs italic text-neutral-400">
+        <div className="rounded-xl border border-neutral-800/80 bg-[#0a0a0a]/90 px-4 py-5 text-center text-xs italic text-neutral-400">
           Nenhum comentário ainda. Seja o primeiro a opinar!
         </div>
       ) : (
@@ -339,8 +339,8 @@ export default function TierCommentsThread({
                 key={root.id}
                 className={
                   compact
-                    ? "rounded-lg border border-neutral-800/80 bg-[#070908]/80 p-2.5"
-                    : "rounded-xl border border-neutral-800/80 bg-[#070908]/90 p-3.5 sm:p-4"
+                    ? "rounded-lg border border-neutral-800/80 bg-[#0a0a0a]/80 p-2.5"
+                    : "rounded-xl border border-neutral-800/80 bg-[#0a0a0a]/90 p-3.5 sm:p-4"
                 }
               >
                 {visibleList.map((c, idx) => {

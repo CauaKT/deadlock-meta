@@ -11,7 +11,7 @@ export function SkylineDivider({ className = "" }: SkylineDividerProps) {
   const positionClass = /\b(absolute|fixed|sticky|relative)\b/.test(className) ? "" : "relative";
   const maskStyle: CSSProperties = {
     backgroundImage:
-      "linear-gradient(to bottom, color-mix(in srgb, var(--lane, #60cde3) var(--skyline-tint, 14%), #323232) 0%, #2b2b2b 100%)",
+      "linear-gradient(to bottom, color-mix(in srgb, var(--lane, #60cde3) var(--skyline-tint, 14%), var(--skyline-top, #191919)) 0%, var(--skyline-base, #151515) 100%)",
     maskImage: `url("${CITYSCAPE_MASK_URL}")`,
     WebkitMaskImage: `url("${CITYSCAPE_MASK_URL}")`,
     maskRepeat: "repeat-x",

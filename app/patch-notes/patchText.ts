@@ -50,7 +50,8 @@ export function getRunsPlainText(runs: PatchNoteInline[]): string {
 }
 
 export function cleanPatchTitle(title: string): string {
-  let cleaned = title.replace(/\s*[-–—]\s*\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}\s*$/, "");
+  if (!title) return "";
+  let cleaned = title;
   if (cleaned.includes("\n")) {
     const parts = cleaned
       .split("\n")
@@ -58,6 +59,7 @@ export function cleanPatchTitle(title: string): string {
       .filter(Boolean);
     cleaned = parts[0] || cleaned;
   }
+  cleaned = cleaned.replace(/(?:\s*[-–—]\s*|\s*\(\s*|\s+)\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\s*\)?\s*$/i, "");
   return cleaned.trim();
 }
 
@@ -121,3 +123,8 @@ export function stripAbilityDashPrefix(text: string): string {
   }
   return text;
 }
+
+export function translatePatchTitle(rawTitle: string): string {
+  return cleanPatchTitle(rawTitle).trim();
+}
+

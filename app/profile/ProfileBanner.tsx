@@ -47,7 +47,7 @@ export default function ProfileBanner({
         {
           "--hc": rgb,
           "--atm": rgb,
-          background: `radial-gradient(ellipse at 80% 45%, color-mix(in srgb, ${hero.tagBg} 35%, transparent), transparent 60%), linear-gradient(135deg, color-mix(in srgb, ${hero.tagBg} 18%, #0c1110), #0c1110 70%)`,
+          background: `radial-gradient(ellipse at 80% 45%, color-mix(in srgb, ${hero.tagBg} 35%, transparent), transparent 60%), linear-gradient(135deg, color-mix(in srgb, ${hero.tagBg} 18%, #111111), #111111 70%)`,
         } as CSSProperties
       }
     >
@@ -85,7 +85,7 @@ export default function ProfileBanner({
             {tags.map((tag, i) => (
               <span
                 key={i}
-                style={{ backgroundColor: hero.tagBg, color: hero.tagText ?? "#0b0c0c" }}
+                style={{ backgroundColor: hero.tagBg, color: hero.tagText ?? "#0d0d0d" }}
                 className={`inline-block -skew-x-6 px-3 py-1 font-deadlock text-[11px] font-black uppercase tracking-wider shadow-lg ${
                   TAG_ROTATIONS[i % TAG_ROTATIONS.length]
                 }`}

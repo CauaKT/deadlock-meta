@@ -861,7 +861,7 @@ export default function HomeTracker({
               catalogMatches.heroes.length === 0 &&
               catalogMatches.items.length === 0 &&
               !disambiguate && (
-                <div className="dl-noise relative rounded-[5px] border border-white/15 bg-[#0a0d0c]/98 shadow-2xl overflow-hidden text-left">
+                <div className="dl-noise relative rounded-[5px] border border-white/15 bg-[#0d0d0d]/98 shadow-2xl overflow-hidden text-left">
                   <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.02] px-3 py-2">
                     <span className="font-deadlock text-[10px] font-black uppercase tracking-wider text-neutral-400">
                       Pesquisas Recentes
@@ -953,7 +953,7 @@ export default function HomeTracker({
               )}
 
             {(catalogMatches.heroes.length > 0 || catalogMatches.items.length > 0) && !disambiguate && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 rounded-[5px] border border-white/10 bg-[#0a0d0c]/95 p-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 rounded-[5px] border border-white/10 bg-[#0d0d0d]/95 p-2">
                 {catalogMatches.heroes.map((h) => (
                   <Link
                     key={`cat-h-${h.id}`}

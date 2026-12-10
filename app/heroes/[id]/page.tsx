@@ -91,7 +91,7 @@ async function CommunityHeroBuilds({
 }) {
   const builds = await getServerBuilds({ heroId });
   return (
-    <section className="rounded-[5px] border-2 border-neutral-800/90 bg-[#0a0d0c]/95 p-5 space-y-3 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)]">
+    <section className="rounded-[5px] border-2 border-neutral-800/90 bg-[#0d0d0d]/95 p-5 space-y-3 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-deadlock font-title-official text-lg font-black uppercase tracking-wider text-[#f4efe6]">
           Builds da Comunidade ({builds.length})
@@ -113,7 +113,7 @@ async function CommunityHeroBuilds({
             <Link
               key={b.id}
               href={`/builds/${b.id}`}
-              className="rounded-[4px] border border-neutral-800 bg-[#070908] p-3 hover:border-amber-500/60 transition-colors"
+              className="rounded-[4px] border border-neutral-800 bg-[#0a0a0a] p-3 hover:border-amber-500/60 transition-colors"
             >
               <p className="font-deadlock text-sm font-black text-[#f4efe6] truncate">{b.title}</p>
               <p className="text-[11px] text-neutral-400">
@@ -247,8 +247,8 @@ export default async function HeroPage({
          <section
         className="dl-noise relative rounded-[3px_8px_3px_6px] border-2 overflow-hidden p-6 md:p-10 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)] flex flex-col md:flex-row items-center md:items-stretch justify-between gap-8 min-h-[460px]"
         style={{
-          borderColor: `color-mix(in srgb, ${tagBg} 45%, #1b2621)`,
-          background: `radial-gradient(ellipse at 80% 45%, color-mix(in srgb, ${tagBg} 35%, transparent), transparent 60%), linear-gradient(135deg, color-mix(in srgb, ${tagBg} 18%, #0c1110), #0c1110 70%)`,
+          borderColor: `color-mix(in srgb, ${tagBg} 45%, #222222)`,
+          background: `radial-gradient(ellipse at 80% 45%, color-mix(in srgb, ${tagBg} 35%, transparent), transparent 60%), linear-gradient(135deg, color-mix(in srgb, ${tagBg} 18%, #111111), #111111 70%)`,
         }}
       >
         
@@ -324,8 +324,8 @@ export default async function HeroPage({
             }}
           />
           {/* No mobile, escurece a esquerda da arte para o texto continuar legível */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0c1110] via-[#0c1110]/40 to-transparent md:hidden" />
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0c1110] to-transparent md:hidden" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#111111] via-[#111111]/40 to-transparent md:hidden" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#111111] to-transparent md:hidden" />
         </div>
 
         <div className="hidden md:flex absolute bottom-6 right-6 z-20 max-w-[44%] flex-col items-end gap-3 pointer-events-none">

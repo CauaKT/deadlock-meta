@@ -59,7 +59,7 @@ export default function PageTransitionBar() {
       {/* Véu de dissolução durante o carregamento entre rotas */}
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 z-40 bg-[#070807]/65"
+        className="pointer-events-none fixed inset-0 z-40 bg-[#070707]/65"
       />
     </>
   );

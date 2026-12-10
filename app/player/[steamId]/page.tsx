@@ -114,7 +114,7 @@ export default async function PublicPlayerPage({
 
   return (
     <div className="max-w-[1600px] mx-auto px-4 py-5 md:px-8 md:py-6 space-y-5">
-      <header className="rounded-[5px] border-2 border-neutral-800/90 bg-[#0a0d0c]/95 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-xl">
+      <header className="rounded-[5px] border-2 border-neutral-800/90 bg-[#0d0d0d]/95 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-xl">
         <div className="flex items-center gap-4 min-w-0">
           {avatar ? (
             <img
@@ -143,7 +143,7 @@ export default async function PublicPlayerPage({
             href={steam.profileurl}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-[4px] border border-neutral-700 bg-[#070908] px-3.5 py-2 font-deadlock text-xs font-black uppercase tracking-wider text-neutral-200 hover:border-amber-500 hover:text-amber-400 transition-colors"
+            className="rounded-[4px] border border-neutral-700 bg-[#0a0a0a] px-3.5 py-2 font-deadlock text-xs font-black uppercase tracking-wider text-neutral-200 hover:border-amber-500 hover:text-amber-400 transition-colors"
           >
             Ver na Steam
           </a>

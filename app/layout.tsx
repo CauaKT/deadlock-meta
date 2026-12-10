@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import { GLOBAL_BG_ASSETS } from "@/lib/data/config";
 import RouteTracker from "@/components/RouteTracker";
+import Topbar from "./Topbar";
 import AppSidebar from "./AppSidebar";
 import EmailVerifyBanner from "./EmailVerifyBanner";
 import PageTransitionBar from "./PageTransitionBar";
@@ -31,7 +32,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" className={`dark ${jost.variable}`}>
-      <body className="min-h-screen bg-[#070707] text-[#f7e9d5] font-sans relative flex flex-col lg:flex-row overflow-x-hidden selection:bg-[#60cde3] selection:text-[#070707]">
+      <body className="min-h-screen bg-[#070707] text-[#f7e9d5] font-sans relative flex flex-col overflow-x-hidden selection:bg-[#60cde3] selection:text-[#070707]">
         <Suspense fallback={null}>
           <PageTransitionBar />
         </Suspense>
@@ -56,23 +57,28 @@ export default function RootLayout({
         </div>
         <div
           aria-hidden
-          className="dl-film-grain fixed inset-0 pointer-events-none z-[5]"
+          className="dl-film-grain absolute inset-0 pointer-events-none z-[5]"
         />
 
-        {/* SIDEBAR ESQUERDA (DESKTOP) + TOPBAR/DRAWER (MOBILE) */}
-        <AppSidebar />
+        {/* TOPBAR GLOBAL */}
+        <Topbar />
 
-        {/* COLUNA PRINCIPAL */}
-        <div className="flex-1 min-w-0 flex flex-col justify-between min-h-svh relative">
-          <EmailVerifyBanner />
+        {/* LINHA: SIDEBAR ESQUERDA + CONTEÚDO */}
+        <div className="flex-1 flex flex-col lg:flex-row min-w-0 relative">
+          {/* SIDEBAR ESQUERDA (DESKTOP) + TOPBAR/DRAWER (MOBILE) */}
+          <AppSidebar />
 
-          {/* CONTEÚDO DINÂMICO */}
-          <main className="flex-1 w-full">
-            {children}
-          </main>
+          {/* COLUNA PRINCIPAL */}
+          <div className="flex-1 min-w-0 flex flex-col justify-between min-h-[calc(100svh-var(--topbar-h))] relative">
+            <EmailVerifyBanner />
 
-          {/* BANNER INFERIOR / FOOTER */}
-          <footer className="w-full relative z-20 border-t border-[#f7e9d5]/10 bg-[#070707]/[0.97] py-10 px-4 text-[#f7e9d5]/60">
+            {/* CONTEÚDO DINÂMICO */}
+            <main className="flex-1 w-full">
+              {children}
+            </main>
+
+            {/* BANNER INFERIOR / FOOTER */}
+            <footer className="w-full relative z-20 border-t border-[#f7e9d5]/10 bg-[#070707]/[0.97] py-10 px-4 text-[#f7e9d5]/60">
             <div className="max-w-6xl mx-auto space-y-8">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div className="space-y-3 md:col-span-2">
@@ -152,6 +158,7 @@ export default function RootLayout({
               </div>
             </div>
           </footer>
+</div>
         </div>
 
         <Analytics />

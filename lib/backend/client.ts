@@ -1353,3 +1353,16 @@ export async function getPatchNoteTranslation(
     return null;
   }
 }
+
+export async function getPatchNoteTitles(): Promise<Record<string, string>> {
+  try {
+    const res = await fetch(apiUrl("/external-data/patch-notes/titles/pt-br"), {
+      credentials: "include",
+    });
+    if (!res.ok) return {};
+    const data = await parseJsonSafe(res);
+    return (data as Record<string, string>) || {};
+  } catch {
+    return {};
+  }
+}

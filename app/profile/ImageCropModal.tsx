@@ -119,7 +119,7 @@ export default function ImageCropModal({
     canvas.height = outputHeight;
     const ctx = canvas.getContext("2d");
     if (!ctx) return setError("Não foi possível processar essa imagem.");
-    ctx.fillStyle = "#0a0d0c";
+    ctx.fillStyle = "#0d0d0d";
     ctx.fillRect(0, 0, outputWidth, outputHeight);
 
     const scale = Math.max(boxW / nat.width, boxH / nat.height) * view.zoom;
@@ -150,7 +150,7 @@ export default function ImageCropModal({
         role="dialog"
         aria-modal="true"
         aria-label={`Ajustar ${title}`}
-        className={`w-full space-y-6 rounded-2xl border border-neutral-800 bg-[#0a0d0c] p-6 shadow-[0_25px_60px_rgba(0,0,0,0.95)] ${
+        className={`w-full space-y-6 rounded-2xl border border-neutral-800 bg-[#0d0d0d] p-6 shadow-[0_25px_60px_rgba(0,0,0,0.95)] ${
           shape === "circle" ? "max-w-md" : "max-w-xl"
         }`}
       >

@@ -386,7 +386,7 @@ export default function RegisterPage() {
           <>
             <div className="relative my-5 flex items-center justify-center">
               <div className="w-full border-t border-neutral-800" />
-              <span className="absolute bg-[#0a0d0c] px-3 font-deadlock text-[10px] font-black uppercase tracking-wider text-neutral-500">
+              <span className="absolute bg-[#0d0d0d] px-3 font-deadlock text-[10px] font-black uppercase tracking-wider text-neutral-500">
                 ou
               </span>
             </div>

@@ -55,9 +55,15 @@ export function CrossfadeVisual({
   const horizontalFadeStyle: CSSProperties | undefined = horizontalFade
     ? {
         WebkitMaskImage:
-          "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 5%, black 13%, black 87%, rgba(0,0,0,0.55) 95%, transparent 100%)",
+          "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 5%, black 13%, black 87%, rgba(0,0,0,0.55) 95%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)",
         maskImage:
-          "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 5%, black 13%, black 87%, rgba(0,0,0,0.55) 95%, transparent 100%)",
+          "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 5%, black 13%, black 87%, rgba(0,0,0,0.55) 95%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)",
+        WebkitMaskComposite: "source-in",
+        maskComposite: "intersect",
+        WebkitMaskRepeat: "no-repeat, no-repeat",
+        maskRepeat: "no-repeat, no-repeat",
+        WebkitMaskSize: "100% 100%, 100% 100%",
+        maskSize: "100% 100%, 100% 100%",
       }
     : undefined;
 

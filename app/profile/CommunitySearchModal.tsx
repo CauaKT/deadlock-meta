@@ -56,7 +56,7 @@ export default function CommunitySearchModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[82vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-neutral-800 bg-[#0a0d0c] shadow-2xl"
+        className="flex max-h-[82vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-neutral-800 bg-[#0d0d0d] shadow-2xl"
       >
         <div className="flex items-center justify-between border-b border-neutral-800 px-5 py-4">
           <h3 className="border-l-2 border-amber-500 pl-2 font-deadlock text-sm font-black uppercase tracking-wider text-[#f4efe6]">

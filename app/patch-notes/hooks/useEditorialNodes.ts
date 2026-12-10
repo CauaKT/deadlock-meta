@@ -13,9 +13,22 @@ type Args = {
   heroLinks: Record<string, PatchHeroRef>;
   itemLinks: Record<string, PatchItemRef>;
   translateText: (original: string) => string | null;
+  patchHighlights?: {
+    heroBandById: Map<number, string>;
+    itemBandByClass: Map<string, { band: string }>;
+  };
+
 };
 
-export function useEditorialNodes({ activeNote, visibleBlocks, noteSearch, heroLinks, itemLinks, translateText }: Args) {
+export function useEditorialNodes({
+  activeNote,
+  visibleBlocks,
+  noteSearch,
+  heroLinks,
+  itemLinks,
+  translateText,
+  patchHighlights,
+}: Args) {
   return useMemo((): EditorialNode[] => {
     if (!activeNote) return [];
 
@@ -374,6 +387,35 @@ export function useEditorialNodes({ activeNote, visibleBlocks, noteSearch, heroL
       itemsNodes.unshift({ kind: "section", id: "items", title: "Items" });
     }
 
-    return [...generalNodes, ...heroesNodes, ...itemsNodes];
-  }, [activeNote, visibleBlocks, noteSearch, heroLinks, itemLinks, translateText]);
+    const BAND_WEIGHT: Record<string, number> = {
+      buff: 1,
+      nerf: 2,
+      adj: 3,
+      new: 4,
+    };
+
+    const sortedHeroes = (heroesNodes.filter((n) => n.kind === "hero-card") as Extract<EditorialNode, { kind: "hero-card" }>[]).sort((a, b) => {
+      const bandA = patchHighlights?.heroBandById.get(a.hero.id) ?? "adj";
+      const bandB = patchHighlights?.heroBandById.get(b.hero.id) ?? "adj";
+      const wA = BAND_WEIGHT[bandA] ?? 3;
+      const wB = BAND_WEIGHT[bandB] ?? 3;
+      if (wA !== wB) return wA - wB;
+      return a.hero.name.localeCompare(b.hero.name, "pt-BR");
+    });
+    const nonHeroNodes = heroesNodes.filter((n) => n.kind !== "hero-card");
+    const finalHeroesNodes = [...nonHeroNodes, ...sortedHeroes];
+
+    const sortedItems = (itemsNodes.filter((n) => n.kind === "item-card") as Extract<EditorialNode, { kind: "item-card" }>[]).sort((a, b) => {
+      const bandA = patchHighlights?.itemBandByClass.get(a.item.className)?.band ?? "adj";
+      const bandB = patchHighlights?.itemBandByClass.get(b.item.className)?.band ?? "adj";
+      const wA = BAND_WEIGHT[bandA] ?? 3;
+      const wB = BAND_WEIGHT[bandB] ?? 3;
+      if (wA !== wB) return wA - wB;
+      return a.item.nameEn.localeCompare(b.item.nameEn, "en");
+    });
+    const nonItemNodes = itemsNodes.filter((n) => n.kind !== "item-card");
+    const finalItemsNodes = [...nonItemNodes, ...sortedItems];
+
+    return [...generalNodes, ...finalHeroesNodes, ...finalItemsNodes];
+  }, [activeNote, visibleBlocks, noteSearch, heroLinks, itemLinks, translateText, patchHighlights]);
 }

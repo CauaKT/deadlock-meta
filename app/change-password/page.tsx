@@ -57,14 +57,14 @@ export default function ChangePasswordPage() {
 
   if (!mounted) {
     return (
-      <div className="flex min-h-[calc(100svh-140px)] items-center justify-center p-4">
+      <div className="flex min-h-[calc(100svh-var(--topbar-h)-140px)] items-center justify-center p-4">
         <div className="h-80 w-full max-w-md rounded-2xl bg-neutral-900/40 animate-pulse" />
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-[calc(100svh-140px)] items-center justify-center p-4">
+    <div className="flex min-h-[calc(100svh-var(--topbar-h)-140px)] items-center justify-center p-4">
       <div className="w-full max-w-md rounded-2xl border border-neutral-800/90 bg-neutral-950/90 p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.9)] backdrop-blur-md">
         <div className="text-center space-y-1 pb-6 border-b border-neutral-800/70">
           <h1 className="font-deadlock text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#f4efe6]">

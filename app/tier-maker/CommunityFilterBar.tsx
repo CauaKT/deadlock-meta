@@ -140,10 +140,10 @@ export default function CommunityFilterBar({
 
   return (
     <section
-      className="relative z-20 rounded-[5px_12px_5px_10px] border-2 border-[#2a251d] bg-[#0a0e0d]/95 p-5 sm:p-6 shadow-[0_14px_38px_rgba(0,0,0,0.85),inset_0_0_40px_rgba(0,0,0,0.65)] backdrop-blur-md space-y-4"
+      className="relative z-20 rounded-[5px_12px_5px_10px] border-2 border-[#2a251d] bg-[#0d0d0d]/95 p-5 sm:p-6 shadow-[0_14px_38px_rgba(0,0,0,0.85),inset_0_0_40px_rgba(0,0,0,0.65)] backdrop-blur-md space-y-4"
       style={{
         backgroundImage:
-          "linear-gradient(135deg, rgba(245,158,11,0.08) 0%, rgba(10,14,13,0.96) 55%)",
+          "linear-gradient(135deg, rgba(245,158,11,0.08) 0%, rgba(13,13,13,0.96) 55%)",
       }}
     >
       {/* Cabeçalho */}
@@ -181,7 +181,7 @@ export default function CommunityFilterBar({
                 onChange={(e) => onQueryChange(e.target.value)}
                 placeholder="Buscar título, descrição, autor ou @handle..."
                 aria-label="Buscar tier lists"
-                className="h-10 w-full rounded-[5px] border border-neutral-700/80 bg-[#070a09] pl-9 pr-8 text-xs font-medium text-[#f4efe6] placeholder:text-neutral-500 shadow-[0_4px_14px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.04)] outline-none transition-all hover:border-neutral-600 focus:border-amber-500 focus:shadow-[0_0_18px_rgba(245,158,11,0.2)]"
+                className="h-10 w-full rounded-[5px] border border-neutral-700/80 bg-[#0a0a0a] pl-9 pr-8 text-xs font-medium text-[#f4efe6] placeholder:text-neutral-500 shadow-[0_4px_14px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.04)] outline-none transition-all hover:border-neutral-600 focus:border-amber-500 focus:shadow-[0_0_18px_rgba(245,158,11,0.2)]"
               />
               <svg
                 aria-hidden
@@ -222,7 +222,7 @@ export default function CommunityFilterBar({
                     ? ({ "--hc": selectedAccent } as CSSProperties)
                     : undefined
                 }
-                className={`group flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-[5px] border bg-[#070a09] px-3 text-left shadow-[0_4px_14px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)] transition-all duration-200 outline-none ${
+                className={`group flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-[5px] border bg-[#0a0a0a] px-3 text-left shadow-[0_4px_14px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)] transition-all duration-200 outline-none ${
                   heroOpen
                     ? "border-amber-500 ring-1 ring-amber-500/40 shadow-[0_0_20px_rgba(245,158,11,0.25)]"
                     : singleSelectedHero
@@ -313,7 +313,7 @@ export default function CommunityFilterBar({
                   className={`h-10 shrink-0 cursor-pointer rounded-[5px] border px-2.5 font-deadlock text-[10px] font-black uppercase tracking-wider transition-all ${
                     topTierOnly
                       ? "border-amber-500 bg-amber-500/20 text-amber-300 shadow-[0_0_14px_rgba(245,158,11,0.2)]"
-                      : "border-neutral-700/80 bg-[#070a09] text-neutral-400 hover:border-amber-500/60 hover:text-white"
+                      : "border-neutral-700/80 bg-[#0a0a0a] text-neutral-400 hover:border-amber-500/60 hover:text-white"
                   }`}
                 >
                   No Topo
@@ -322,7 +322,7 @@ export default function CommunityFilterBar({
 
               <div
                 aria-hidden={!heroOpen}
-                className={`absolute left-0 top-full z-50 mt-2 w-full min-w-[290px] sm:min-w-[330px] origin-top rounded-[6px] border border-white/12 bg-[#0a0d0c]/98 p-3.5 shadow-[0_24px_48px_rgba(0,0,0,0.92)] backdrop-blur-md space-y-2.5 transition-all duration-200 ease-out ${
+                className={`absolute left-0 top-full z-50 mt-2 w-full min-w-[290px] sm:min-w-[330px] origin-top rounded-[6px] border border-white/12 bg-[#0d0d0d]/98 p-3.5 shadow-[0_24px_48px_rgba(0,0,0,0.92)] backdrop-blur-md space-y-2.5 transition-all duration-200 ease-out ${
                   heroOpen
                     ? "translate-y-0 scale-100 opacity-100 pointer-events-auto"
                     : "-translate-y-2 scale-95 opacity-0 pointer-events-none"
@@ -433,7 +433,7 @@ export default function CommunityFilterBar({
                   setSortOpen((o) => !o);
                   setHeroOpen(false);
                 }}
-                className={`group flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-[5px] border bg-[#070a09] px-3 shadow-[0_4px_14px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)] transition-all duration-200 outline-none ${
+                className={`group flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-[5px] border bg-[#0a0a0a] px-3 shadow-[0_4px_14px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)] transition-all duration-200 outline-none ${
                   sortOpen
                     ? "border-amber-500 ring-1 ring-amber-500/40 shadow-[0_0_20px_rgba(245,158,11,0.25)]"
                     : "border-neutral-700/80 hover:border-amber-500/70"

@@ -39,13 +39,13 @@ function tagColors(rgb?: [number, number, number] | null) {
 
 function badgeTextColor(hex: string): string {
   const clean = hex.replace("#", "");
-  if (clean.length !== 6) return "#070908";
+  if (clean.length !== 6) return "#0a0a0a";
   const r = parseInt(clean.slice(0, 2), 16);
   const g = parseInt(clean.slice(2, 4), 16);
   const b = parseInt(clean.slice(4, 6), 16);
-  if ([r, g, b].some(Number.isNaN)) return "#070908";
+  if ([r, g, b].some(Number.isNaN)) return "#0a0a0a";
   const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-  return lum > 140 ? "#070908" : "#ffffff";
+  return lum > 140 ? "#0a0a0a" : "#ffffff";
 }
 
 const TAG_TILTS = ["-rotate-[3deg]", "rotate-[3deg]", "-rotate-[2deg]"];
@@ -311,7 +311,7 @@ export default function TierHeroCard({
             className="absolute left-0 right-0 top-full mt-2 rounded-2xl overflow-hidden border hero-tip-box shadow-[0_25px_50px_rgba(0,0,0,0.95)]"
             style={{
               background:
-                "linear-gradient(225deg, color-mix(in srgb, rgb(var(--hc)) 14%, #0b0c0c), #0b0c0c 70%)",
+                "linear-gradient(225deg, color-mix(in srgb, rgb(var(--hc)) 14%, #0d0d0d), #0d0d0d 70%)",
             }}
           >
             <div className="absolute inset-0 pointer-events-none overflow-hidden">

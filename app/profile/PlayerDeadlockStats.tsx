@@ -132,7 +132,7 @@ function contrastTextOn(color: string): string {
     }
   }
   const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-  return lum > 140 ? "#070908" : "#f4efe6";
+  return lum > 140 ? "#0a0a0a" : "#f4efe6";
 }
 
 interface ItemTooltipSectionMeta {
@@ -658,7 +658,7 @@ function HitSilhouetteCard({
 
   return (
     <section
-      className="rounded-[6px] border bg-[#0a0d0c]/95 p-4 space-y-3.5 shadow-xl"
+      className="rounded-[6px] border bg-[#0d0d0d]/95 p-4 space-y-3.5 shadow-xl"
       style={{ borderColor: `color-mix(in srgb, ${heroColor} 22%, #262626)` }}
     >
       <div className="flex items-center justify-between gap-2">
@@ -673,7 +673,7 @@ function HitSilhouetteCard({
         </span>
       </div>
 
-      <div className="flex items-center gap-4 rounded-[5px] border border-neutral-800/80 bg-[#070908] p-3.5">
+      <div className="flex items-center gap-4 rounded-[5px] border border-neutral-800/80 bg-[#0a0a0a] p-3.5">
         {/* Bonequinho SVG adaptado ao sistema de dano do Deadlock (Crítico/Cabeça vs Corpo Normal) */}
         <div className="relative flex h-36 w-20 shrink-0 items-center justify-center">
           <svg viewBox="0 0 100 180" className="h-full w-full" aria-label="Silhueta de zonas de acerto no Deadlock">
@@ -749,13 +749,13 @@ function HitSilhouetteCard({
       </div>
 
       <div className="grid grid-cols-2 gap-2 text-xs">
-        <div className="rounded-[4px] border border-neutral-800 bg-[#070908] px-3 py-2">
+        <div className="rounded-[4px] border border-neutral-800 bg-[#0a0a0a] px-3 py-2">
           <p className="text-[10px] uppercase tracking-wider text-neutral-500">Dano / Alma</p>
           <p className="font-mono font-black text-[#f4efe6]">
             {damagePerSoul !== null ? damagePerSoul.toFixed(2) : "—"}
           </p>
         </div>
-        <div className="rounded-[4px] border border-neutral-800 bg-[#070908] px-3 py-2">
+        <div className="rounded-[4px] border border-neutral-800 bg-[#0a0a0a] px-3 py-2">
           <p className="text-[10px] uppercase tracking-wider text-neutral-500">Mitigado / min</p>
           <p className="font-mono font-black text-emerald-400">
             {damageMitigatedPerMin !== null
@@ -1533,7 +1533,7 @@ const filteredMatches = useMemo(() => {
 
   if (!accountId) {
     return (
-      <div className="rounded-[6px] border border-neutral-800 bg-[#0a0d0c] p-5 text-xs text-neutral-400">
+      <div className="rounded-[6px] border border-neutral-800 bg-[#0d0d0d] p-5 text-xs text-neutral-400">
         Steam ID inválido. Informe seu SteamID64 (ex.: 76561198...) ou Account ID nas configurações.
       </div>
     );
@@ -1545,7 +1545,7 @@ const filteredMatches = useMemo(() => {
     <>
       {/* Heatmap 12 semanas */}
       <section
-        className="rounded-[6px] border bg-[#0a0d0c]/95 p-4 space-y-2.5 shadow-xl"
+        className="rounded-[6px] border bg-[#0d0d0d]/95 p-4 space-y-2.5 shadow-xl"
         style={{ borderColor: `color-mix(in srgb, ${heroColor} 22%, #262626)` }}
       >
         <div className="flex items-center justify-between">
@@ -1559,7 +1559,7 @@ const filteredMatches = useMemo(() => {
             {activityGrid.total84Days} jogos
           </span>
         </div>
-        <div className="rounded-[4px] border border-neutral-800 bg-[#070908] p-2.5 flex items-center justify-between gap-1 overflow-x-auto">
+        <div className="rounded-[4px] border border-neutral-800 bg-[#0a0a0a] p-2.5 flex items-center justify-between gap-1 overflow-x-auto">
           {activityGrid.weeks.map((week, wi) => (
             <div key={wi} className="flex flex-col gap-1">
               {week.map((day) => {
@@ -1585,7 +1585,7 @@ const filteredMatches = useMemo(() => {
 
       {/* Aliados Frequentes */}
       <section
-        className="rounded-[6px] border bg-[#0a0d0c]/95 p-4 space-y-2.5 shadow-xl"
+        className="rounded-[6px] border bg-[#0d0d0d]/95 p-4 space-y-2.5 shadow-xl"
         style={{ borderColor: `color-mix(in srgb, ${heroColor} 22%, #262626)` }}
       >
         <h3
@@ -1595,7 +1595,7 @@ const filteredMatches = useMemo(() => {
           Com Quem Mais Jogou
         </h3>
         {topMates.length === 0 ? (
-          <p className="rounded-[4px] border border-neutral-800 bg-[#070908] p-3 text-xs text-neutral-500">
+          <p className="rounded-[4px] border border-neutral-800 bg-[#0a0a0a] p-3 text-xs text-neutral-500">
             Nenhum aliado frequente registrado ainda.
           </p>
         ) : (
@@ -1609,7 +1609,7 @@ const filteredMatches = useMemo(() => {
                 <Link
                   key={mate.mate_id}
                   href={`/player/${mate.mate_id}`}
-                  className="flex items-center justify-between gap-2.5 rounded-[4px] border border-neutral-800 bg-[#070908] px-3 py-2 text-xs hover:border-amber-500/60 transition-colors"
+                  className="flex items-center justify-between gap-2.5 rounded-[4px] border border-neutral-800 bg-[#0a0a0a] px-3 py-2 text-xs hover:border-amber-500/60 transition-colors"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     {steam?.avatar ? (
@@ -1644,7 +1644,7 @@ const filteredMatches = useMemo(() => {
 
   const worstEnemiesPanel = (
     <section
-      className="rounded-[6px] border bg-[#0a0d0c]/95 p-4 space-y-2.5 shadow-xl"
+      className="rounded-[6px] border bg-[#0d0d0d]/95 p-4 space-y-2.5 shadow-xl"
       style={{ borderColor: `color-mix(in srgb, ${heroColor} 22%, #262626)` }}
     >
       <h3
@@ -1654,7 +1654,7 @@ const filteredMatches = useMemo(() => {
         Piores Inimigos
       </h3>
       {worstEnemies.length === 0 ? (
-        <p className="rounded-[4px] border border-neutral-800 bg-[#070908] p-3 text-xs text-neutral-500">
+        <p className="rounded-[4px] border border-neutral-800 bg-[#0a0a0a] p-3 text-xs text-neutral-500">
           Ainda não há confrontos repetidos suficientes.
         </p>
       ) : (
@@ -1668,7 +1668,7 @@ const filteredMatches = useMemo(() => {
               <Link
                 key={enemy.enemy_id}
                 href={`/player/${enemy.enemy_id}`}
-                className="flex items-center justify-between gap-2.5 rounded-[4px] border border-neutral-800 bg-[#070908] px-3 py-2 text-xs hover:border-rose-500/60 transition-colors"
+                className="flex items-center justify-between gap-2.5 rounded-[4px] border border-neutral-800 bg-[#0a0a0a] px-3 py-2 text-xs hover:border-rose-500/60 transition-colors"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   {steam?.avatar ? (
@@ -1713,7 +1713,7 @@ const filteredMatches = useMemo(() => {
     <div className="space-y-4">
       {/* 1. BARRA SUPERIOR DE MODOS + REGIÃO + BADGES */}
       <div
-        className="rounded-[6px] border bg-[#0a0d0c]/95 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xl"
+        className="rounded-[6px] border bg-[#0d0d0d]/95 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xl"
         style={{ borderColor: `color-mix(in srgb, ${heroColor} 25%, #262626)` }}
       >
         <div className="flex flex-wrap items-center gap-1.5">
@@ -1736,7 +1736,7 @@ const filteredMatches = useMemo(() => {
               className={`flex items-center gap-2 rounded-[4px] px-3 py-1.5 font-deadlock text-[11px] font-black uppercase tracking-wider transition-colors cursor-pointer ${
                 modeFilter === tab.id
                   ? ""
-                  : "border border-neutral-800 bg-[#070908] text-neutral-400 hover:border-neutral-700 hover:text-white"
+                  : "border border-neutral-800 bg-[#0a0a0a] text-neutral-400 hover:border-neutral-700 hover:text-white"
               }`}
               style={
                 modeFilter === tab.id
@@ -1758,7 +1758,7 @@ const filteredMatches = useMemo(() => {
 
         <div className="flex flex-wrap items-center gap-2">
           {regionInfo?.region && (
-            <span className="rounded-[4px] border border-neutral-800 bg-[#070908] px-2.5 py-1 font-mono text-[11px] text-neutral-300">
+            <span className="rounded-[4px] border border-neutral-800 bg-[#0a0a0a] px-2.5 py-1 font-mono text-[11px] text-neutral-300">
               {formatRegionLabel(regionInfo.region)}
               {regionInfo.history?.[0]?.datacenter ? ` • ${regionInfo.history[0].datacenter}` : ""}
             </span>
@@ -1783,7 +1783,7 @@ const filteredMatches = useMemo(() => {
           ))}
         </div>
       ) : failed ? (
-        <div className="rounded-[6px] border border-rose-900/50 bg-[#0a0d0c] p-5 text-xs text-rose-400">
+        <div className="rounded-[6px] border border-rose-900/50 bg-[#0d0d0d] p-5 text-xs text-rose-400">
           Não foi possível carregar os dados da Deadlock API agora.
         </div>
       ) : (
@@ -1791,7 +1791,7 @@ const filteredMatches = useMemo(() => {
           {/* 2. FAIXA SUPERIOR DE VISÃO GERAL (PATENTE + WIN RATE + MÉTRICAS DE COMBATE) */}
           <div className="grid grid-cols-1 xl:grid-cols-[320px_minmax(0,1fr)] gap-4">
             {/* Bloco Patente Atual */}
-            <section className="rounded-[6px] border border-neutral-800/90 bg-[#0a0d0c]/95 p-4 flex items-center justify-between gap-3 shadow-xl">
+            <section className="rounded-[6px] border border-neutral-800/90 bg-[#0d0d0d]/95 p-4 flex items-center justify-between gap-3 shadow-xl">
               <div className="flex items-center gap-3.5 min-w-0">
                 {currentRankBadge?.icon ? (
                   <img
@@ -1846,7 +1846,7 @@ const filteredMatches = useMemo(() => {
             </section>
 
             {/* Bloco Win Rate + Combate */}
-            <section className="rounded-[6px] border border-neutral-800/90 bg-[#0a0d0c]/95 p-4 space-y-3 shadow-xl">
+            <section className="rounded-[6px] border border-neutral-800/90 bg-[#0d0d0d]/95 p-4 space-y-3 shadow-xl">
               {!summary ? (
                 <div className="flex h-full items-center justify-center py-4 text-xs text-neutral-400">
                   {statsLoading
@@ -1896,19 +1896,19 @@ const filteredMatches = useMemo(() => {
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
-                    <div className="rounded-[4px] border border-neutral-800 bg-[#070908] px-2.5 py-2">
+                    <div className="rounded-[4px] border border-neutral-800 bg-[#0a0a0a] px-2.5 py-2">
                       <p className="text-[10px] font-bold uppercase text-neutral-500">KDA Médio</p>
                       <p className="font-mono text-sm font-black text-[#f4efe6]">{summary.kda.toFixed(2)}</p>
                       <p className="truncate font-mono text-[9px] text-neutral-500">{summary.avgKdaTuple}</p>
                     </div>
-                    <div className="rounded-[4px] border border-neutral-800 bg-[#070908] px-2.5 py-2">
+                    <div className="rounded-[4px] border border-neutral-800 bg-[#0a0a0a] px-2.5 py-2">
                       <p className="text-[10px] font-bold uppercase text-neutral-500">Almas/min</p>
                       <p className="font-mono text-sm font-black text-[#5ce1b6]">
                         {Math.round(summary.soulsPerMin).toLocaleString("pt-BR")}
                       </p>
                       <p className="text-[9px] text-neutral-500">Patrimônio</p>
                     </div>
-                    <div className="rounded-[4px] border border-neutral-800 bg-[#070908] px-2.5 py-2">
+                    <div className="rounded-[4px] border border-neutral-800 bg-[#0a0a0a] px-2.5 py-2">
                       <p className="text-[10px] font-bold uppercase text-neutral-500">Dano/min</p>
                       <p className="font-mono text-sm font-black text-amber-400">
                         {summary.damagePerMin !== null
@@ -1917,7 +1917,7 @@ const filteredMatches = useMemo(() => {
                       </p>
                       <p className="text-[9px] text-neutral-500">Heróis</p>
                     </div>
-                    <div className="rounded-[4px] border border-neutral-800 bg-[#070908] px-2.5 py-2">
+                    <div className="rounded-[4px] border border-neutral-800 bg-[#0a0a0a] px-2.5 py-2">
                       <p className="text-[10px] font-bold uppercase text-neutral-500">Obj/min</p>
                       <p className="font-mono text-sm font-black text-orange-400">
                         {summary.objDamagePerMin !== null
@@ -1926,28 +1926,28 @@ const filteredMatches = useMemo(() => {
                       </p>
                       <p className="text-[9px] text-neutral-500">Torres/Patrono</p>
                     </div>
-                    <div className="rounded-[4px] border border-neutral-800 bg-[#070908] px-2.5 py-2">
+                    <div className="rounded-[4px] border border-neutral-800 bg-[#0a0a0a] px-2.5 py-2">
                       <p className="text-[10px] font-bold uppercase text-neutral-500">Precisão</p>
                       <p className="font-mono text-sm font-black text-sky-400">
                         {summary.accuracy !== null ? `${summary.accuracy.toFixed(1)}%` : "—"}
                       </p>
                       <p className="text-[9px] text-neutral-500">Disparos</p>
                     </div>
-                    <div className="rounded-[4px] border border-neutral-800 bg-[#070908] px-2.5 py-2">
+                    <div className="rounded-[4px] border border-neutral-800 bg-[#0a0a0a] px-2.5 py-2">
                       <p className="text-[10px] font-bold uppercase text-neutral-500">Crítico / HS</p>
                       <p className="font-mono text-sm font-black text-rose-400">
                         {summary.headshotRate !== null ? `${summary.headshotRate.toFixed(1)}%` : "—"}
                       </p>
                       <p className="text-[9px] text-neutral-500">Na cabeça</p>
                     </div>
-                    <div className="rounded-[4px] border border-neutral-800 bg-[#070908] px-2.5 py-2">
+                    <div className="rounded-[4px] border border-neutral-800 bg-[#0a0a0a] px-2.5 py-2">
                       <p className="text-[10px] font-bold uppercase text-neutral-500">Last Hits</p>
                       <p className="font-mono text-sm font-black text-[#f4efe6]">
                         {summary.lastHitsPerMin.toFixed(1)}/m
                       </p>
                       <p className="text-[9px] text-neutral-500">Tropas</p>
                     </div>
-                    <div className="rounded-[4px] border border-neutral-800 bg-[#070908] px-2.5 py-2">
+                    <div className="rounded-[4px] border border-neutral-800 bg-[#0a0a0a] px-2.5 py-2">
                       <p className="text-[10px] font-bold uppercase text-neutral-500">Denies</p>
                       <p className="font-mono text-sm font-black text-[#f4efe6]">
                         {summary.deniesPerMatch.toFixed(1)}
@@ -1973,7 +1973,7 @@ const filteredMatches = useMemo(() => {
               />
 
               <section
-                className="rounded-[6px] border bg-[#0a0d0c]/95 p-4 space-y-3 shadow-xl"
+                className="rounded-[6px] border bg-[#0d0d0d]/95 p-4 space-y-3 shadow-xl"
                 style={{ borderColor: `color-mix(in srgb, ${heroColor} 22%, #262626)` }}
               >
                 <div className="flex items-center justify-between">
@@ -2009,7 +2009,7 @@ const filteredMatches = useMemo(() => {
                         <Link
                           key={row.hero_id}
                           href={`/heroes/${row.hero_id}`}
-                          className="block rounded-[4px] border border-neutral-800 bg-[#070908] p-2.5 hover:border-amber-500/60 transition-colors space-y-1.5"
+                          className="block rounded-[4px] border border-neutral-800 bg-[#0a0a0a] p-2.5 hover:border-amber-500/60 transition-colors space-y-1.5"
                         >
                           <div className="flex items-center justify-between gap-2.5">
                             <div className="flex items-center gap-2.5 min-w-0">
@@ -2061,7 +2061,7 @@ const filteredMatches = useMemo(() => {
             {/* COLUNA CENTRAL: ÚLTIMAS 20 + HISTÓRICO DETALHADO (EXPANSÍVEL COM ITENS) */}
             <div className="space-y-4 min-w-0">
               {last20Summary && (
-                <section className="rounded-[6px] border border-neutral-800/90 bg-[#0a0d0c]/95 p-4 space-y-3 shadow-xl">
+                <section className="rounded-[6px] border border-neutral-800/90 bg-[#0d0d0d]/95 p-4 space-y-3 shadow-xl">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-4 text-xs">
                       <div>
@@ -2118,7 +2118,7 @@ const filteredMatches = useMemo(() => {
               )}
 
               <section
-                className="rounded-[6px] border bg-[#0a0d0c]/95 p-4 space-y-3 shadow-xl"
+                className="rounded-[6px] border bg-[#0d0d0d]/95 p-4 space-y-3 shadow-xl"
                 style={{ borderColor: `color-mix(in srgb, ${heroColor} 22%, #262626)` }}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-neutral-800/80 pb-3">
@@ -2142,7 +2142,7 @@ const filteredMatches = useMemo(() => {
                         setHeroFilter(e.target.value === "all" ? "all" : Number(e.target.value));
                         setVisibleMatchesCount(12);
                       }}
-                      className="rounded-[4px] border border-neutral-800 bg-[#070908] px-2.5 py-1 text-xs text-neutral-200 focus:border-amber-500 focus:outline-none"
+                      className="rounded-[4px] border border-neutral-800 bg-[#0a0a0a] px-2.5 py-1 text-xs text-neutral-200 focus:border-amber-500 focus:outline-none"
                     >
                       <option value="all">Todos os heróis</option>
                       {playedHeroIdsInMode.map((hid) => (
@@ -2152,7 +2152,7 @@ const filteredMatches = useMemo(() => {
                       ))}
                     </select>
 
-                    <div className="flex items-center rounded-[4px] border border-neutral-800 bg-[#070908] p-0.5">
+                    <div className="flex items-center rounded-[4px] border border-neutral-800 bg-[#0a0a0a] p-0.5">
                       {(
                         [
                           { id: "all", label: "Todas" },
@@ -2186,7 +2186,7 @@ const filteredMatches = useMemo(() => {
                 </div>
 
                 {filteredMatches.length === 0 ? (
-                  <p className="rounded-[4px] border border-neutral-800 bg-[#070908] p-6 text-center text-xs text-neutral-500">
+                  <p className="rounded-[4px] border border-neutral-800 bg-[#0a0a0a] p-6 text-center text-xs text-neutral-500">
                     Nenhuma partida encontrada com os filtros selecionados.
                   </p>
                 ) : (
@@ -2457,7 +2457,7 @@ const filteredMatches = useMemo(() => {
                                   </div>
 
                                   {/* Popover comparativo ao elo ao passar o mouse */}
-                                  <div className="pointer-events-none invisible opacity-0 group-hover/mvp:visible group-hover/mvp:opacity-100 transition-opacity duration-150 absolute left-0 top-full z-50 mt-2 w-80 rounded-[6px] border border-neutral-700/90 bg-[#0d1110]/98 p-3.5 shadow-[0_18px_45px_rgba(0,0,0,0.95)]">
+                                  <div className="pointer-events-none invisible opacity-0 group-hover/mvp:visible group-hover/mvp:opacity-100 transition-opacity duration-150 absolute left-0 top-full z-50 mt-2 w-80 rounded-[6px] border border-neutral-700/90 bg-[#111111]/98 p-3.5 shadow-[0_18px_45px_rgba(0,0,0,0.95)]">
                                     <div className="flex items-start justify-between gap-2 border-b border-neutral-800 pb-2.5">
                                       <div>
                                         <p
@@ -2626,7 +2626,7 @@ const filteredMatches = useMemo(() => {
                             ].filter((t) => t.list.length > 0);
 
                             return (
-                              <div className="border-t border-neutral-800/90 bg-[#070908]/95 p-3.5 sm:p-4 space-y-4">
+                              <div className="border-t border-neutral-800/90 bg-[#0a0a0a]/95 p-3.5 sm:p-4 space-y-4">
                                 {/* Resumo detalhado do jogador na partida */}
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                   <span className="font-deadlock text-[11px] font-black uppercase tracking-wider text-neutral-300">
@@ -2638,38 +2638,38 @@ const filteredMatches = useMemo(() => {
                                 </div>
 
                                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
-                                  <div className="rounded-[4px] border border-neutral-800/80 bg-[#0b0e0d] px-2.5 py-2">
+                                  <div className="rounded-[4px] border border-neutral-800/80 bg-[#0d0d0d] px-2.5 py-2">
                                     <p className="text-[10px] uppercase text-neutral-500">Dano Heróis</p>
                                     <p className="font-mono font-black text-amber-400">
                                       {detailInfo.heroDmg.toLocaleString("pt-BR")}
                                     </p>
                                   </div>
-                                  <div className="rounded-[4px] border border-neutral-800/80 bg-[#0b0e0d] px-2.5 py-2">
+                                  <div className="rounded-[4px] border border-neutral-800/80 bg-[#0d0d0d] px-2.5 py-2">
                                     <p className="text-[10px] uppercase text-neutral-500">Dano Objetivos</p>
                                     <p className="font-mono font-black text-orange-400">
                                       {detailInfo.objDmg.toLocaleString("pt-BR")}
                                     </p>
                                   </div>
-                                  <div className="rounded-[4px] border border-neutral-800/80 bg-[#0b0e0d] px-2.5 py-2">
+                                  <div className="rounded-[4px] border border-neutral-800/80 bg-[#0d0d0d] px-2.5 py-2">
                                     <p className="text-[10px] uppercase text-neutral-500">Cura Total</p>
                                     <p className="font-mono font-black text-emerald-400">
                                       {totalHeal.toLocaleString("pt-BR")}
                                     </p>
                                   </div>
-                                  <div className="rounded-[4px] border border-neutral-800/80 bg-[#0b0e0d] px-2.5 py-2">
+                                  <div className="rounded-[4px] border border-neutral-800/80 bg-[#0d0d0d] px-2.5 py-2">
                                     <p className="text-[10px] uppercase text-neutral-500">Recebido / Mitig.</p>
                                     <p className="font-mono font-black text-sky-300">
                                       {(detailInfo.dmgTaken / 1000).toFixed(1)}k / {(detailInfo.mitigated / 1000).toFixed(1)}k
                                     </p>
                                   </div>
-                                  <div className="rounded-[4px] border border-neutral-800/80 bg-[#0b0e0d] px-2.5 py-2">
+                                  <div className="rounded-[4px] border border-neutral-800/80 bg-[#0d0d0d] px-2.5 py-2">
                                     <p className="text-[10px] uppercase text-neutral-500">Precisão / Crítico</p>
                                     <p className="font-mono font-black text-rose-400">
                                       {detailInfo.accuracyPct !== null ? `${detailInfo.accuracyPct.toFixed(1)}%` : "—"} •{" "}
                                       {critPctMatch !== null ? `${critPctMatch.toFixed(1)}%` : "—"}
                                     </p>
                                   </div>
-                                  <div className="rounded-[4px] border border-neutral-800/80 bg-[#0b0e0d] px-2.5 py-2">
+                                  <div className="rounded-[4px] border border-neutral-800/80 bg-[#0d0d0d] px-2.5 py-2">
                                     <p className="text-[10px] uppercase text-neutral-500">Abates (Arma/Hab/HS)</p>
                                     <p className="font-mono font-black text-neutral-200">
                                       {lastSt?.bullet_kills ?? 0} / {lastSt?.ability_kills ?? 0} / {lastSt?.headshot_kills ?? 0}
@@ -2716,7 +2716,7 @@ const filteredMatches = useMemo(() => {
                                               className={`grid grid-cols-[minmax(140px,1.2fr)_80px_68px_72px_auto] items-center gap-2 rounded-[4px] border px-2.5 py-1.5 text-[11px] ${
                                                 isSelf
                                                   ? "bg-white/[0.04]"
-                                                  : "border-neutral-800/70 bg-[#0b0e0d]/90"
+                                                  : "border-neutral-800/70 bg-[#0d0d0d]/90"
                                               }`}
                                               style={isSelf ? { borderColor: heroColor } : undefined}
                                             >
@@ -2811,7 +2811,7 @@ const filteredMatches = useMemo(() => {
                       <button
                         type="button"
                         onClick={() => setVisibleMatchesCount((prev) => prev + 12)}
-                        className="w-full rounded-[4px] border bg-[#070908] py-2 font-deadlock text-xs font-black uppercase tracking-wider transition-opacity hover:opacity-85 cursor-pointer"
+                        className="w-full rounded-[4px] border bg-[#0a0a0a] py-2 font-deadlock text-xs font-black uppercase tracking-wider transition-opacity hover:opacity-85 cursor-pointer"
                         style={{
                           borderColor: `color-mix(in srgb, ${heroColor} 35%, #262626)`,
                           color: heroColor,

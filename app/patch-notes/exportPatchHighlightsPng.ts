@@ -292,7 +292,7 @@ export async function exportPatchHighlightsToPng(
   ctx.scale(scale, scale);
 
   // Background principal
-  ctx.fillStyle = "#070807";
+  ctx.fillStyle = "#070707";
   ctx.fillRect(0, 0, WIDTH, totalHeight);
 
   // Adiciona o grid de pontos no fundo todo
@@ -332,7 +332,7 @@ export async function exportPatchHighlightsToPng(
     ctx.save();
     // Card da Banda
     drawRoundedRect(ctx, boardX, cursorY, boardW, bandH, 4);
-    ctx.fillStyle = "#0a0c0b";
+    ctx.fillStyle = "#0c0c0c";
     ctx.fill();
     ctx.strokeStyle = "rgba(255,255,255,0.08)";
     ctx.lineWidth = 1;
@@ -400,7 +400,7 @@ export async function exportPatchHighlightsToPng(
         ctx.save();
         // Card do herói
         drawRoundedRect(ctx, x, y, CHIP_SIZE, CHIP_SIZE, 4);
-        ctx.fillStyle = "#121614";
+        ctx.fillStyle = "#151515";
         ctx.fill();
         ctx.strokeStyle = `rgba(${heroRgb}, 0.5)`;
         ctx.lineWidth = 2;
@@ -455,7 +455,7 @@ export async function exportPatchHighlightsToPng(
 
         ctx.save();
         drawRoundedRect(ctx, x, y, CHIP_SIZE, CHIP_SIZE, 4);
-        ctx.fillStyle = "#121614";
+        ctx.fillStyle = "#151515";
         ctx.fill();
         ctx.strokeStyle = slotColor;
         ctx.lineWidth = 2;

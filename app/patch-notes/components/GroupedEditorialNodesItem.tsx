@@ -116,7 +116,7 @@ export function GroupedEditorialNodesItem({
                         <div 
                           key={`${node.id}-${idx}`} 
                           id={node.id} 
-                          className="scroll-mt-[calc(var(--skyline-h,200px)+2rem)] pt-10 first:pt-4 pb-2"
+                          className="scroll-mt-[calc(var(--skyline-h,200px)+var(--topbar-h)+2rem)] pt-10 first:pt-4 pb-2"
                         >
                           <SectionTitle title={translatedTitle} />
                         </div>
@@ -151,7 +151,7 @@ export function GroupedEditorialNodesItem({
                       return (
                         <div
                           key={`img-${idx}`}
-                          className="rounded-[5px] border border-neutral-800/90 bg-[#0a0d0c] p-4 flex justify-center"
+                          className="rounded-[5px] border border-neutral-800/90 bg-[#0d0d0d] p-4 flex justify-center"
                         >
                           {node.href ? (
                             <a
@@ -205,7 +205,7 @@ export function GroupedEditorialNodesItem({
                             : (hero.portrait ?? hero.image);
                       const cardBorder = {
                         borderColor: rgb
-                          ? `color-mix(in srgb, ${heroColor} 45%, #1b2621)`
+                          ? `color-mix(in srgb, ${heroColor} 45%, #222222)`
                           : "rgba(255, 255, 255, 0.16)",
                         backgroundColor: `color-mix(in srgb, ${heroColor} 9%, #070707)`,
                       };
@@ -218,7 +218,7 @@ export function GroupedEditorialNodesItem({
                           key={`hero-${hero.id}-${idx}`}
                           id={heroTargetId}
                           style={cardBorder}
-                          className="dl-noise dl-halftone scroll-mt-6 relative overflow-hidden rounded-[3px_8px_3px_6px] border-2 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)]"
+                          className="dl-noise dl-halftone scroll-mt-[calc(var(--topbar-h)+1.5rem)] relative overflow-hidden rounded-[3px_8px_3px_6px] border-2 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)]"
                         >
                           {isHighlighted && (
                             <span
@@ -247,7 +247,7 @@ export function GroupedEditorialNodesItem({
                                 ? `color-mix(in srgb, ${heroColor} 30%, rgba(255,255,255,0.08))`
                                 : "rgba(255, 255, 255, 0.12)",
                               background: rgb
-                                ? `linear-gradient(135deg, color-mix(in srgb, ${heroColor} 14%, #0c1110), #080a0a 75%)`
+                                ? `linear-gradient(135deg, color-mix(in srgb, ${heroColor} 14%, #111111), #0a0a0a 75%)`
                                 : "linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(0,0,0,0.6) 100%)",
                             }}
                           >
@@ -354,7 +354,7 @@ export function GroupedEditorialNodesItem({
                                     className="font-deadlock text-2xl sm:text-3xl font-black uppercase tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] transition-opacity hover:opacity-85"
                                     style={{ color: heroColor }}
                                   >
-                                    {hero.name}
+                                    {renderHighlightedText(hero.name, highlight)}
                                   </Link>
                                   {(patchHighlights.heroWikiKinds.get(hero.id) ?? []).map((kind) => {
                                     const meta = WIKI_BADGE_META[kind];
@@ -395,8 +395,8 @@ export function GroupedEditorialNodesItem({
                                   borderLeftWidth: "3px",
                                   borderLeftColor: heroColor,
                                   background: rgb
-                                    ? `linear-gradient(135deg, color-mix(in srgb, ${heroColor} 10%, #0d1110), #070908 65%)`
-                                    : "linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(5,7,6,0.8) 100%)",
+                                    ? `linear-gradient(135deg, color-mix(in srgb, ${heroColor} 10%, #111111), #0a0a0a 65%)`
+                                    : "linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(7,7,7,0.8) 100%)",
                                 }}
                               >
                                 <div className="mb-3.5 flex items-center justify-between gap-3 border-b border-white/[0.08] pb-2.5">
@@ -407,7 +407,7 @@ export function GroupedEditorialNodesItem({
                                       style={{ backgroundColor: heroColor, color: heroColor }}
                                     />
                                     <h4 className="font-deadlock text-xs sm:text-sm font-black uppercase tracking-widest text-[#f7e9d5]">
-                                      Status Base &amp; Geral
+                                      {renderHighlightedText("Status Base & Geral", highlight)}
                                     </h4>
                                   </div>
                                   <span className="font-deadlock text-[10px] font-black tracking-wider uppercase text-neutral-300 bg-black/70 border border-white/12 px-2 py-0.5 rounded-[3px] shadow-inner">
@@ -465,8 +465,8 @@ export function GroupedEditorialNodesItem({
                                     borderLeftWidth: "3px",
                                     borderLeftColor: heroColor,
                                     background: rgb
-                                      ? `linear-gradient(135deg, color-mix(in srgb, ${heroColor} 10%, #0d1110), #070908 65%)`
-                                      : "linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(5,7,6,0.8) 100%)",
+                                      ? `linear-gradient(135deg, color-mix(in srgb, ${heroColor} 10%, #111111), #0a0a0a 65%)`
+                                      : "linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(7,7,7,0.8) 100%)",
                                   }}
                                 >
                                   <div className="mb-3.5 flex items-center justify-between gap-3 border-b border-white/[0.08] pb-2.5">
@@ -498,7 +498,7 @@ export function GroupedEditorialNodesItem({
                                       )}
                                       <div className="min-w-0">
                                         <h4 className="truncate font-deadlock text-base sm:text-lg font-black tracking-wide text-[#f7e9d5] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] transition-colors group-hover/ab-tip:text-white">
-                                          {abTitle}
+                                          {renderHighlightedText(abTitle, highlight)}
                                         </h4>
                                       </div>
                                     </button>
@@ -562,10 +562,10 @@ export function GroupedEditorialNodesItem({
                           key={`item-${item.className}-${idx}`}
                           id={itemTargetId}
                           style={{
-                            borderColor: `color-mix(in srgb, ${itemColor} 45%, #1b2621)`,
+                            borderColor: `color-mix(in srgb, ${itemColor} 45%, #222222)`,
                             backgroundColor: `color-mix(in srgb, ${itemColor} 8%, #070707)`,
                           }}
-                          className={`dl-noise dl-halftone scroll-mt-6 relative overflow-hidden rounded-[3px_8px_3px_6px] border-2 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)] ${
+                          className={`dl-noise dl-halftone scroll-mt-[calc(var(--topbar-h)+1.5rem)] relative overflow-hidden rounded-[3px_8px_3px_6px] border-2 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)] ${
                             group.isGrid ? "flex flex-col h-full" : ""
                           }`}
                         >
@@ -592,7 +592,7 @@ export function GroupedEditorialNodesItem({
                             className="relative flex min-h-[100px] flex-wrap items-center justify-between gap-4 overflow-hidden border-b px-5 py-4"
                             style={{
                               borderBottomColor: `color-mix(in srgb, ${itemColor} 30%, rgba(255,255,255,0.08))`,
-                              background: `linear-gradient(135deg, color-mix(in srgb, ${itemColor} 14%, #0c1110), #080a0a 75%)`,
+                              background: `linear-gradient(135deg, color-mix(in srgb, ${itemColor} 14%, #111111), #0a0a0a 75%)`,
                             }}
                           >
                             {/* Luz de topo e brilho sutil */}
@@ -638,7 +638,7 @@ export function GroupedEditorialNodesItem({
                                     className="font-deadlock text-2xl sm:text-3xl font-black uppercase tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] transition-opacity hover:opacity-85"
                                     style={{ color: itemColor }}
                                   >
-                                    {itemTitle}
+                                    {renderHighlightedText(itemTitle, highlight)}
                                   </Link>
                                   {(() => {
                                     const info = patchHighlights.itemBandByClass.get(item.className);
@@ -759,11 +759,11 @@ export function GroupedEditorialNodesItem({
                     return (
                       <div
                         key={`bp-${idx}`}
-                        className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_8px_3px_6px] border border-white/10 border-l-[3px] border-l-amber-500/80 bg-gradient-to-b from-[#0e1316] via-[#0a0d0e] to-[#070707] px-5 py-4 sm:px-6 sm:py-4.5 shadow-[inset_0_0_32px_rgba(0,0,0,0.6),6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[inset_0_0_32px_rgba(0,0,0,0.6),12px_12px_0_rgba(0,0,0,0.25)]"
+                        className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_8px_3px_6px] border-2 border-white/12 bg-gradient-to-b from-[#0e1316] via-[#0a0d0e] to-[#070707] px-5 py-4 sm:px-6 sm:py-4.5 shadow-[inset_0_0_32px_rgba(0,0,0,0.6),6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[inset_0_0_32px_rgba(0,0,0,0.6),12px_12px_0_rgba(0,0,0,0.25)]"
                       >
                         <div
                           aria-hidden
-                          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-amber-500/65 via-white/15 to-transparent"
+                          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-amber-500/75 via-white/20 to-transparent"
                         />
                         <ul className="relative space-y-1">
                           {node.entries.map((entry, eIdx) => {

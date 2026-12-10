@@ -182,7 +182,7 @@ export default async function PatchesPage({
                 href={note.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 p-3.5 transition-colors hover:border-amber-500/50 space-y-1.5"
+                className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0d0d0d]/92 p-3.5 transition-colors hover:border-amber-500/50 space-y-1.5"
               >
                 <p className="font-mono text-[10px] text-neutral-400">
                   {new Date(note.pub_date).toLocaleDateString("pt-BR")}

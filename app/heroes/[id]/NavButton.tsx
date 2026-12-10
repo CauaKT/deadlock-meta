@@ -22,13 +22,13 @@ export default function NavButton({
       <span className="flex" style={{ filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.65))" }}>
         <span
           className="flex p-0.5"
-          style={{ clipPath: clip, backgroundColor: `color-mix(in srgb, ${tagBg} 45%, #1b2621)` }}
+          style={{ clipPath: clip, backgroundColor: `color-mix(in srgb, ${tagBg} 45%, #222222)` }}
         >
           <span
             className={`dl-noise dl-halftone relative flex items-center gap-2.5 overflow-hidden py-2.5 font-deadlock text-xs font-black uppercase tracking-wider ${flip ? "pl-7 pr-5" : "pl-5 pr-7"} ${icon === "grid" ? "flex-row-reverse" : ""}`}
             style={{
               clipPath: clip,
-              background: `linear-gradient(135deg, color-mix(in srgb, ${tagBg} 30%, #0e1512), #0e1512 75%)`,
+              background: `linear-gradient(135deg, color-mix(in srgb, ${tagBg} 30%, #111111), #111111 75%)`,
               boxShadow: "inset 0 0 14px rgba(0,0,0,0.5)",
               color: "#f4efe6",
             }}

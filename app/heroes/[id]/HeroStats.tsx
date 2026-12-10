@@ -217,17 +217,17 @@ function Icon({
 const THEMES = {
   weapon: {
     border: "rgba(236, 152, 26, 0.4)",
-    bg: "linear-gradient(135deg, rgba(236, 152, 26, 0.16), #0e1512 68%)",
+    bg: "linear-gradient(135deg, rgba(236, 152, 26, 0.16), #111111 68%)",
     color: "#e2a23f",
   },
   vitality: {
     border: "rgba(124, 187, 30, 0.4)",
-    bg: "linear-gradient(135deg, rgba(124, 187, 30, 0.15), #0e1512 68%)",
+    bg: "linear-gradient(135deg, rgba(124, 187, 30, 0.15), #111111 68%)",
     color: "#8fc43a",
   },
   spirit: {
     border: "rgba(206, 145, 255, 0.4)",
-    bg: "linear-gradient(135deg, rgba(206, 145, 255, 0.15), #0e1512 68%)",
+    bg: "linear-gradient(135deg, rgba(206, 145, 255, 0.15), #111111 68%)",
     color: "#c79af0",
   },
 } as const;
@@ -298,7 +298,7 @@ function Panel({
   const t = THEMES[theme];
     if (slant) {
     return (
-      <SlantFrame shape={slant} border={t.border} background={`${t.bg}, #0e1512`} className={className}>
+      <SlantFrame shape={slant} border={t.border} background={`${t.bg}, #111111`} className={className}>
         {children}
       </SlantFrame>
     );
@@ -399,8 +399,8 @@ export default function HeroStats({
     <div className="space-y-4">
       <SlantFrame
         shape="narrowTop"
-        border={`color-mix(in srgb, ${accent} 45%, #1b2621)`}
-        background={`linear-gradient(135deg, color-mix(in srgb, ${accent} 30%, #0e1512), #0e1512 75%)`}
+        border={`color-mix(in srgb, ${accent} 45%, #222222)`}
+        background={`linear-gradient(135deg, color-mix(in srgb, ${accent} 30%, #111111), #111111 75%)`}
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2">

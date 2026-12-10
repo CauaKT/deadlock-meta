@@ -538,7 +538,7 @@ export default function TierListDetail({ id, heroes }: { id: string; heroes: Mak
           Esta tier list não possui categorias visíveis.
         </div>
       ) : (
-        <div className="divide-y divide-neutral-800/90 rounded-2xl border border-neutral-800/90 bg-[#0a0d0c]/95 shadow-2xl">
+        <div className="divide-y divide-neutral-800/90 rounded-2xl border border-neutral-800/90 bg-[#0d0d0d]/95 shadow-2xl">
           {item.tiers.map((t, idx) => {
             const tierHeroes = heroesOf(t.heroes);
             const isFirst = idx === 0;
@@ -557,7 +557,7 @@ export default function TierListDetail({ id, heroes }: { id: string; heroes: Mak
                   </span>
                 </div>
                 <div
-                  className={`flex flex-1 flex-wrap content-center items-center gap-2 bg-[#070908]/90 p-2.5 sm:gap-2.5 sm:p-3 ${
+                  className={`flex flex-1 flex-wrap content-center items-center gap-2 bg-[#0a0a0a]/90 p-2.5 sm:gap-2.5 sm:p-3 ${
                     isFirst ? "rounded-tr-[15px]" : ""
                   } ${isLast ? "rounded-br-[15px]" : ""}`}
                 >
@@ -599,7 +599,7 @@ export default function TierListDetail({ id, heroes }: { id: string; heroes: Mak
 
       <section
         aria-label="Comentários"
-        className="space-y-4 rounded-2xl border border-neutral-800/90 bg-[#0a0d0c]/95 p-5 shadow-2xl sm:p-6"
+        className="space-y-4 rounded-2xl border border-neutral-800/90 bg-[#0d0d0d]/95 p-5 shadow-2xl sm:p-6"
       >
         <div className="flex items-center justify-between gap-3 border-b border-neutral-800/80 pb-3.5">
           <div className="flex items-center gap-2.5">

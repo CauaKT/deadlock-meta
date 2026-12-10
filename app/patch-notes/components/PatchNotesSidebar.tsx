@@ -5,7 +5,7 @@ import type { Dispatch, SetStateAction } from "react";
 import DeadlockLoadingLogo from "@/components/ui/DeadlockLoadingLogo";
 import type { SteamPatchNote } from "@/lib/deadlock";
 import type { PatchNoteTranslationResponse } from "@/lib/backend/types";
-import { cleanPatchTitle, formatShortDate } from "../patchText";
+import { cleanPatchTitle, formatShortDate, translatePatchTitle } from "../patchText";
 import type { CategoryFilter, LanguageMode } from "../patchShared";
 
 interface Props {
@@ -19,6 +19,7 @@ interface Props {
   latestId: string;
   lang: LanguageMode;
   translationsByGid: Record<string, PatchNoteTranslationResponse>;
+  titleTranslationsByGid?: Record<string, string>;
 }
 
 export function PatchNotesSidebar({
@@ -32,9 +33,10 @@ export function PatchNotesSidebar({
   latestId,
   lang,
   translationsByGid,
+  titleTranslationsByGid = {},
 }: Props) {
   return (
-<aside className="dl-noise dl-halftone relative z-20 rounded-[3px_8px_3px_6px] border border-white/12 bg-[#060807] p-3.5 sm:p-4 space-y-3.5 shadow-[inset_0_0_24px_rgba(0,0,0,0.5),6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[inset_0_0_24px_rgba(0,0,0,0.5),12px_12px_0_rgba(0,0,0,0.25)] lg:sticky lg:top-6">
+<aside className="dl-noise dl-halftone relative z-20 rounded-[3px_8px_3px_6px] border border-white/12 bg-[#080808] p-3.5 sm:p-4 space-y-3.5 shadow-[inset_0_0_24px_rgba(0,0,0,0.5),6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[inset_0_0_24px_rgba(0,0,0,0.5),12px_12px_0_rgba(0,0,0,0.25)] lg:sticky lg:top-[calc(var(--topbar-h)+1.5rem)]">
             <span
               aria-hidden
               className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-500/50 to-transparent"
@@ -77,7 +79,7 @@ export function PatchNotesSidebar({
             </div>
 
             {/* Filtro de Categoria Segmentado */}
-            <div className="grid grid-cols-3 gap-1 rounded-[5px] border border-white/10 bg-[#080a0a] p-1">
+            <div className="grid grid-cols-3 gap-1 rounded-[5px] border border-white/10 bg-[#0a0a0a] p-1">
               {(
                 [
                   { id: "all", label: "Todos" },
@@ -105,20 +107,29 @@ export function PatchNotesSidebar({
               <select
                 value={activeNote?.id ?? ""}
                 onChange={(e) => selectPatch(e.target.value)}
-                className="w-full rounded-[5px] border border-[#f7e9d5]/15 bg-[#070707] px-3 py-2.5 text-xs font-bold text-[#f7e9d5] outline-none focus:border-[#60cde3]/70"
+                className="w-full rounded-[5px] border border-[#f7e9d5]/15 bg-[#070707] px-3 py-2.5 text-xs font-bold text-[#f7e9d5] outline-none focus:border-[#d95b2a]/70"
               >
-                {filteredNotes.map((n) => (
-                  <option key={n.id} value={n.id}>
-                    {formatShortDate(n.publishedAt)} — {n.title}
-                  </option>
-                ))}
+                {filteredNotes.map((n) => {
+                  const rawTitle =
+                    lang === "pt"
+                      ? translationsByGid[n.id]?.titlePt ||
+                        titleTranslationsByGid[n.id] ||
+                        translatePatchTitle(n.title)
+                      : n.title;
+                  const itemTitle = cleanPatchTitle(rawTitle);
+                  return (
+                    <option key={n.id} value={n.id}>
+                      {formatShortDate(n.publishedAt)} — {itemTitle}
+                    </option>
+                  );
+                })}
               </select>
             </div>
 
             {/* Lista rolável no desktop */}
             <div className="hidden lg:block lp-scroll max-h-[calc(100svh-17rem)] overflow-y-auto space-y-1.5 pr-1.5">
               {filteredNotes.length === 0 ? (
-                <div className="rounded-[4px] border border-white/10 bg-[#080a0a] p-6 text-center">
+                <div className="rounded-[4px] border border-white/10 bg-[#0a0a0a] p-6 text-center">
                   <p className="text-xs text-neutral-500">
                     Nenhuma nota encontrada.
                   </p>
@@ -127,8 +138,13 @@ export function PatchNotesSidebar({
                 filteredNotes.map((n) => {
                   const isActive = activeNote?.id === n.id;
                   const isLatest = n.id === latestId;
-                  const itemTitle =
-                    lang === "pt" ? translationsByGid[n.id]?.titlePt || n.title : n.title;
+                  const rawTitle =
+                    lang === "pt"
+                      ? translationsByGid[n.id]?.titlePt ||
+                        titleTranslationsByGid[n.id] ||
+                        translatePatchTitle(n.title)
+                      : n.title;
+                  const itemTitle = cleanPatchTitle(rawTitle);
 
                   return (
                     <button
@@ -137,8 +153,8 @@ export function PatchNotesSidebar({
                       onClick={() => selectPatch(n.id)}
                       className={`group relative w-full text-left rounded-[3px_6px_3px_5px] border p-2.5 transition-all cursor-pointer space-y-1.5 ${
                         isActive
-                          ? "border-amber-500/60 border-l-[3px] border-l-amber-400 bg-gradient-to-r from-[#281d0c] via-[#0d1110] to-[#070908] shadow-[inset_0_0_16px_rgba(245,158,11,0.12),0_4px_16px_rgba(0,0,0,0.5)]"
-                          : "border-white/[0.08] bg-[#080b0a] hover:border-white/20 hover:bg-[#0c100f] shadow-[0_2px_8px_rgba(0,0,0,0.35)]"
+                          ? "border-amber-500/60 border-l-[3px] border-l-amber-400 bg-gradient-to-r from-[#281d0c] via-[#111111] to-[#0a0a0a] shadow-[inset_0_0_16px_rgba(245,158,11,0.12),0_4px_16px_rgba(0,0,0,0.5)]"
+                          : "border-white/[0.08] bg-[#0a0a0a] hover:border-white/20 hover:bg-[#0f0f0f] shadow-[0_2px_8px_rgba(0,0,0,0.35)]"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -168,7 +184,7 @@ export function PatchNotesSidebar({
                             : "font-semibold text-neutral-200 group-hover:text-white"
                         }`}
                       >
-                        {cleanPatchTitle(itemTitle)}
+                        {itemTitle}
                       </p>
                     </button>
                   );

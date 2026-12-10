@@ -62,7 +62,7 @@ export default function RankSelect({ ranks, selected }: Props) {
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className={`group relative flex min-w-[210px] sm:min-w-[230px] items-center justify-center rounded-[5px] border bg-[#0a0e0d] shadow-[0_4px_14px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] transition-all duration-200 outline-none cursor-pointer ${
+        className={`group relative flex min-w-[210px] sm:min-w-[230px] items-center justify-center rounded-[5px] border bg-[#0d0d0d] shadow-[0_4px_14px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] transition-all duration-200 outline-none cursor-pointer ${
           open
             ? "border-amber-500 shadow-[0_0_20px_rgba(245,158,11,0.3)] ring-1 ring-amber-500/50"
             : isPending

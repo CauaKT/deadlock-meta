@@ -333,7 +333,7 @@ function LoginForm() {
       {/* Divisor Visual */}
       <div className="relative my-5 flex items-center justify-center">
         <div className="w-full border-t border-neutral-800" />
-        <span className="absolute bg-[#0a0d0c] px-3 font-deadlock text-[10px] font-black uppercase tracking-wider text-neutral-500">
+        <span className="absolute bg-[#0d0d0d] px-3 font-deadlock text-[10px] font-black uppercase tracking-wider text-neutral-500">
           ou
         </span>
       </div>
@@ -390,7 +390,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-[calc(100svh-140px)] items-center justify-center p-4">
+    <div className="flex min-h-[calc(100svh-var(--topbar-h)-140px)] items-center justify-center p-4">
       <Suspense fallback={<div className="h-96 w-full max-w-md rounded-2xl bg-neutral-900/40 animate-pulse" />}>
         <LoginForm />
       </Suspense>

@@ -305,3 +305,5 @@ export interface PatchNoteTranslationResponse {
   impacts?: Record<string, PatchLineImpact>;
   fetchedAt: string;
 }
+
+export type PatchNoteTitlesResponse = Record<string, string>;

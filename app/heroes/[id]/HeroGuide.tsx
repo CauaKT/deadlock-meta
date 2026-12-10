@@ -116,8 +116,8 @@ export default function HeroGuide({
         )}
       <SlantFrame
       shape="narrowTop"
-      border={`color-mix(in srgb, ${accent} 45%, #1b2621)`}
-      background={`linear-gradient(135deg, color-mix(in srgb, ${accent} 30%, #0e1512), #0e1512 75%)`}
+      border={`color-mix(in srgb, ${accent} 45%, #222222)`}
+      background={`linear-gradient(135deg, color-mix(in srgb, ${accent} 30%, #111111), #111111 75%)`}
       className="space-y-5"
     >
       {(typeLabel || level > 0) && (

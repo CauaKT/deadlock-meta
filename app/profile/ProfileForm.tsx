@@ -696,7 +696,7 @@ export default function ProfileForm({
       {hasTrackerStats && (
         selectedHero ? (
           <section
-            className="dl-noise dl-halftone relative rounded-[5px] border bg-[#0a0d0c]/95 p-4 space-y-3"
+            className="dl-noise dl-halftone relative rounded-[5px] border bg-[#0d0d0d]/95 p-4 space-y-3"
             style={{ borderColor: `color-mix(in srgb, ${heroColor} 28%, #262626)` }}
           >
             <div className="flex items-center gap-3">
@@ -749,7 +749,7 @@ export default function ProfileForm({
       )}
 
       <section
-        className="dl-noise dl-halftone relative space-y-3 rounded-[5px] border bg-[#0a0d0c]/95 p-5"
+        className="dl-noise dl-halftone relative space-y-3 rounded-[5px] border bg-[#0d0d0d]/95 p-5"
         style={{ borderColor: `color-mix(in srgb, ${heroColor} 28%, #262626)` }}
       >
         <h3
@@ -781,7 +781,7 @@ export default function ProfileForm({
       </section>
 
       <section
-        className="dl-noise dl-halftone relative space-y-3 rounded-[5px] border bg-[#0a0d0c]/95 p-5"
+        className="dl-noise dl-halftone relative space-y-3 rounded-[5px] border bg-[#0d0d0d]/95 p-5"
         style={{ borderColor: `color-mix(in srgb, ${heroColor} 28%, #262626)` }}
       >
         <h3
@@ -838,7 +838,7 @@ export default function ProfileForm({
       {/* 1. HEADER CINEMÁTICO GAMER (IDÊNTICO À REFERÊNCIA)                       */}
       {/* ========================================================================= */}
       <section
-        className={`relative overflow-hidden border border-t-0 border-neutral-800/90 bg-[#0a0d0c] ${
+        className={`relative overflow-hidden border border-t-0 border-neutral-800/90 bg-[#0d0d0d] ${
           editing
             ? "rounded-none border-b-0 shadow-none"
             : "rounded-b-3xl shadow-[0_25px_60px_rgba(0,0,0,0.95)]"
@@ -863,7 +863,7 @@ export default function ProfileForm({
               className="h-full w-full object-cover object-top filter brightness-80 transition-all duration-700"
             />
           ) : (
-            <div className="h-full w-full bg-gradient-to-br from-neutral-800 via-neutral-900 to-[#0a0d0c]" />
+            <div className="h-full w-full bg-gradient-to-br from-neutral-800 via-neutral-900 to-[#0d0d0d]" />
           )}
 
           {editing && (
@@ -933,7 +933,7 @@ export default function ProfileForm({
           {!readOnly && editing && !actionsInView && (
             <div className="pointer-events-none fixed inset-x-0 top-20 z-50">
               <div className="mx-auto flex max-w-6xl justify-end px-8 sm:px-11">
-                <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-neutral-800/90 bg-[#0a0d0c]/95 p-2 shadow-[0_12px_30px_rgba(0,0,0,0.85)] backdrop-blur-md">
+                <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-neutral-800/90 bg-[#0d0d0d]/95 p-2 shadow-[0_12px_30px_rgba(0,0,0,0.85)] backdrop-blur-md">
                   {lookError && <span className="rounded bg-black/70 px-2 py-1 text-xs font-semibold text-rose-400">{lookError}</span>}
                   <button
                     type="button"
@@ -965,7 +965,7 @@ export default function ProfileForm({
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5">
               {/* Avatar Circular Sobreposto */}
               <div
-                className="relative z-30 flex h-28 w-28 sm:h-32 sm:w-32 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 bg-[#0c100e] shadow-[0_0_30px_rgba(0,0,0,0.9)]"
+                className="relative z-30 flex h-28 w-28 sm:h-32 sm:w-32 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 bg-[#0f0f0f] shadow-[0_0_30px_rgba(0,0,0,0.9)]"
                 style={{
                   borderColor: heroColor,
                   boxShadow: `0 0 24px color-mix(in srgb, ${heroColor} 45%, transparent)`,
@@ -1242,7 +1242,7 @@ export default function ProfileForm({
         <div className="space-y-6">
           {/* Card Destaque do Herói Favorito */}
           {selectedHero ? (
-            <div className="dl-noise dl-halftone relative overflow-hidden rounded-[5px] border border-white/15 bg-[#0a0d0c]/95 p-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="dl-noise dl-halftone relative overflow-hidden rounded-[5px] border border-white/15 bg-[#0d0d0d]/95 p-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="space-y-2 z-10 text-center md:text-left">
                 <span className="text-[10px] font-black uppercase tracking-wider text-amber-500">
                   Herói Selecionado em Destaque
@@ -1325,7 +1325,7 @@ export default function ProfileForm({
               {savedTierLists.map((item) => (
                 <div
                   key={item.id}
-                  className="dl-noise dl-halftone relative rounded-[5px] border border-white/15 bg-[#0a0d0c]/95 p-5 space-y-3 shadow-xl"
+                  className="dl-noise dl-halftone relative rounded-[5px] border border-white/15 bg-[#0d0d0d]/95 p-5 space-y-3 shadow-xl"
                 >
                   <div className="flex justify-between items-start gap-2">
                     <p className="font-deadlock text-lg font-black text-[#f4efe6] truncate">
@@ -1451,7 +1451,7 @@ export default function ProfileForm({
           {!readOnly && (friendsOverview.incoming.length > 0 || friendsOverview.outgoing.length > 0) && (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {friendsOverview.incoming.length > 0 && (
-                <section className="space-y-3 rounded-2xl border border-amber-500/30 bg-[#0a0d0c] p-5">
+                <section className="space-y-3 rounded-2xl border border-amber-500/30 bg-[#0d0d0d] p-5">
                   <h3 className="font-deadlock text-sm font-black uppercase tracking-wider text-amber-400">
                     Pedidos Recebidos ({friendsOverview.incoming.length})
                   </h3>
@@ -1504,7 +1504,7 @@ export default function ProfileForm({
               )}
 
               {friendsOverview.outgoing.length > 0 && (
-                <section className="space-y-3 rounded-2xl border border-neutral-800 bg-[#0a0d0c] p-5">
+                <section className="space-y-3 rounded-2xl border border-neutral-800 bg-[#0d0d0d] p-5">
                   <h3 className="font-deadlock text-sm font-black uppercase tracking-wider text-[#f4efe6]">
                     Pedidos Enviados ({friendsOverview.outgoing.length})
                   </h3>
@@ -1566,7 +1566,7 @@ export default function ProfileForm({
                 {list.map((f) => (
                   <div
                     key={f.friendshipId}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-neutral-800 bg-[#0a0d0c] p-4"
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-neutral-800 bg-[#0d0d0d] p-4"
                   >
                     <Link
                       href={f.handle ? `/profile/${f.handle}` : "#"}
@@ -1613,7 +1613,7 @@ export default function ProfileForm({
      {/* ABA 3: CONFIGURAÇÕES E FORMULÁRIO DE EDIÇÃO */}
       {!readOnly && activeTab === "settings" && (
         <div
-          className={`overflow-hidden border border-neutral-800/90 bg-[#0a0d0c] shadow-2xl backdrop-blur-md ${
+          className={`overflow-hidden border border-neutral-800/90 bg-[#0d0d0d] shadow-2xl backdrop-blur-md ${
             editing ? "rounded-b-3xl rounded-t-none border-t" : "rounded-3xl"
           }`}
         >

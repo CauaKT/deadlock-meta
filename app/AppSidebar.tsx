@@ -2,10 +2,14 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import GlobalSearchModal from "./GlobalSearchModal";
-import NotificationBell from "./NotificationBell";
-import NavUserButton from "./NavUserButton";
+import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import {
+  closeMobileDrawer,
+  toggleSidebarCollapsed,
+  useMobileDrawerOpen,
+  useSidebarCollapsed,
+} from "./sidebarState";
 
 interface NavSubItem {
   href: string;
@@ -203,32 +207,10 @@ const NAV_SECTIONS: NavItem[][] = [
   ],
 ];
 
-const subscribeSidebarCollapsed = (cb: () => void) => {
-  window.addEventListener("lp-sidebar-toggle", cb);
-  window.addEventListener("storage", cb);
-  return () => {
-    window.removeEventListener("lp-sidebar-toggle", cb);
-    window.removeEventListener("storage", cb);
-  };
-};
-
-const getSidebarCollapsedSnapshot = () => {
-  try {
-    return localStorage.getItem("lp_sidebar_collapsed") === "1";
-  } catch {
-    return false;
-  }
-};
-
 export default function AppSidebar() {
   const pathname = usePathname() || "/";
-  const collapsed = useSyncExternalStore(
-    subscribeSidebarCollapsed,
-    getSidebarCollapsedSnapshot,
-    () => false,
-  );
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const collapsed = useSidebarCollapsed();
+  const mobileOpen = useMobileDrawerOpen();
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
     for (const section of NAV_SECTIONS) {
@@ -244,7 +226,7 @@ export default function AppSidebar() {
 
   if (pathname !== prevPathname) {
     setPrevPathname(pathname);
-    setMobileOpen(false);
+    closeMobileDrawer();
     setExpandedGroups((prev) => {
       let changed = false;
       const next = { ...prev };
@@ -293,17 +275,14 @@ export default function AppSidebar() {
   useEffect(() => {
     if (!mobileOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileOpen(false);
+      if (e.key === "Escape") closeMobileDrawer();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [mobileOpen]);
 
   const toggleCollapsed = () => {
-    try {
-      localStorage.setItem("lp_sidebar_collapsed", collapsed ? "0" : "1");
-    } catch {}
-    window.dispatchEvent(new Event("lp-sidebar-toggle"));
+    toggleSidebarCollapsed();
   };
 
   const renderLinks = (isCompact: boolean) => (
@@ -419,159 +398,44 @@ export default function AppSidebar() {
 
   return (
     <>
-      {/* TOPBAR MOBILE (< lg) */}
-      <header className="lg:hidden sticky top-0 z-40 h-14 w-full border-b border-neutral-800/80 bg-[#0a0d0c]/[0.97] px-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            aria-label="Abrir menu de navegação"
-            className="flex h-9 w-9 items-center justify-center rounded-[5px] border border-neutral-800 bg-neutral-900/80 text-[#f4efe6] hover:border-amber-500/60 hover:text-amber-400 transition-colors cursor-pointer"
-          >
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <img
-              src="/logo.png"
-              alt="LockPro"
-              className="w-7 h-7 object-contain drop-shadow-[0_0_8px_rgba(244,239,230,0.15)]"
-            />
-            <span className="font-deadlock text-lg font-black tracking-tight text-[#f4efe6]">
-              LOCK<span className="text-amber-500">PRO</span>
-            </span>
-          </Link>
-        </div>
-
-        <div className="flex items-center gap-2.5 text-xs">
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            aria-label="Busca rápida"
-            className="flex h-8 w-8 items-center justify-center rounded-[5px] border border-neutral-800 bg-neutral-900/80 text-neutral-300 hover:border-amber-500/60 hover:text-amber-400 transition-colors cursor-pointer"
-          >
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
-          </button>
-          <NotificationBell placement="header" />
-          <NavUserButton />
-        </div>
-      </header>
-
       {/* DRAWER MOBILE */}
-      {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex">
-          <div
-            className="fixed inset-0 bg-black/80"
-            onClick={() => setMobileOpen(false)}
-          />
-          <aside className="relative z-10 flex h-full w-64 flex-col border-r border-neutral-800/90 bg-[#070807]/98 shadow-2xl">
-            <div className="flex h-14 items-center justify-between border-b border-neutral-800/80 px-4">
-              <Link href="/" className="flex items-center gap-2.5">
-                <img src="/logo.png" alt="LockPro" className="w-7 h-7 object-contain" />
-                <span className="font-deadlock text-lg font-black tracking-tight text-[#f4efe6]">
-                  LOCK<span className="text-amber-500">PRO</span>
-                </span>
-              </Link>
-              <button
-                type="button"
-                onClick={() => setMobileOpen(false)}
-                aria-label="Fechar menu"
-                className="flex h-8 w-8 items-center justify-center rounded-[5px] text-neutral-400 hover:bg-neutral-900 hover:text-white cursor-pointer"
-              >
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <path d="M18 6 6 18M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-            {renderLinks(false)}
-          </aside>
-        </div>
-      )}
+      {mobileOpen &&
+        createPortal(
+          <div className="lg:hidden fixed inset-0 z-50 flex">
+            <div className="fixed inset-0 bg-black/80" onClick={closeMobileDrawer} />
+            <aside className="relative z-10 flex h-full w-64 flex-col border-r border-neutral-800/90 bg-[#070707]/98 shadow-2xl">
+              <div className="flex h-14 items-center justify-between border-b border-neutral-800/80 px-4">
+                <Link href="/" className="flex items-center gap-2.5" onClick={closeMobileDrawer}>
+                  <img src="/logo.png" alt="LockPro" className="w-7 h-7 object-contain" />
+                  <span className="font-deadlock text-lg font-black tracking-tight text-[#f4efe6]">
+                    LOCK<span className="text-amber-500">PRO</span>
+                  </span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={closeMobileDrawer}
+                  aria-label="Fechar menu"
+                  className="flex h-8 w-8 items-center justify-center rounded-[5px] text-neutral-400 hover:bg-neutral-900 hover:text-white cursor-pointer"
+                >
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              {renderLinks(false)}
+            </aside>
+          </div>,
+          document.body,
+        )}
 
       {/* SIDEBAR DESKTOP (lg+) */}
       <aside
-        className={`hidden lg:flex flex-col sticky top-0 h-svh shrink-0 z-30 border-r border-neutral-800/80 bg-[#0a0d0c]/[0.98] transition-[width] duration-200 ${
+        className={`hidden lg:flex flex-col sticky top-[var(--topbar-h)] h-[calc(100svh-var(--topbar-h))] shrink-0 z-30 border-r border-neutral-800/80 bg-[#0d0d0d]/[0.98] transition-[width] duration-200 ${
           collapsed ? "w-[68px]" : "w-60"
         }`}
       >
-        <div
-          className={`flex h-14 items-center border-b border-neutral-800/80 px-3 ${
-            collapsed ? "justify-center" : "justify-between"
-          }`}
-        >
-          {!collapsed && (
-            <Link href="/" className="flex items-center gap-2.5 group min-w-0">
-              <img
-                src="/logo.png"
-                alt="LockPro"
-                className="w-7 h-7 shrink-0 object-contain drop-shadow-[0_0_8px_rgba(244,239,230,0.15)] group-hover:scale-105 transition-transform"
-              />
-              <span className="font-deadlock text-lg font-black tracking-tight text-[#f4efe6] truncate">
-                LOCK<span className="text-amber-500">PRO</span>
-              </span>
-            </Link>
-          )}
-
-          <button
-            type="button"
-            onClick={toggleCollapsed}
-            title={collapsed ? "Expandir barra lateral" : "Recolher barra lateral"}
-            aria-label={collapsed ? "Expandir barra lateral" : "Recolher barra lateral"}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] border border-neutral-800/80 bg-neutral-900/70 text-neutral-400 hover:border-amber-500/50 hover:text-amber-400 transition-colors cursor-pointer"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className={`h-4 w-4 transition-transform duration-200 ${collapsed ? "rotate-180" : ""}`}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="m15 18-6-6 6-6" />
-            </svg>
-          </button>
-        </div>
-
-        <div className="px-2.5 pt-3">
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            title="Busca rápida (Ctrl + K)"
-            className={`flex w-full items-center gap-2.5 rounded-[5px] border border-neutral-800/90 bg-neutral-900/70 px-2.5 py-2 text-xs text-neutral-400 transition-colors hover:border-amber-500/50 hover:text-[#f4efe6] cursor-pointer ${
-              collapsed ? "justify-center" : "justify-between"
-            }`}
-          >
-            <span className="flex items-center gap-2 min-w-0">
-              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0 text-amber-400" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.3-4.3" />
-              </svg>
-              {!collapsed && <span className="truncate">Buscar...</span>}
-            </span>
-            {!collapsed && (
-              <kbd className="shrink-0 rounded border border-neutral-700 bg-neutral-950 px-1.5 py-0.5 font-mono text-[10px] text-neutral-400">
-                Ctrl K
-              </kbd>
-            )}
-          </button>
-        </div>
-
         {renderLinks(collapsed)}
-
-        <div className="border-t border-neutral-800/80 p-3 flex items-center gap-2">
-          <div className="min-w-0 flex-1">
-            <NavUserButton placement="sidebar" compact={collapsed} />
-          </div>
-          {!collapsed && <NotificationBell placement="sidebar" />}
-        </div>
       </aside>
-
-      <GlobalSearchModal open={searchOpen} onOpenChangeAction={setSearchOpen} />
     </>
   );
 }

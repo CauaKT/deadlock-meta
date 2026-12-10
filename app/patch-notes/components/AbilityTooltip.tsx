@@ -49,8 +49,8 @@ export function AbilityTooltip({
       >
         <div
           key={`loading-${hero.id}-${targetAbility.nameEn}`}
-          className={`${animClass} dl-panel dl-noise flex flex-col items-center justify-center gap-4 rounded-[3px] border-2 bg-[#070908] p-12 shadow-2xl`}
-          style={{ borderColor: `color-mix(in srgb, ${heroColor} 40%, #1b2621)` }}
+          className={`${animClass} dl-panel dl-noise flex flex-col items-center justify-center gap-4 rounded-[3px] border-2 bg-[#0a0a0a] p-12 shadow-2xl`}
+          style={{ borderColor: `color-mix(in srgb, ${heroColor} 40%, #222222)` }}
         >
           <DeadlockLoadingLogo size="sm" />
           <p className="font-deadlock text-xs font-black uppercase tracking-[0.2em] text-amber-500/80">

@@ -141,7 +141,7 @@ export default function PatchTrackerClient({
       <SlantFrame
         shape="narrowTop"
         border="#c97a2e"
-        background="linear-gradient(160deg, rgba(46,30,12,0.88), rgba(8,10,10,0.96))"
+        background="linear-gradient(160deg, rgba(46,30,12,0.88), rgba(10,10,10,0.96))"
         className="!py-4 !px-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
       >
         <div className="space-y-1">
@@ -175,7 +175,7 @@ export default function PatchTrackerClient({
         <SlantFrame
           shape="slantLeft"
           border="#389770"
-          background="linear-gradient(160deg, rgba(14,44,32,0.88), rgba(8,11,10,0.96))"
+          background="linear-gradient(160deg, rgba(14,44,32,0.88), rgba(10,10,10,0.96))"
           className="space-y-4"
         >
           <div className="border-b border-emerald-500/25 pb-2.5">
@@ -278,7 +278,7 @@ export default function PatchTrackerClient({
       </div>
 
       {/* Filtros e tabela completa */}
-      <div className="rounded-[5px] border border-white/15 bg-[#0a0d0c]/95 overflow-hidden shadow-2xl">
+      <div className="rounded-[5px] border border-white/15 bg-[#0d0d0d]/95 overflow-hidden shadow-2xl">
         <div className="dl-noise dl-halftone relative border-b border-white/10 bg-[#10181a]/90 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <button
@@ -311,13 +311,13 @@ export default function PatchTrackerClient({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={tab === "heroes" ? "Filtrar herói..." : "Filtrar item..."}
-              className="rounded-[4px] border border-neutral-700 bg-[#070908] px-3 py-1.5 text-xs text-[#f4efe6] placeholder:text-neutral-500 focus:border-amber-500 focus:outline-none"
+              className="rounded-[4px] border border-neutral-700 bg-[#0a0a0a] px-3 py-1.5 text-xs text-[#f4efe6] placeholder:text-neutral-500 focus:border-amber-500 focus:outline-none"
             />
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
               aria-label="Ordenar impacto"
-              className="rounded-[4px] border border-neutral-700 bg-[#070908] px-3 py-1.5 text-xs font-semibold text-[#f4efe6] focus:border-amber-500 focus:outline-none cursor-pointer"
+              className="rounded-[4px] border border-neutral-700 bg-[#0a0a0a] px-3 py-1.5 text-xs font-semibold text-[#f4efe6] focus:border-amber-500 focus:outline-none cursor-pointer"
             >
               <option value="winDelta-desc">Maior ganho de Win Rate</option>
               <option value="winDelta-asc">Maior queda de Win Rate</option>
@@ -330,7 +330,7 @@ export default function PatchTrackerClient({
         <div className="overflow-x-auto">
           {tab === "heroes" ? (
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-neutral-800 bg-[#070908] font-deadlock text-[10px] uppercase tracking-wider text-neutral-400">
+              <thead className="border-b border-neutral-800 bg-[#0a0a0a] font-deadlock text-[10px] uppercase tracking-wider text-neutral-400">
                 <tr>
                   <th className="px-4 py-3">Herói</th>
                   <th className="px-4 py-3 text-right">Win Rate</th>
@@ -375,7 +375,7 @@ export default function PatchTrackerClient({
             </table>
           ) : (
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-neutral-800 bg-[#070908] font-deadlock text-[10px] uppercase tracking-wider text-neutral-400">
+              <thead className="border-b border-neutral-800 bg-[#0a0a0a] font-deadlock text-[10px] uppercase tracking-wider text-neutral-400">
                 <tr>
                   <th className="px-4 py-3">Item</th>
                   <th className="px-4 py-3 hidden md:table-cell">Categoria</th>

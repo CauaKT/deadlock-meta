@@ -232,7 +232,7 @@ export default function LfgClient({
         <select
           value={filterRegion}
           onChange={(e) => setFilterRegion(e.target.value)}
-          className="rounded-[4px] border border-white/15 bg-[#0a0d0c] px-3 py-2 text-xs text-[#f4efe6]"
+          className="rounded-[4px] border border-white/15 bg-[#0d0d0d] px-3 py-2 text-xs text-[#f4efe6]"
         >
           <option value="">Todas as regiões</option>
           {REGIONS.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
@@ -240,7 +240,7 @@ export default function LfgClient({
         <select
           value={filterRank}
           onChange={(e) => setFilterRank(e.target.value)}
-          className="rounded-[4px] border border-white/15 bg-[#0a0d0c] px-3 py-2 text-xs text-[#f4efe6]"
+          className="rounded-[4px] border border-white/15 bg-[#0d0d0d] px-3 py-2 text-xs text-[#f4efe6]"
         >
           <option value="">Todas as patentes</option>
           {RANKS.map((rk) => <option key={rk} value={rk}>{rk}</option>)}
@@ -248,7 +248,7 @@ export default function LfgClient({
         <select
           value={filterMode}
           onChange={(e) => setFilterMode(e.target.value)}
-          className="rounded-[4px] border border-white/15 bg-[#0a0d0c] px-3 py-2 text-xs text-[#f4efe6]"
+          className="rounded-[4px] border border-white/15 bg-[#0d0d0d] px-3 py-2 text-xs text-[#f4efe6]"
         >
           <option value="">Todos os modos</option>
           {MODES.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
@@ -256,7 +256,7 @@ export default function LfgClient({
         <select
           value={filterHero}
           onChange={(e) => setFilterHero(e.target.value)}
-          className="rounded-[4px] border border-white/15 bg-[#0a0d0c] px-3 py-2 text-xs text-[#f4efe6]"
+          className="rounded-[4px] border border-white/15 bg-[#0d0d0d] px-3 py-2 text-xs text-[#f4efe6]"
         >
           <option value="">Todos os heróis</option>
           {heroes.map((h) => <option key={h.id} value={String(h.id)}>{h.name}</option>)}
@@ -273,7 +273,7 @@ export default function LfgClient({
           filteredPosts.map((p) => (
             <article
               key={p.id}
-              className="dl-noise dl-halftone relative rounded-[5px] border border-white/15 bg-[#0a0d0c]/95 p-4 space-y-3"
+              className="dl-noise dl-halftone relative rounded-[5px] border border-white/15 bg-[#0d0d0d]/95 p-4 space-y-3"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">

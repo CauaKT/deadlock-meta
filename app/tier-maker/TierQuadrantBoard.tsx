@@ -721,7 +721,7 @@ export default function TierQuadrantBoard({
           }
         >
           <div
-            className="absolute inset-0 bg-[#070a09]"
+            className="absolute inset-0 bg-[#0a0a0a]"
             style={{ ...polySurfaceStyle, clipPath: `url(#${polyClipId})` }}
           />
           <div
@@ -790,7 +790,7 @@ export default function TierQuadrantBoard({
       <div
         aria-hidden
         style={squareSurfaceStyle}
-        className={`pointer-events-none absolute inset-0 overflow-hidden bg-[#070a09] ${
+        className={`pointer-events-none absolute inset-0 overflow-hidden bg-[#0a0a0a] ${
           isSquare ? "opacity-100" : "opacity-0"
         } ${
           isPreview
@@ -826,7 +826,7 @@ export default function TierQuadrantBoard({
             <span
               key={idx}
               style={posStyle}
-              className="pointer-events-none absolute z-20 max-w-[115px] sm:max-w-[135px] line-clamp-2 whitespace-pre-line text-center leading-tight rounded border border-white/12 bg-[#070a09]/92 px-2 py-0.5 font-deadlock text-[9px] font-black uppercase tracking-wider text-[#f4efe6]/95 shadow"
+              className="pointer-events-none absolute z-20 max-w-[115px] sm:max-w-[135px] line-clamp-2 whitespace-pre-line text-center leading-tight rounded border border-white/12 bg-[#0a0a0a]/92 px-2 py-0.5 font-deadlock text-[9px] font-black uppercase tracking-wider text-[#f4efe6]/95 shadow"
             >
               {value}
             </span>
@@ -838,7 +838,7 @@ export default function TierQuadrantBoard({
             <div
               key={idx}
               style={posStyle}
-              className="pointer-events-none absolute z-20 max-w-[160px] sm:max-w-[215px] rounded-[5px] border border-white/15 bg-[#090d0c]/92 px-2.5 py-1 text-center shadow-[0_6px_18px_rgba(0,0,0,0.85)] backdrop-blur-sm"
+              className="pointer-events-none absolute z-20 max-w-[160px] sm:max-w-[215px] rounded-[5px] border border-white/15 bg-[#0c0c0c]/92 px-2.5 py-1 text-center shadow-[0_6px_18px_rgba(0,0,0,0.85)] backdrop-blur-sm"
             >
               <span className="font-deadlock block whitespace-pre-line leading-tight text-[10px] sm:text-xs font-black uppercase tracking-wider text-[#f4efe6]">
                 {value}
@@ -858,7 +858,7 @@ export default function TierQuadrantBoard({
             onClick={(e) => e.stopPropagation()}
             className="absolute z-20"
           >
-            <div className="group/axis relative flex items-center rounded-[5px] border border-white/15 bg-[#090d0c]/92 px-2 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.85)] backdrop-blur-sm hover:border-amber-500/50 focus-within:border-amber-500 focus-within:ring-1 focus-within:ring-amber-500/40">
+            <div className="group/axis relative flex items-center rounded-[5px] border border-white/15 bg-[#0c0c0c]/92 px-2 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.85)] backdrop-blur-sm hover:border-amber-500/50 focus-within:border-amber-500 focus-within:ring-1 focus-within:ring-amber-500/40">
               <textarea
                 maxLength={35}
                 rows={axisLines.length > 1 ? 2 : 1}

@@ -200,7 +200,7 @@ export default function NavUserButton({
             <div
               role="status"
               aria-live="polite"
-              className="fixed left-1/2 top-3 z-50 flex w-[calc(100%-2rem)] max-w-xs -translate-x-1/2 items-center gap-2 rounded-lg border border-amber-500/35 bg-[#0a0d0c]/95 px-3 py-2 shadow-[0_10px_24px_rgba(0,0,0,0.85)] backdrop-blur-md"
+              className="fixed left-1/2 top-[calc(var(--topbar-h)+0.75rem)] z-50 flex w-[calc(100%-2rem)] max-w-xs -translate-x-1/2 items-center gap-2 rounded-lg border border-amber-500/35 bg-[#0d0d0d]/95 px-3 py-2 shadow-[0_10px_24px_rgba(0,0,0,0.85)] backdrop-blur-md"
             >
               <span className="h-3 w-3 shrink-0 animate-spin rounded-full border-2 border-amber-400 border-t-transparent" />
               <div className="min-w-0 text-left">
@@ -291,15 +291,15 @@ export default function NavUserButton({
 
         {/* Indicador de Status Visível no Topo da Navbar */}
         {status === "online" && (
-          <span className="pointer-events-none absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#070807] bg-emerald-400" />
+          <span className="pointer-events-none absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#070707] bg-emerald-400" />
         )}
         {status === "dnd" && (
-          <span className="pointer-events-none absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5 items-center justify-center rounded-full border-2 border-[#070807] bg-rose-500">
-            <span className="h-0.5 w-1 rounded-full bg-[#070807]" />
+          <span className="pointer-events-none absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5 items-center justify-center rounded-full border-2 border-[#070707] bg-rose-500">
+            <span className="h-0.5 w-1 rounded-full bg-[#070707]" />
           </span>
         )}
         {status === "invisible" && (
-          <span className="pointer-events-none absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-neutral-400 bg-[#070807]" />
+          <span className="pointer-events-none absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-neutral-400 bg-[#070707]" />
         )}
 
         {placement === "sidebar" && !compact && (
@@ -318,7 +318,7 @@ export default function NavUserButton({
 
       {/* Menu Suspenso Redesenhado */}
       <div
-        className={`absolute w-[270px] rounded-2xl border border-neutral-800/90 bg-[#0a0d0c]/98 p-2 shadow-[0_24px_50px_rgba(0,0,0,0.95)] backdrop-blur-md transition-all duration-200 z-50 ${
+        className={`absolute w-[270px] max-w-[calc(100vw-1rem)] rounded-2xl border border-neutral-800/90 bg-[#0d0d0d]/98 p-2 shadow-[0_24px_50px_rgba(0,0,0,0.95)] backdrop-blur-md transition-all duration-200 z-50 ${
           placement === "sidebar"
             ? compact
               ? "left-full bottom-0 ml-2 origin-bottom-left"
@@ -357,22 +357,22 @@ export default function NavUserButton({
               className="group absolute -bottom-0.5 -right-0.5 cursor-pointer outline-none transition-transform hover:scale-125"
             >
               {status === "online" && (
-                <span className="block h-3.5 w-3.5 rounded-full border-2 border-[#0a0d0c] bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+                <span className="block h-3.5 w-3.5 rounded-full border-2 border-[#0d0d0d] bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
               )}
               {status === "dnd" && (
-                <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 border-[#0a0d0c] bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.9)]">
-                  <span className="h-0.5 w-1.5 rounded-full bg-[#0a0d0c]" />
+                <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 border-[#0d0d0d] bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.9)]">
+                  <span className="h-0.5 w-1.5 rounded-full bg-[#0d0d0d]" />
                 </span>
               )}
               {status === "invisible" && (
-                <span className="block h-3.5 w-3.5 rounded-full border-2 border-neutral-400 bg-[#0a0d0c] shadow-sm" />
+                <span className="block h-3.5 w-3.5 rounded-full border-2 border-neutral-400 bg-[#0d0d0d] shadow-sm" />
               )}
             </button>
           </div>
 
           {/* Submenu Flutuante de Status Estilo Discord */}
           {statusMenuOpen && (
-            <div className="absolute left-2.5 top-full z-50 mt-1 w-48 rounded-xl border border-neutral-800 bg-[#070908] p-1.5 shadow-[0_12px_28px_rgba(0,0,0,0.95)] backdrop-blur-md space-y-1 animate-fade-in">
+            <div className="absolute left-2.5 top-full z-50 mt-1 w-48 rounded-xl border border-neutral-800 bg-[#0a0a0a] p-1.5 shadow-[0_12px_28px_rgba(0,0,0,0.95)] backdrop-blur-md space-y-1 animate-fade-in">
               <p className="px-2 py-1 text-[10px] font-black uppercase tracking-wider text-neutral-500 font-deadlock border-b border-neutral-800/80">
                 Definir Status
               </p>
@@ -402,7 +402,7 @@ export default function NavUserButton({
                 }`}
               >
                 <span className="flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-full bg-rose-500">
-                  <span className="h-0.5 w-1.5 rounded-full bg-[#0a0d0c]" />
+                  <span className="h-0.5 w-1.5 rounded-full bg-[#0d0d0d]" />
                 </span>
                 <span>Não Perturbe</span>
               </button>
@@ -417,7 +417,7 @@ export default function NavUserButton({
                     : "text-neutral-300 hover:bg-neutral-800/60 hover:text-white"
                 }`}
               >
-                <span className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-neutral-400 bg-[#0a0d0c]" />
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-neutral-400 bg-[#0d0d0d]" />
                 <span>Invisível</span>
               </button>
             </div>

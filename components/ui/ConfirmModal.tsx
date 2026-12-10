@@ -58,7 +58,7 @@ export default function ConfirmModal({
       }}
       className="fixed inset-0 z-[120] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm animate-[fadeIn_140ms_ease-out]"
     >
-      <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-neutral-800 bg-[#0a0d0c]/95 p-6 shadow-2xl shadow-black/90">
+      <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-neutral-800 bg-[#0d0d0d]/95 p-6 shadow-2xl shadow-black/90">
         <div
           aria-hidden
           className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${

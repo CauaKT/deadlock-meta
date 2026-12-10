@@ -37,7 +37,7 @@ function rgba(rgb: [number, number, number], alpha: number): string {
 }
 
 function darkTintRgba(hex: string, tintAmount: number, alpha: number): string {
-  const darkened = mixHex("#070908", hex, tintAmount);
+  const darkened = mixHex("#0a0a0a", hex, tintAmount);
   return rgba(parseHexRgb(darkened), alpha);
 }
 
@@ -711,7 +711,7 @@ export default function CompareClient({
                 left: activeDropdown.left,
                 width: activeDropdown.width,
               }}
-              className="fixed z-50 overflow-hidden rounded-[5px] border border-white/20 bg-[#0a0d0c]/98 shadow-[0_16px_40px_rgba(0,0,0,0.95)] backdrop-blur-md"
+              className="fixed z-50 overflow-hidden rounded-[5px] border border-white/20 bg-[#0d0d0d]/98 shadow-[0_16px_40px_rgba(0,0,0,0.95)] backdrop-blur-md"
             >
               <div className="flex items-center justify-between border-b border-white/10 px-3 py-1.5">
                 <span className="font-deadlock text-[10px] font-black uppercase tracking-wider text-neutral-400">
@@ -791,7 +791,7 @@ export default function CompareClient({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {[
               { p: playerA, shape: "slantLeft" as const, border: colorA, bg: `linear-gradient(160deg, ${darkTintRgba(colorA, 0.16, 0.9)}, rgba(7,12,14,0.96))` },
-              { p: playerB, shape: "slantRight" as const, border: colorB, bg: `linear-gradient(160deg, ${darkTintRgba(colorB, 0.16, 0.9)}, rgba(8,10,10,0.96))` },
+              { p: playerB, shape: "slantRight" as const, border: colorB, bg: `linear-gradient(160deg, ${darkTintRgba(colorB, 0.16, 0.9)}, rgba(10,10,10,0.96))` },
             ].map(({ p, shape, border, bg }, idx) => (
               <SlantFrame key={`header-${p.accountId}-${idx}`} shape={shape} border={border} background={bg}>
                 <div className="flex items-center justify-between gap-3">
@@ -844,8 +844,8 @@ export default function CompareClient({
                 comparisonSummary.winnerSide === "A"
                   ? `linear-gradient(135deg, ${darkTintRgba(colorA, 0.18, 0.94)}, rgba(6,10,12,0.98))`
                   : comparisonSummary.winnerSide === "B"
-                    ? `linear-gradient(135deg, ${darkTintRgba(colorB, 0.18, 0.94)}, rgba(8,10,10,0.98))`
-                    : "linear-gradient(135deg, rgba(24,24,27,0.94), rgba(8,10,10,0.98))"
+                    ? `linear-gradient(135deg, ${darkTintRgba(colorB, 0.18, 0.94)}, rgba(10,10,10,0.98))`
+                    : "linear-gradient(135deg, rgba(24,24,27,0.94), rgba(10,10,10,0.98))"
               }
               className="space-y-5 px-5 sm:px-8"
             >
@@ -969,7 +969,7 @@ export default function CompareClient({
                     <svg viewBox="0 0 20 32" className="h-6 w-4">
                       <polygon
                         points="12,0 2,18 9,18 7,32 18,13 11,13"
-                        fill="#070908"
+                        fill="#0a0a0a"
                       />
                     </svg>
                   </span>
@@ -979,7 +979,7 @@ export default function CompareClient({
           )}
 
           {/* Comparação métrica a métrica */}
-          <div className="dl-noise dl-halftone relative rounded-[5px] border border-white/15 bg-[#0a0d0c]/95 p-5 space-y-3 shadow-2xl">
+          <div className="dl-noise dl-halftone relative rounded-[5px] border border-white/15 bg-[#0d0d0d]/95 p-5 space-y-3 shadow-2xl">
             <h2 className="font-deadlock text-sm font-black uppercase tracking-wider text-amber-400 border-b border-white/10 pb-2">
               Comparativo Direto
             </h2>
@@ -1026,7 +1026,7 @@ export default function CompareClient({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
            {[
               { p: playerA, shape: "slantLeft" as const, border: colorA, bg: `linear-gradient(160deg, ${darkTintRgba(colorA, 0.15, 0.9)}, rgba(7,12,14,0.97))` },
-              { p: playerB, shape: "slantRight" as const, border: colorB, bg: `linear-gradient(160deg, ${darkTintRgba(colorB, 0.15, 0.9)}, rgba(8,10,10,0.97))` },
+              { p: playerB, shape: "slantRight" as const, border: colorB, bg: `linear-gradient(160deg, ${darkTintRgba(colorB, 0.15, 0.9)}, rgba(10,10,10,0.97))` },
             ].map(({ p, shape, border, bg }, idx) => (
               <SlantFrame
                 key={`heroes-${p.accountId}-${idx}`}
@@ -1105,7 +1105,7 @@ export default function CompareClient({
                           <div
                             style={{
                               borderColor: `rgba(${heroRgb}, 0.6)`,
-                              backgroundColor: "#070908",
+                              backgroundColor: "#0a0a0a",
                               boxShadow: `0 20px 44px rgba(0, 0, 0, 0.96), 0 0 26px rgba(${heroRgb}, 0.2)`,
                             }}
                             className={`dl-noise pointer-events-none absolute left-1 right-1 z-40 overflow-hidden rounded-[5px] border p-3.5 scale-95 translate-y-1 opacity-0 transition-all duration-200 ease-out group-hover:scale-100 group-hover:translate-y-0 group-hover:opacity-100 ${
@@ -1140,7 +1140,7 @@ export default function CompareClient({
                             <div
                               className="absolute inset-0"
                               style={{
-                                background: `linear-gradient(100deg, rgba(7,9,8,0.52) 0%, rgba(7,9,8,0.84) 48%, rgba(7,9,8,0.95) 100%)`,
+                                background: `linear-gradient(100deg, rgba(10,10,10,0.52) 0%, rgba(10,10,10,0.84) 48%, rgba(10,10,10,0.95) 100%)`,
                               }}
                             />
                             <div
@@ -1159,41 +1159,41 @@ export default function CompareClient({
                               </div>
 
                               <div className="flex items-center gap-1 shrink-0 font-mono text-[10px] font-black">
-                                <span className="rounded-[3px] border border-emerald-500/35 bg-[#070908]/85 px-1.5 py-0.5 text-emerald-400">
+                                <span className="rounded-[3px] border border-emerald-500/35 bg-[#0a0a0a]/85 px-1.5 py-0.5 text-emerald-400">
                                   {h.wins}V
                                 </span>
-                                <span className="rounded-[3px] border border-rose-500/35 bg-[#070908]/85 px-1.5 py-0.5 text-rose-400">
+                                <span className="rounded-[3px] border border-rose-500/35 bg-[#0a0a0a]/85 px-1.5 py-0.5 text-rose-400">
                                   {Math.max(0, h.matches - h.wins)}D
                                 </span>
                               </div>
                             </div>
 
                             <div className="relative grid grid-cols-3 gap-1.5 text-[11px]">
-                              <div className="rounded-[4px] border border-white/10 bg-[#070908]/80 px-2.5 py-1.5 backdrop-blur-xs">
+                              <div className="rounded-[4px] border border-white/10 bg-[#0a0a0a]/80 px-2.5 py-1.5 backdrop-blur-xs">
                                 <p className="text-[9px] font-bold uppercase tracking-wider text-neutral-400">KDA</p>
                                 <p className="font-mono text-xs font-black text-amber-400">{h.kda.toFixed(2)}</p>
                               </div>
-                              <div className="rounded-[4px] border border-white/10 bg-[#070908]/80 px-2.5 py-1.5 backdrop-blur-xs">
+                              <div className="rounded-[4px] border border-white/10 bg-[#0a0a0a]/80 px-2.5 py-1.5 backdrop-blur-xs">
                                 <p className="text-[9px] font-bold uppercase tracking-wider text-neutral-400">Almas/min</p>
                                 <p className="font-mono text-xs font-black text-[#f4efe6]">{h.soulsPerMin.toFixed(1)}</p>
                               </div>
-                              <div className="rounded-[4px] border border-white/10 bg-[#070908]/80 px-2.5 py-1.5 backdrop-blur-xs">
+                              <div className="rounded-[4px] border border-white/10 bg-[#0a0a0a]/80 px-2.5 py-1.5 backdrop-blur-xs">
                                 <p className="text-[9px] font-bold uppercase tracking-wider text-neutral-400">Dano/min</p>
                                 <p className="font-mono text-xs font-black text-[#f4efe6]">{h.damagePerMin.toFixed(1)}</p>
                               </div>
-                              <div className="rounded-[4px] border border-white/10 bg-[#070908]/80 px-2.5 py-1.5 backdrop-blur-xs">
+                              <div className="rounded-[4px] border border-white/10 bg-[#0a0a0a]/80 px-2.5 py-1.5 backdrop-blur-xs">
                                 <p className="text-[9px] font-bold uppercase tracking-wider text-neutral-400">Precisão</p>
                                 <p className="font-mono text-xs font-black text-cyan-300">
                                   {(h.accuracy ?? 0).toFixed(1)}%
                                 </p>
                               </div>
-                              <div className="rounded-[4px] border border-white/10 bg-[#070908]/80 px-2.5 py-1.5 backdrop-blur-xs">
+                              <div className="rounded-[4px] border border-white/10 bg-[#0a0a0a]/80 px-2.5 py-1.5 backdrop-blur-xs">
                                 <p className="text-[9px] font-bold uppercase tracking-wider text-neutral-400">Abates</p>
                                 <p className="font-mono text-xs font-black text-[#f4efe6]">
                                   {(h.kills ?? 0).toLocaleString("pt-BR")}
                                 </p>
                               </div>
-                              <div className="rounded-[4px] border border-white/10 bg-[#070908]/80 px-2.5 py-1.5 backdrop-blur-xs">
+                              <div className="rounded-[4px] border border-white/10 bg-[#0a0a0a]/80 px-2.5 py-1.5 backdrop-blur-xs">
                                 <p className="text-[9px] font-bold uppercase tracking-wider text-neutral-400">Tempo</p>
                                 <p className="font-mono text-xs font-black text-[#f4efe6]">{hours}h</p>
                               </div>

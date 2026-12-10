@@ -46,7 +46,7 @@ export function PatchHighlightsSection({ patchHighlights, highlightedTarget, han
                         <div
                           key={band.kind}
                           id={`band-${band.kind}`}
-                          className={`dl-noise dl-halftone relative isolate scroll-mt-6 rounded-[4px] border bg-[#070707] hover:z-20 focus-within:z-20 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)] ${band.borderClass}`}
+                          className={`dl-noise dl-halftone relative isolate scroll-mt-[calc(var(--topbar-h)+1.5rem)] rounded-[4px] border bg-[#070707] hover:z-20 focus-within:z-20 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)] ${band.borderClass}`}
                         >
                           {highlightedTarget?.id === `band-${band.kind}` && (
                             <span
@@ -143,7 +143,7 @@ export function PatchHighlightsSection({ patchHighlights, highlightedTarget, han
                                             className="pointer-events-none absolute inset-0 rounded-[6px] opacity-0 ring-2 ring-[color:color-mix(in_srgb,rgb(var(--hc))_65%,white)] shadow-[0_0_16px_0_rgb(var(--hc)_/_0.6)] transition-opacity duration-150 ease-out group-hover:opacity-100"
                                           />
                                           <div
-                                            className={`flex flex-col overflow-hidden rounded-[6px] border bg-[#0c0f0e] ${
+                                            className={`flex flex-col overflow-hidden rounded-[6px] border bg-[#0e0e0e] ${
                                               entry.hero?.rgb ? "" : band.ringClass
                                             }`}
                                             style={
@@ -213,7 +213,7 @@ export function PatchHighlightsSection({ patchHighlights, highlightedTarget, han
                             )}
 
                             {band.itemsCount > 0 && (
-                              <div className="p-3.5 sm:p-4 bg-[#080b0a] rounded-b-[4px] xl:rounded-bl-none">
+                              <div className="p-3.5 sm:p-4 bg-[#0a0a0a] rounded-b-[4px] xl:rounded-bl-none">
                                 <div className={`grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-2.5 ${hasBoth ? "xl:grid-cols-3" : ""}`}>
                                   {slotOrder.flatMap((slot) => {
                                     const slotStyle = SLOT_META[slot];
@@ -248,10 +248,10 @@ export function PatchHighlightsSection({ patchHighlights, highlightedTarget, han
                                                 className="pointer-events-none absolute inset-0 rounded-[6px] opacity-0 ring-2 ring-[color:color-mix(in_srgb,var(--glow)_65%,white)] shadow-[0_0_16px_0_color-mix(in_srgb,var(--glow)_60%,transparent)] transition-opacity duration-150 ease-out group-hover:opacity-100"
                                               />
                                               <div
-                                                className="flex flex-col overflow-hidden rounded-[6px] border bg-[#0e1211]"
+                                                className="flex flex-col overflow-hidden rounded-[6px] border bg-[#111111]"
                                                 style={{ borderColor: slotStyle.accent }}
                                               >
-                                                <div className="aspect-square w-full overflow-hidden bg-[#050606]">
+                                                <div className="aspect-square w-full overflow-hidden bg-[#060606]">
                                                   {it.image && (
                                                     <img
                                                       src={it.image}

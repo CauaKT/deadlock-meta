@@ -820,7 +820,7 @@ export const PATCH_TOPIC_VISUALS: Array<{
       label: "Haunts",
       accent: "#10f9a5",
       glow: "rgba(16, 249, 165, 0.45)",
-      imageScale: 1.25,
+      imageScale: 1.0,
       variants: [
         // LVL 1
         {
@@ -871,6 +871,7 @@ export const PATCH_TOPIC_VISUALS: Array<{
         {
           headerIconUrl: HAUNT_ICON_LVL2,
           imageUrl: "https://cdn.deadlock.wiki/Neutral_stagehand_normal.png",
+          imageScale: 1.25,
         },
         {
           headerIconUrl: HAUNT_ICON_LVL2,
@@ -904,6 +905,7 @@ export const PATCH_TOPIC_VISUALS: Array<{
         {
           headerIconUrl: HAUNT_ICON_LVL3,
           imageUrl: "https://cdn.deadlock.wiki/Neutral_stagehand_heavy.png",
+          imageScale: 1.25,
         },
         {
           headerIconUrl: HAUNT_ICON_LVL3,

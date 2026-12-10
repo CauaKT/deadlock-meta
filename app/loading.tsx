@@ -30,7 +30,7 @@ export default function Loading() {
     <div
       role="status"
       aria-live="polite"
-      className="lp-load flex min-h-[calc(100svh-120px)] w-full items-center justify-center px-4"
+      className="lp-load flex min-h-[calc(100svh-var(--topbar-h)-120px)] w-full items-center justify-center px-4"
     >
       {/* Barra de progresso mística no topo da tela */}
       <div className="fixed top-0 inset-x-0 z-50 h-0.5 overflow-hidden bg-amber-500/10">

@@ -194,7 +194,7 @@ export default function FeedClient({
         <SlantFrame
           shape="narrowTop"
           border="#c97a2e"
-          background="linear-gradient(160deg, rgba(44,28,12,0.88), rgba(8,10,10,0.96))"
+          background="linear-gradient(160deg, rgba(44,28,12,0.88), rgba(10,10,10,0.96))"
         >
           <form onSubmit={handleCreatePost} className="space-y-3">
             <textarea
@@ -232,7 +232,7 @@ export default function FeedClient({
         <SlantFrame
           shape="narrowTop"
           border="#c97a2e"
-          background="linear-gradient(160deg, rgba(44,28,12,0.88), rgba(8,10,10,0.96))"
+          background="linear-gradient(160deg, rgba(44,28,12,0.88), rgba(10,10,10,0.96))"
           className="flex flex-wrap items-center justify-between gap-3 text-sm text-neutral-200"
         >
           <span>Entre na sua conta para publicar, curtir e comentar.</span>
@@ -266,7 +266,7 @@ export default function FeedClient({
           {posts.map((post) => (
             <article
               key={post.id}
-              className="dl-noise relative space-y-4 rounded-[5px] border border-white/15 bg-[#0a0d0c]/95 p-4 shadow-lg sm:p-5"
+              className="dl-noise relative space-y-4 rounded-[5px] border border-white/15 bg-[#0d0d0d]/95 p-4 shadow-lg sm:p-5"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">

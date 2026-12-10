@@ -232,13 +232,13 @@ export default function PlayerbaseClient() {
       {loading ? (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-24 rounded-[5px] border border-white/10 bg-[#0a0d0c]/80 animate-pulse" />
+            <div key={i} className="h-24 rounded-[5px] border border-white/10 bg-[#0d0d0d]/80 animate-pulse" />
           ))}
         </div>
       ) : data && (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 p-4">
+            <div className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0d0d0d]/92 p-4">
               <p className="font-deadlock text-[10px] font-black uppercase tracking-wider text-neutral-400">
                 Jogadores Únicos (Último Dia)
               </p>
@@ -246,7 +246,7 @@ export default function PlayerbaseClient() {
                 {(lastClosed?.players ?? 0).toLocaleString("pt-BR")}
               </p>
             </div>
-            <div className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 p-4">
+            <div className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0d0d0d]/92 p-4">
               <p className="font-deadlock text-[10px] font-black uppercase tracking-wider text-neutral-400">
                 Partidas (Último Dia)
               </p>
@@ -254,7 +254,7 @@ export default function PlayerbaseClient() {
                 {(lastClosed?.matches ?? 0).toLocaleString("pt-BR")}
               </p>
             </div>
-            <div className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 p-4">
+            <div className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0d0d0d]/92 p-4">
               <p className="font-deadlock text-[10px] font-black uppercase tracking-wider text-neutral-400">
                 Pico Diário (14d)
               </p>
@@ -262,7 +262,7 @@ export default function PlayerbaseClient() {
                 {peakPlayers.toLocaleString("pt-BR")}
               </p>
             </div>
-            <div className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 p-4">
+            <div className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0d0d0d]/92 p-4">
               <p className="font-deadlock text-[10px] font-black uppercase tracking-wider text-neutral-400">
                 Ranqueados (14d)
               </p>
@@ -277,8 +277,8 @@ export default function PlayerbaseClient() {
             <section
               className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_8px_3px_6px] border-2 p-5 sm:p-6 space-y-5"
               style={{
-                borderColor: `color-mix(in srgb, ${accent} 45%, #1b2621)`,
-                background: `linear-gradient(135deg, color-mix(in srgb, ${accent} 16%, #0c1110), #0c1110 70%)`,
+                borderColor: `color-mix(in srgb, ${accent} 45%, #222222)`,
+                background: `linear-gradient(135deg, color-mix(in srgb, ${accent} 16%, #111111), #111111 70%)`,
                 boxShadow: "inset 0 0 40px rgba(0,0,0,0.65), 0 10px 28px rgba(0,0,0,0.85)",
               }}
             >
@@ -455,7 +455,7 @@ export default function PlayerbaseClient() {
                           cy={p.y}
                           r={isActive ? 5.5 : 3.8}
                           fill={isActive ? "#ffffff" : accent}
-                          stroke="#0a0d0c"
+                          stroke="#0d0d0d"
                           strokeWidth="2"
                         />
                         {(points.length <= 16 ||
@@ -544,8 +544,8 @@ export default function PlayerbaseClient() {
           <section
             className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_8px_3px_6px] border-2 p-5 sm:p-6 space-y-4"
             style={{
-              borderColor: "color-mix(in srgb, #f59e0b 35%, #1b2621)",
-              background: "linear-gradient(135deg, color-mix(in srgb, #f59e0b 12%, #0c1110), #0c1110 72%)",
+              borderColor: "color-mix(in srgb, #f59e0b 35%, #222222)",
+              background: "linear-gradient(135deg, color-mix(in srgb, #f59e0b 12%, #111111), #111111 72%)",
               boxShadow: "inset 0 0 40px rgba(0,0,0,0.65), 0 10px 28px rgba(0,0,0,0.85)",
             }}
           >
@@ -594,14 +594,14 @@ export default function PlayerbaseClient() {
                 <path
                   d={WORLD_PATHS.neutral}
                   fill="none"
-                  stroke="#080b0a"
+                  stroke="#0a0a0a"
                   strokeWidth={2}
                   strokeLinejoin="round"
                 />
                 <path
                   d={WORLD_PATHS.neutral}
-                  fill="#151c19"
-                  stroke="#151c19"
+                  fill="#1a1a1a"
+                  stroke="#1a1a1a"
                   strokeWidth={0.7}
                   strokeLinejoin="round"
                 />
@@ -612,8 +612,8 @@ export default function PlayerbaseClient() {
                   const pct = ((count / totalRegions) * 100).toFixed(1);
                   const active = hoveredRegion === reg.id;
                   const alpha = active ? Math.min(0.95, 0.22 + ratio * 0.68 + 0.15) : 0.22 + ratio * 0.68;
-                  // Cor opaca sobre #080b0a para cobrir totalmente as divisas internas
-                  const solidFill = `rgb(${Math.round(8 + 237 * alpha)}, ${Math.round(11 + 147 * alpha)}, ${Math.round(10 + 1 * alpha)})`;
+                  // Cor opaca sobre #0a0a0a para cobrir totalmente as divisas internas
+                  const solidFill = `rgb(${Math.round(10 + 235 * alpha)}, ${Math.round(10 + 148 * alpha)}, ${Math.round(10 + 1 * alpha)})`;
                   const d = WORLD_PATHS[reg.id] ?? "";
 
                   return (
@@ -627,7 +627,7 @@ export default function PlayerbaseClient() {
                       <path
                         d={d}
                         fill="none"
-                        stroke={active ? "#fef3c7" : "#080b0a"}
+                        stroke={active ? "#fef3c7" : "#0a0a0a"}
                         strokeWidth={active ? 2.4 : 2}
                         strokeLinejoin="round"
                         className="transition-all duration-150"
@@ -645,7 +645,7 @@ export default function PlayerbaseClient() {
                         y={reg.pinY - 14}
                         textAnchor="middle"
                         paintOrder="stroke"
-                        stroke="#080b0a"
+                        stroke="#0a0a0a"
                         strokeWidth="4.2"
                         strokeLinejoin="round"
                         className="pointer-events-none font-deadlock uppercase tracking-wider fill-[#f4efe6] text-[17px] font-black"
@@ -657,7 +657,7 @@ export default function PlayerbaseClient() {
                         y={reg.pinY + 3}
                         textAnchor="middle"
                         paintOrder="stroke"
-                        stroke="#080b0a"
+                        stroke="#0a0a0a"
                         strokeWidth="3.8"
                         strokeLinejoin="round"
                         className="pointer-events-none font-deadlock tracking-wide fill-amber-300 text-[14px] font-black"
@@ -669,7 +669,7 @@ export default function PlayerbaseClient() {
                         y={reg.pinY + 17}
                         textAnchor="middle"
                         paintOrder="stroke"
-                        stroke="#080b0a"
+                        stroke="#0a0a0a"
                         strokeWidth="3.2"
                         strokeLinejoin="round"
                         className="pointer-events-none fill-neutral-400 font-mono text-[11px] font-semibold tracking-tight"
@@ -684,7 +684,7 @@ export default function PlayerbaseClient() {
           </section>
 
           <div className="grid grid-cols-1 gap-5">
-            <section className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 p-5 flex flex-col justify-between gap-4">
+            <section className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0d0d0d]/92 p-5 flex flex-col justify-between gap-4">
               <h2 className="font-deadlock text-sm font-black uppercase tracking-wider text-amber-400">
                 Jogadores por Região (Snapshot)
               </h2>
@@ -733,7 +733,7 @@ export default function PlayerbaseClient() {
               </div>
             </section>
 
-            <section className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0a0d0c]/92 p-5 flex flex-col justify-between gap-4">
+            <section className="dl-noise relative rounded-[5px] border border-white/12 bg-[#0d0d0d]/92 p-5 flex flex-col justify-between gap-4">
               <div className="flex flex-wrap items-center justify-between gap-2 min-h-[28px]">
                 <h2 className="font-deadlock text-sm font-black uppercase tracking-wider text-amber-400">
                   Distribuição de Patentes (14d)

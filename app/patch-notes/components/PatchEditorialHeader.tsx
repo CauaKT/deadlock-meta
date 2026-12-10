@@ -35,6 +35,10 @@ interface Props {
   handleExportHighlights: () => Promise<void>;
   noteSearch: string;
   setNoteSearch: Dispatch<SetStateAction<string>>;
+  searchMatchIndex?: number;
+  searchTotalMatches?: number;
+  handleSearchNext?: () => void;
+  handleSearchPrev?: () => void;
   showHighlights: boolean;
   handleJumpToPatchCard: (e: MouseEvent<HTMLAnchorElement>, targetId: string) => void;
   sections: { kind: "section"; id: string; title: string }[];
@@ -57,6 +61,10 @@ export function PatchEditorialHeader({
   handleExportHighlights,
   noteSearch,
   setNoteSearch,
+  searchMatchIndex = 0,
+  searchTotalMatches = 0,
+  handleSearchNext,
+  handleSearchPrev,
   showHighlights,
   handleJumpToPatchCard,
   sections,
@@ -87,7 +95,7 @@ export function PatchEditorialHeader({
                   >
                     <img
                       src={activeNote.heroImage}
-                      alt={cleanPatchTitle(activeDisplayTitle)}
+                      alt={activeDisplayTitle}
                       className="block w-full h-auto"
                     />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070707]/85 via-[#070707]/20 to-transparent" />
@@ -115,7 +123,7 @@ export function PatchEditorialHeader({
                           {activeNote.category === "balance" ? "Atualização / Balance" : "Anúncio Oficial"}
                         </span>
                       </span>
-                      <div className="inline-flex items-center gap-1.5 font-mono text-xs text-[#f4efe6] bg-[#121615] border border-[#2b3532] px-3 py-1 rounded-none shadow-[4px_4px_0_rgba(0,0,0,0.35)]">
+                      <div className="inline-flex items-center gap-1.5 font-mono text-xs text-[#f4efe6] bg-[#151515] border border-[#333333] px-3 py-1 rounded-none shadow-[4px_4px_0_rgba(0,0,0,0.35)]">
                         <svg aria-hidden viewBox="0 0 16 16" className="h-3 w-3 text-amber-400" fill="currentColor">
                           <path d="M4 1.75C4 .995 4.595.4 5.35.4h5.3c.755 0 1.35.595 1.35 1.35v.65h1.25c.966 0 1.75.784 1.75 1.75v8.5a1.75 1.75 0 0 1-1.75 1.75H2.75A1.75 1.75 0 0 1 1 12.65v-8.5C1 3.184 1.784 2.4 2.75 2.4H4v-.65Zm1.5.65h5v-.65a.15.15 0 0 0-.15-.15h-4.7a.15.15 0 0 0-.15.15v.65ZM2.5 5.5v7.15c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V5.5H2.5Z" />
                         </svg>
@@ -144,7 +152,7 @@ export function PatchEditorialHeader({
                           </button>
 
                             <div 
-                              className={`absolute right-0 top-full z-40 mt-2 w-48 origin-top-right overflow-hidden rounded-[8px] border border-neutral-800 bg-[#0c100f] shadow-[0_12px_32px_rgba(0,0,0,0.85)] backdrop-blur-md transition-all duration-200 ease-out ${
+                              className={`absolute right-0 top-full z-40 mt-2 w-48 origin-top-right overflow-hidden rounded-[8px] border border-neutral-800 bg-[#0f0f0f] shadow-[0_12px_32px_rgba(0,0,0,0.85)] backdrop-blur-md transition-all duration-200 ease-out ${
                                 menuOpen 
                                   ? "translate-y-0 scale-100 opacity-100 pointer-events-auto" 
                                   : "-translate-y-2 scale-95 opacity-0 pointer-events-none"
@@ -216,7 +224,7 @@ export function PatchEditorialHeader({
                   </div>
 
                   <h2 className="font-deadlock font-title-official text-3xl sm:text-5xl font-black uppercase italic leading-[1.05] tracking-tight text-[#f7e9d5] drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
-                    {cleanPatchTitle(activeDisplayTitle)}
+                    {activeDisplayTitle}
                   </h2>
 
                   {/* Divisor com Losango */}
@@ -247,20 +255,63 @@ export function PatchEditorialHeader({
                       type="text"
                       value={noteSearch}
                       onChange={(e) => setNoteSearch(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          if (e.shiftKey) {
+                            handleSearchPrev?.();
+                          } else {
+                            handleSearchNext?.();
+                          }
+                        } else if (e.key === "Escape") {
+                          e.preventDefault();
+                          setNoteSearch("");
+                        }
+                      }}
                       placeholder="Filtrar linhas, heróis ou itens nesta atualização..."
-                      className="w-full rounded-[5px] border border-[#f7e9d5]/15 bg-[#0a0d0c] py-2.5 pl-9 pr-8 text-sm text-[#f7e9d5] placeholder:text-[#f7e9d5]/40 outline-none transition-all shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] focus:border-[#60cde3]/70 focus:shadow-[0_0_0_3px_rgba(96,205,227,0.12)]"
+                      className="w-full rounded-[5px] border border-[#f7e9d5]/15 bg-[#0d0d0d] py-2.5 pl-9 pr-28 text-sm text-[#f7e9d5] placeholder:text-[#f7e9d5]/40 outline-none transition-all shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] focus:border-[#d95b2a] focus:shadow-[0_0_0_3px_rgba(217,91,42,0.22)]"
                     />
                     {noteSearch && (
-                      <button
-                        type="button"
-                        onClick={() => setNoteSearch("")}
-                        aria-label="Limpar filtro"
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white cursor-pointer"
-                      >
-                        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.5">
-                          <path d="M18 6 6 18M6 6l12 12" />
-                        </svg>
-                      </button>
+                      <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-0.5 bg-[#0d0d0d]/90 pl-1 rounded-[3px]">
+                        <span className="font-mono text-[11px] text-neutral-400 select-none px-1">
+                          {searchTotalMatches > 0
+                            ? `${searchMatchIndex + 1}/${searchTotalMatches}`
+                            : "0/0"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleSearchPrev}
+                          title="Anterior (Shift+Enter)"
+                          aria-label="Ocorrência anterior"
+                          className="p-1 text-neutral-400 hover:text-amber-300 transition-colors cursor-pointer"
+                        >
+                          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="m18 15-6-6-6 6"/>
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleSearchNext}
+                          title="Próxima (Enter)"
+                          aria-label="Próxima ocorrência"
+                          className="p-1 text-neutral-400 hover:text-amber-300 transition-colors cursor-pointer"
+                        >
+                          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="m6 9 6 6 6-6"/>
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setNoteSearch("")}
+                          title="Limpar (Esc)"
+                          aria-label="Limpar busca"
+                          className="p-1 text-neutral-400 hover:text-white transition-colors cursor-pointer"
+                        >
+                          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.5">
+                            <path d="M18 6 6 18M6 6l12 12" />
+                          </svg>
+                        </button>
+                      </div>
                     )}
                   </div>
 
@@ -305,7 +356,7 @@ export function PatchEditorialHeader({
                           key={sec.id}
                           href={`#${sec.id}`}
                           onClick={(e) => handleJumpToPatchCard(e, sec.id)}
-                          className="rounded-none border border-[#2a3431] bg-[#101413] px-3.5 py-1.5 font-deadlock text-[11px] font-black uppercase tracking-wider text-[#f7e9d5] shadow-[4px_4px_0_rgba(0,0,0,0.35)] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#60cde3] hover:bg-[#161c1a] hover:text-[#60cde3]"
+                          className="rounded-none border border-[#323232] bg-[#131313] px-3.5 py-1.5 font-deadlock text-[11px] font-black uppercase tracking-wider text-[#f7e9d5] shadow-[4px_4px_0_rgba(0,0,0,0.35)] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#d95b2a] hover:bg-[#1a120c] hover:text-[#f59e0b]"
                         >
                           {translateSectionTitle(sec.title)}
                         </a>

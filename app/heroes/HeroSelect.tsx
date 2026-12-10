@@ -454,7 +454,7 @@ function ViewHeroButton({
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[#0d1210]/95 transition-colors duration-200 group-hover:bg-[#1e170d]/95"
+        className="pointer-events-none absolute inset-0 bg-[#111111]/95 transition-colors duration-200 group-hover:bg-[#1e170d]/95"
         style={{
           WebkitMask: `url(${PICK_SCREEN_ASSETS.playBoxFill}) center / 100% 100% no-repeat`,
           mask: `url(${PICK_SCREEN_ASSETS.playBoxFill}) center / 100% 100% no-repeat`,
@@ -853,7 +853,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
 
   const color = `rgb(${active.rgb.join(", ")})`;
   const circleBg = color;
-  const iconColor = "#070908";
+  const iconColor = "#0a0a0a";
   const nameFail = nameFails[active.id] ?? 0;
   const showCardWinRate = sort === "winrate-desc" || sort === "winrate-asc";
   const showCardMatches = sort === "matches";
@@ -862,7 +862,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-svh select-none flex-col overflow-hidden bg-[#070707] wide:h-svh"
+      className="relative flex min-h-[calc(100svh-var(--topbar-h))] select-none flex-col overflow-hidden bg-[#070707] wide:h-[calc(100svh-var(--topbar-h))]"
     >
       {/* Palco A1: textura oficial de ardósia + fumaça + atmosfera dinâmica na cor do herói */}
       <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
@@ -984,7 +984,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
       {/* Vinheta radial sutil só nas bordas externas sem apagar o herói */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_at_50%_50%,transparent_48%,rgba(7,8,7,0.72)_100%)]"
+        className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_at_50%_50%,transparent_48%,rgba(7,7,7,0.72)_100%)]"
       />
 
       {/* Granulação fina sobre o palco */}
@@ -1016,7 +1016,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
 
           <div className="flex flex-1 items-center justify-end gap-2 sm:flex-initial min-[2100px]:gap-2.5">
             {/* Caixa de Pesquisa à esquerda do botão de som */}
-            <div className="group relative flex h-10 w-full max-w-[210px] items-center gap-2 rounded-[5px] border border-neutral-700/80 bg-[#0a0e0d]/95 px-2.5 shadow-[0_4px_14px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] transition-all duration-200 focus-within:border-amber-500 focus-within:shadow-[0_0_18px_rgba(245,158,11,0.25)] focus-within:ring-1 focus-within:ring-amber-500/40 sm:w-48 min-[2100px]:h-11 min-[2100px]:w-64 min-[2100px]:max-w-none">
+            <div className="group relative flex h-10 w-full max-w-[210px] items-center gap-2 rounded-[5px] border border-neutral-700/80 bg-[#0d0d0d]/95 px-2.5 shadow-[0_4px_14px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] transition-all duration-200 focus-within:border-amber-500 focus-within:shadow-[0_0_18px_rgba(245,158,11,0.25)] focus-within:ring-1 focus-within:ring-amber-500/40 sm:w-48 min-[2100px]:h-11 min-[2100px]:w-64 min-[2100px]:max-w-none">
               <span
                 aria-hidden
                 className={`block h-4 w-4 shrink-0 transition-colors ${
@@ -1063,7 +1063,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
               aria-pressed={soundOn}
               title={soundOn ? "Desativar som da seleção" : "Ativar som da seleção"}
               aria-label={soundOn ? "Desativar som da seleção" : "Ativar som da seleção"}
-              className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[5px] border bg-[#0a0e0d]/95 shadow-[0_4px_14px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-amber-400/70 min-[2100px]:h-11 min-[2100px]:w-11 ${
+              className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[5px] border bg-[#0d0d0d]/95 shadow-[0_4px_14px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-amber-400/70 min-[2100px]:h-11 min-[2100px]:w-11 ${
                 soundOn
                   ? "border-emerald-400/70 bg-emerald-500/15 text-[#a8ffc9] shadow-[0_0_18px_rgba(16,185,129,0.22)]"
                   : "border-neutral-700/80 text-neutral-400 hover:border-amber-500/70 hover:text-[#f7e9d5]"
@@ -1095,7 +1095,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
                     playClip(next ? PICK_SCREEN_SOUNDS.menuActivate : PICK_SCREEN_SOUNDS.menuBack, 0.22);
                   }
                 }}
-                className={`relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-[5px] border bg-[#0a0e0d]/95 shadow-[0_4px_14px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-amber-400/70 min-[2100px]:h-11 min-[2100px]:w-11 ${
+                className={`relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-[5px] border bg-[#0d0d0d]/95 shadow-[0_4px_14px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-amber-400/70 min-[2100px]:h-11 min-[2100px]:w-11 ${
                   filterOpen
                     ? "border-amber-500 text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.3)] ring-1 ring-amber-500/50"
                     : hasActiveFilters
@@ -1196,7 +1196,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
                       className={`cursor-pointer rounded-[4px] border px-2 py-1 font-deadlock text-[10px] font-black uppercase tracking-wider transition-colors ${
                         heroTypeFilter === "all"
                           ? "border-amber-500/50 bg-amber-500/15 text-amber-300"
-                          : "border-neutral-800 bg-[#0a0e0d] text-neutral-400 hover:border-neutral-600 hover:text-[#f7e9d5]"
+                          : "border-neutral-800 bg-[#0d0d0d] text-neutral-400 hover:border-neutral-600 hover:text-[#f7e9d5]"
                       }`}
                     >
                       Todas
@@ -1214,7 +1214,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
                           className={`cursor-pointer rounded-[4px] border px-2 py-1 font-deadlock text-[10px] font-black uppercase tracking-wider transition-colors ${
                             activeType
                               ? "border-amber-500/50 bg-amber-500/15 text-amber-300"
-                              : "border-neutral-800 bg-[#0a0e0d] text-neutral-400 hover:border-neutral-600 hover:text-[#f7e9d5]"
+                              : "border-neutral-800 bg-[#0d0d0d] text-neutral-400 hover:border-neutral-600 hover:text-[#f7e9d5]"
                           }`}
                         >
                           {opt.label}
@@ -1244,7 +1244,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
                     className={`flex w-full cursor-pointer items-center justify-between rounded-[4px] border px-2.5 py-2 text-left transition-colors ${
                       showUnreleased
                         ? "border-amber-500/40 bg-amber-500/10 text-amber-200"
-                        : "border-neutral-800 bg-[#0a0e0d] text-neutral-300 hover:border-neutral-700"
+                        : "border-neutral-800 bg-[#0d0d0d] text-neutral-300 hover:border-neutral-700"
                     }`}
                   >
                     <span className="font-deadlock text-xs font-black uppercase tracking-wider">
@@ -1305,7 +1305,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
                 >
                   <span
                     aria-hidden
-                    className="pointer-events-none absolute -inset-4 -z-10 bg-[radial-gradient(closest-side,rgba(7,8,7,0.75)_0%,rgba(7,8,7,0.45)_65%,transparent_100%)]"
+                    className="pointer-events-none absolute -inset-4 -z-10 bg-[radial-gradient(closest-side,rgba(7,7,7,0.75)_0%,rgba(7,7,7,0.45)_65%,transparent_100%)]"
                   />
                   <div
                     className={`absolute inset-0 ${showFlame && !isSearchDimmed ? "lp-card-sway z-20" : "z-0"}`}
@@ -1329,7 +1329,7 @@ export default function HeroSelect({ heroes }: { heroes: SelectHero[] }) {
                       }}
                       aria-label={hero.name}
                       aria-pressed={isActive}
-                      className={`relative block h-full w-full cursor-pointer overflow-hidden bg-[#0c0f0e] outline-none transition-[filter,opacity,border-color] duration-150 focus-visible:ring-2 focus-visible:ring-white/70 ${
+                      className={`relative block h-full w-full cursor-pointer overflow-hidden bg-[#0e0e0e] outline-none transition-[filter,opacity,border-color] duration-150 focus-visible:ring-2 focus-visible:ring-white/70 ${
                         showFlame && !isSearchDimmed
                           ? "z-20"
                           : isActive

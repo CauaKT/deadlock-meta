@@ -21,7 +21,7 @@ export function toBannerDataUrl(file: File): Promise<string> {
       canvas.height = Math.round(img.naturalHeight * scale);
       const ctx = canvas.getContext("2d");
       if (!ctx) return reject(new Error("canvas"));
-      ctx.fillStyle = "#0a0d0c";
+      ctx.fillStyle = "#0d0d0d";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       const mime = "image/jpeg";

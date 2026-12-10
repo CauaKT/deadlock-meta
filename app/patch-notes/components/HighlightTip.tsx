@@ -29,7 +29,7 @@ export function HighlightTip({
 
   return (
     <div
-      className="lp-tip-open pointer-events-none absolute bottom-full left-1/2 isolate z-30 mb-2 w-80 overflow-hidden rounded-[6px] border border-white/15 bg-[#0b0e0d] text-left shadow-[0_18px_40px_rgba(0,0,0,0.7)]"
+      className="lp-tip-open pointer-events-none absolute bottom-full left-1/2 isolate z-30 mb-2 w-80 overflow-hidden rounded-[6px] border border-white/15 bg-[#0d0d0d] text-left shadow-[0_18px_40px_rgba(0,0,0,0.7)]"
       style={
         {
           borderTopColor: accent,

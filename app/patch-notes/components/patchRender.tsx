@@ -17,7 +17,8 @@ export function renderHighlightedText(text: string, query: string): ReactNode {
     parts.push(
       <mark
         key={`${matchIdx}-${cursor}`}
-        className="rounded-[2px] bg-amber-400/25 px-0.5 text-amber-200"
+        data-patch-match="true"
+        className="lp-search-match rounded-[2px] bg-amber-400/30 px-0.5 text-amber-100 ring-1 ring-amber-400/40"
       >
         {text.slice(matchIdx, matchIdx + query.length)}
       </mark>,

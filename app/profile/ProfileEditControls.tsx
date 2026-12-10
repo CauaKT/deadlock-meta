@@ -108,7 +108,7 @@ function HeroPicker({
         aria-modal="true"
         aria-label="Escolher herói do banner"
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[92vh] w-full max-w-3xl flex-col gap-4 rounded-2xl border border-neutral-800 bg-[#0a0d0c] p-5 shadow-2xl"
+        className="flex max-h-[92vh] w-full max-w-3xl flex-col gap-4 rounded-2xl border border-neutral-800 bg-[#0d0d0d] p-5 shadow-2xl"
       >
         <div className="flex items-center justify-between">
           <h3 className="font-deadlock text-lg font-black uppercase tracking-wider text-[#f4efe6]">Herói do banner</h3>
@@ -128,7 +128,7 @@ function HeroPicker({
               Selecione um herói para ver a prévia
             </div>
           )}
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0a0d0c] via-[#0a0d0c]/30 to-black/40" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d0d0d] via-[#0d0d0d]/30 to-black/40" />
           {pending && (
             <span className="absolute bottom-2 left-3 font-deadlock text-sm font-black uppercase tracking-wider text-[#f4efe6]">
               {pending.name}

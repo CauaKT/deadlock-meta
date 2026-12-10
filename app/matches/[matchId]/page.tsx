@@ -200,7 +200,7 @@ export default async function MatchDetailPage({
           match.winningTeam === 0,
           "slantLeft",
           "#c97a2e",
-          "linear-gradient(160deg, rgba(44,28,12,0.88), rgba(8,10,10,0.96))",
+          "linear-gradient(160deg, rgba(44,28,12,0.88), rgba(10,10,10,0.96))",
         )}
         {renderTeam(
           "The Sapphire Flame",

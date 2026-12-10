@@ -155,7 +155,7 @@ export function ApiWakeOverlay({
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#070908]/95 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0a]/95 p-4 backdrop-blur-md"
     >
       <ApiWakePanel stage={stage} elapsedMs={elapsedMs} onCancelAction={onCancelAction} />
     </div>
@@ -195,7 +195,7 @@ export function ApiWakingAutoRefresh() {
   }, [router]);
 
   return (
-    <div className="flex min-h-[calc(100svh-180px)] items-center justify-center py-8">
+    <div className="flex min-h-[calc(100svh-var(--topbar-h)-180px)] items-center justify-center py-8">
       <ApiWakePanel
         stage={stage}
         elapsedMs={elapsedMs}
