@@ -416,6 +416,27 @@ export async function getServerPatchNoteTranslation(
   }
 }
 
+export async function getServerCachedPatchNoteTranslation(
+  gid: string,
+  timeoutMs = 1000,
+): Promise<PatchNoteTranslationResponse | null> {
+  if (!/^\d{6,30}$/.test(gid)) return null;
+  try {
+    const res = await fetch(
+      apiUrl(`/external-data/patch-notes/${encodeURIComponent(gid)}/pt-br/cached`),
+      {
+        next: { revalidate: 600 },
+        signal: AbortSignal.timeout(timeoutMs),
+      },
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as PatchNoteTranslationResponse;
+    return data?.available ? data : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getServerPatchNoteTitles(
   timeoutMs = 1500,
 ): Promise<Record<string, string>> {

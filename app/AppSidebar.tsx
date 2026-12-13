@@ -6,7 +6,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
   closeMobileDrawer,
-  toggleSidebarCollapsed,
   useMobileDrawerOpen,
   useSidebarCollapsed,
 } from "./sidebarState";
@@ -29,12 +28,13 @@ const NAV_SECTIONS: NavItem[][] = [
   [
     {
       href: "/",
-      label: "Tracker",
+      label: "Home",
       match: (p) => p === "/",
       icon: (
         <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="11" cy="11" r="8" />
-          <path d="m21 21-4.3-4.3" />
+          <path d="M3 10.5 12 3l9 7.5" />
+          <path d="M5 9.5V21h14V9.5" />
+          <path d="M10 21v-6h4v6" />
         </svg>
       ),
     },
@@ -280,10 +280,6 @@ export default function AppSidebar() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [mobileOpen]);
-
-  const toggleCollapsed = () => {
-    toggleSidebarCollapsed();
-  };
 
   const renderLinks = (isCompact: boolean) => (
     <nav className="flex-1 overflow-y-auto px-2.5 py-3 lp-scroll">

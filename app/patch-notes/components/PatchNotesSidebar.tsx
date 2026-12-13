@@ -20,6 +20,7 @@ interface Props {
   lang: LanguageMode;
   translationsByGid: Record<string, PatchNoteTranslationResponse>;
   titleTranslationsByGid?: Record<string, string>;
+  className?: string;
 }
 
 export function PatchNotesSidebar({
@@ -34,9 +35,10 @@ export function PatchNotesSidebar({
   lang,
   translationsByGid,
   titleTranslationsByGid = {},
+  className,
 }: Props) {
   return (
-<aside className="dl-noise dl-halftone relative z-20 rounded-[3px_8px_3px_6px] border border-white/12 bg-[#080808] p-3.5 sm:p-4 space-y-3.5 shadow-[inset_0_0_24px_rgba(0,0,0,0.5),6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[inset_0_0_24px_rgba(0,0,0,0.5),12px_12px_0_rgba(0,0,0,0.25)] lg:sticky lg:top-[calc(var(--topbar-h)+1.5rem)]">
+    <aside className={`dl-noise dl-halftone relative z-20 rounded-[3px_8px_3px_6px] border border-white/12 bg-[#080808] p-3.5 sm:p-4 space-y-3.5 shadow-[inset_0_0_24px_rgba(0,0,0,0.5),6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[inset_0_0_24px_rgba(0,0,0,0.5),12px_12px_0_rgba(0,0,0,0.25)] lg:sticky lg:top-[calc(var(--topbar-h)+1.5rem)] ${className || ""}`}>
             <span
               aria-hidden
               className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-500/50 to-transparent"

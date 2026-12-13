@@ -187,7 +187,7 @@ export function TopicCard({
               background: `linear-gradient(135deg, color-mix(in srgb, ${topicAccent} 10%, #111111), #0a0a0a 65%)`,
             }}
           >
-            <ul className="space-y-1">
+            <ul className="space-y-2.5 pl-0.5">
               {node.entries.map((entry, eIdx) => {
                 const ptFull = translateText(entry.originalPlain);
                 const ptText = ptFull
@@ -197,16 +197,16 @@ export function TopicCard({
                 return (
                   <li
                     key={eIdx}
-                    className={`group flex items-start gap-3 text-sm leading-relaxed text-neutral-200/95 transition-colors hover:bg-white/[0.03] px-2 py-1.5 -mx-2 rounded-[4px] ${
-                      entry.nested ? "pl-8 text-[13px] text-neutral-400" : ""
-                    } ${eIdx > 0 && !entry.nested ? "border-t border-white/[0.04]" : ""}`}
+                    className={`group flex items-start gap-3 text-sm leading-relaxed text-neutral-200/95 transition-colors hover:bg-white/[0.02] p-1 -mx-1 rounded-[4px] ${
+                      entry.nested ? "pl-6 text-[13px] text-neutral-400" : ""
+                    }`}
                   >
                     <span
                       aria-hidden
-                      className={`shrink-0 rotate-45 rounded-[1px] ${
+                      className={`shrink-0 ${
                         entry.nested
-                          ? "mt-[8px] h-1.5 w-1.5 border bg-transparent"
-                          : "mt-[7px] h-2 w-2 border border-white/20 transition-transform group-hover:scale-125"
+                          ? "mt-2 h-1.5 w-1.5 rounded-full border border-neutral-500 bg-transparent"
+                          : "mt-[7px] h-2 w-2 rotate-45 rounded-[1px] border border-white/20 transition-transform group-hover:scale-125"
                       }`}
                       style={
                         entry.nested

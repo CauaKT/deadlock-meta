@@ -1,25 +1,34 @@
 import type { Metadata } from "next";
-import { getServerPatchNoteTranslation } from "@/lib/backend/server";
+import { getServerCachedPatchNoteTranslation } from "@/lib/backend/server";
 import {
   calculateTier,
   computeHeroMatchStats,
   fetchHeroesAnalytics,
   fetchHeroesAssets,
   fetchShopItems,
+  fetchSteamPatchNotes,
   getDefaultRank,
   getPlayableHeroes,
   isPlayableHero,
   minMatchesForRank,
   resolveActivePatches,
   resolvePatchWindow,
-  SAMPLE_THRESHOLDS,
 } from "@/lib/deadlock";
+import type { HomeLatestPatch } from "./HomePatchNotesCard";
 import HomeTracker, {
   type HomeMetaHero,
-  type HomePatchMover,
   type HomeTrackerHero,
   type HomeTrackerItem,
 } from "./HomeTracker";
+import { SECTION_STYLE_META } from "./patch-notes/patchShared";
+import {
+  buildTranslatedPatchPlainText,
+  cleanPatchTitle,
+  extractPatchImages,
+  extractPatchSummary,
+  lookupPatchTranslation,
+  summarizePatchLanes,
+} from "./patch-notes/patchText";
 
 export const instant = false;
 
@@ -38,18 +47,15 @@ export default async function Home() {
   });
   const datedPatches = readyPatches.filter((p) => typeof p.since === "number");
   const currentPatch = datedPatches[0];
-  const prevPatch = datedPatches[1];
   const { patchUntil } = resolvePatchWindow(allPatches, currentPatch?.id);
 
-  const [heroesMap, shopItems, statsNow, statsPrev] = await Promise.all([
+  const [heroesMap, shopItems, statsNow, patchNotes] = await Promise.all([
     fetchHeroesAssets(),
     fetchShopItems(),
     currentPatch
       ? fetchHeroesAnalytics(currentPatch.since, patchUntil, defaultRank.minBadge)
       : fetchHeroesAnalytics(undefined, undefined, defaultRank.minBadge),
-    prevPatch && currentPatch
-      ? fetchHeroesAnalytics(prevPatch.since, currentPatch.since, defaultRank.minBadge)
-      : Promise.resolve([]),
+    fetchSteamPatchNotes().catch(() => []),
   ]);
 
   const heroes: HomeTrackerHero[] = getPlayableHeroes(heroesMap).map((h) => ({
@@ -68,6 +74,7 @@ export default async function Home() {
         id: h.id,
         name: h.name,
         image: h.images?.icon_image_small ?? h.images?.icon_hero_card ?? null,
+        cardImage: h.images?.icon_hero_card_webp ?? h.images?.icon_hero_card ?? h.images?.icon_image_small ?? null,
         matches,
         winRate,
         tier: calculateTier(winRate),
@@ -77,43 +84,86 @@ export default async function Home() {
     .sort((a, b) => b.winRate - a.winRate)
     .slice(0, 6);
 
-  const prevByHero = new Map(statsPrev.map((s) => [s.hero_id, s]));
-  const allMovers: HomePatchMover[] = [];
-
-  for (const now of statsNow) {
-    const prev = prevByHero.get(now.hero_id);
-    const h = heroesMap[now.hero_id];
-    if (!prev || !isPlayableHero(h)) continue;
-    const currStats = computeHeroMatchStats(now);
-    const prevStats = computeHeroMatchStats(prev);
-    if (
-      currStats.matches < SAMPLE_THRESHOLDS.patchTrackerHero ||
-      prevStats.matches < SAMPLE_THRESHOLDS.patchTrackerHero
-    ) {
-      continue;
+  const heroKeys = new Set<string>();
+  for (const h of Object.values(heroesMap)) {
+    if (!h?.name || h.name.startsWith("hero_")) continue;
+    heroKeys.add(h.name.toLowerCase());
+    if (/^the\s+/i.test(h.name)) {
+      heroKeys.add(h.name.replace(/^the\s+/i, "").toLowerCase());
     }
-
-    const wrNow = currStats.winRate;
-    const wrPrev = prevStats.winRate;
-
-    allMovers.push({
-      id: h.id,
-      name: h.name,
-      image: h.images?.icon_image_small ?? h.images?.icon_hero_card ?? null,
-      winRateNow: wrNow,
-      winDelta: wrNow - wrPrev,
-    });
   }
 
-  const risers = [...allMovers]
-    .filter((m) => m.winDelta > 0)
-    .sort((a, b) => b.winDelta - a.winDelta)
-    .slice(0, 3);
+  const itemKeys = new Set<string>();
+  for (const item of shopItems) {
+    if (item.sortName) itemKeys.add(item.sortName.toLowerCase());
+    if (item.name) itemKeys.add(item.name.toLowerCase());
+  }
 
-  const fallers = [...allMovers]
-    .filter((m) => m.winDelta < 0)
-    .sort((a, b) => a.winDelta - b.winDelta)
-    .slice(0, 3);
+  const latestNote = patchNotes[0] ?? null;
+
+  let latestPatch: HomeLatestPatch | null = null;
+  if (latestNote) {
+    const cachedTranslation = await getServerCachedPatchNoteTranslation(
+      latestNote.id,
+      1000,
+    ).catch(() => null);
+    const trMap = cachedTranslation?.translations ?? {};
+    const rawLanes = summarizePatchLanes(latestNote.blocks, { heroKeys, itemKeys });
+
+    const lanes = rawLanes.slice(0, 3).map((lane) => {
+      const translatedPreview = lane.firstPreview
+        ? lookupPatchTranslation(trMap, lane.firstPreview)
+        : null;
+      const firstPreview =
+        translatedPreview && translatedPreview !== lane.firstPreview
+          ? translatedPreview
+          : lane.firstPreview;
+
+      return {
+        ...lane,
+        firstPreview,
+        color:
+          SECTION_STYLE_META[lane.styleKey]?.color ??
+          SECTION_STYLE_META[lane.laneTitle.trim().toLowerCase()]?.color ??
+          SECTION_STYLE_META.general.color,
+      };
+    });
+
+    const fallbackTitle = cleanPatchTitle(latestNote.title) || latestNote.title;
+    const translatedTitleRaw = cachedTranslation?.titlePt
+      ? cleanPatchTitle(cachedTranslation.titlePt)
+      : "";
+    const title =
+      translatedTitleRaw && translatedTitleRaw !== fallbackTitle
+        ? translatedTitleRaw
+        : fallbackTitle;
+
+    let summary: string | null = null;
+    if (lanes.length === 0) {
+      const fallbackSummary = extractPatchSummary(latestNote.plainText, 360, false) || null;
+      if (Object.keys(trMap).length > 0) {
+        const { text: plainForSummary, translatedAny } = buildTranslatedPatchPlainText(
+          latestNote.blocks,
+          latestNote.plainText,
+          trMap,
+        );
+        summary = translatedAny
+          ? extractPatchSummary(plainForSummary, 360, false) || null
+          : fallbackSummary;
+      } else {
+        summary = fallbackSummary;
+      }
+    }
+
+    latestPatch = {
+      id: latestNote.id,
+      title,
+      publishedAt: latestNote.publishedAt,
+      images: extractPatchImages(latestNote.blocks, latestNote.heroImage, 4),
+      summary,
+      lanes,
+    };
+  }
 
   const items: HomeTrackerItem[] = shopItems.map((item) => ({
     className: item.className,
@@ -129,10 +179,8 @@ export default async function Home() {
         heroes={heroes}
         items={items}
         metaTop={metaTop}
-        risers={risers}
-        fallers={fallers}
         patchLabel={currentPatch?.label ?? "Patch Atual"}
-        prevPatchLabel={prevPatch?.label ?? "Patch Anterior"}
+        latestPatch={latestPatch}
       />
     </div>
   );

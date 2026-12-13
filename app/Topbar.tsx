@@ -13,9 +13,9 @@ import {
 } from "./sidebarState";
 
 export default function Topbar() {
-  const collapsed = useSidebarCollapsed();
   const [searchOpen, setSearchOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const collapsed = useSidebarCollapsed();
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -38,7 +38,7 @@ export default function Topbar() {
   return (
     <>
       <header className="sticky top-0 z-40 h-[var(--topbar-h)] w-full flex items-center justify-between border-b border-neutral-800/80 bg-[#0d0d0d] px-3 sm:px-4 select-none">
-        {/* ESQUERDA: Botão Hambúrguer (mobile) / Colapso (desktop) + Logo */}
+        {/* ESQUERDA: Botão Hambúrguer (mobile) + Logo */}
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0">
           {/* Hambúrguer (< lg) */}
           <button
@@ -52,13 +52,14 @@ export default function Topbar() {
             </svg>
           </button>
 
-          {/* Colapso (lg+) */}
+          {/* Colapso da sidebar (lg+) */}
           <button
             type="button"
             onClick={toggleSidebarCollapsed}
             title={collapsed ? "Expandir barra lateral" : "Recolher barra lateral"}
             aria-label={collapsed ? "Expandir barra lateral" : "Recolher barra lateral"}
-            className="hidden lg:flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] border border-neutral-800/80 bg-neutral-900/70 text-neutral-400 hover:border-amber-500/50 hover:text-amber-400 transition-colors cursor-pointer"
+            aria-expanded={!collapsed}
+            className="hidden lg:flex h-8 w-8 shrink-0 items-center justify-center text-neutral-300 hover:text-[#f4efe6] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70"
           >
             <svg
               viewBox="0 0 24 24"

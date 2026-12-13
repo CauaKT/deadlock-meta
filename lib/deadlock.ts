@@ -1005,13 +1005,54 @@ function parseSteamBbcodeBlocks(rawContent: string): {
   };
 }
 
+function normalizeTitle(title: string): string {
+  return title.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+async function fetchSteamEventBanners(): Promise<Map<string, string>> {
+  const map = new Map<string, string>();
+  try {
+    const res = await fetch(
+      "https://store.steampowered.com/events/ajaxgetpartnereventspageable/?appid=1422450",
+      {
+        next: { revalidate: 3600 },
+        signal: (AbortSignal as any).timeout?.(2500),
+      }
+    );
+    if (!res.ok) return map;
+    const data = await res.json();
+    const events = data?.events;
+    if (!Array.isArray(events)) return map;
+
+    for (const ev of events) {
+      const name = normalizeTitle(ev.event_name || "");
+      if (!name) continue;
+
+      try {
+        const js = typeof ev.jsondata === "string" ? JSON.parse(ev.jsondata) : ev.jsondata;
+        const imgFile = js?.localized_title_image?.[0];
+        if (imgFile) {
+          const clanAccountId = (BigInt(ev.clan_steamid) & BigInt(0xffffffff)).toString();
+          map.set(name, `https://clan.fastly.steamstatic.com/images/${clanAccountId}/${imgFile}`);
+        }
+      } catch {
+        // Ignora jsondata malformado
+      }
+    }
+  } catch {
+    // Ignora erros de rede ou timeout
+  }
+  return map;
+}
+
 export async function fetchSteamPatchNotes(): Promise<SteamPatchNote[]> {
   try {
-    const [steamRes, officialNotes] = await Promise.all([
+    const [steamRes, officialNotes, eventBanners] = await Promise.all([
       fetch(DEADLOCK_DATA_CONFIG.steamNewsUrl, {
         next: { revalidate: DEADLOCK_DATA_CONFIG.revalidate.patchesSeconds },
       }),
       fetchOfficialPatchNotes(30),
+      fetchSteamEventBanners(),
     ]);
     if (!steamRes.ok) return [];
 
@@ -1063,7 +1104,10 @@ export async function fetchSteamPatchNotes(): Promise<SteamPatchNote[]> {
           unixTimestamp,
           url,
           category,
-          heroImage: parsed.heroImage,
+          heroImage:
+            category === "feature"
+              ? eventBanners.get(normalizeTitle(title)) ?? null
+              : parsed.heroImage,
           blocks: parsed.blocks,
           plainText: parsed.plainText,
         };

@@ -18,6 +18,8 @@
   --dl-orange: #d95b2a;
   --grain-opacity: 0.25;
   --grain-blend: hard-light;
+  --film-grain-opacity: 0.16;
+  --film-grain-blend: hard-light;
   color-scheme: dark;
 }
 
@@ -269,8 +271,8 @@ h1, h2, h3, h4 {
   background: linear-gradient(to right, var(--c) var(--p), rgba(255, 255, 255, 0.12) var(--p));
 }
 .dl-film-grain {
-  opacity: var(--grain-opacity, 0.16);
-  mix-blend-mode: var(--grain-blend, hard-light);
+  opacity: var(--film-grain-opacity, 0.16);
+  mix-blend-mode: var(--film-grain-blend, hard-light);
   background-image: url("/textures/film-grain.webp");
   background-repeat: repeat;
   background-size: 512px 512px;
@@ -670,11 +672,27 @@ html {
   }
 }
 
+@keyframes lp-patch-transition {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.lp-patch-transition {
+  animation: lp-patch-transition 280ms ease-out backwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lp-tip-open,
   .lp-ability-tip-enter,
   .lp-ability-tip-exit,
-  .lp-patch-card-glow {
+  .lp-patch-card-glow,
+  .lp-patch-transition {
     animation: none;
   }
   .lp-patch-card-glow {
@@ -882,7 +900,137 @@ html {
   }
 }
 
+@keyframes lp-carousel-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.lp-carousel-progress {
+  animation: lp-carousel-progress 5s linear forwards;
+}
+
+.lp-carousel-thumb {
+  transform: translateX(calc(var(--i, 0) * (1.5rem + 0.375rem)));
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lp-carousel-track {
+  --drag-x: 0px;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+.lp-carousel-slide img {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+
+.lp-carousel-track[data-animating="true"]:not([data-no-transition="true"]):not([data-dragging="true"]) > .lp-carousel-slide {
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.lp-carousel-track[data-dragging="true"] > .lp-carousel-slide,
+.lp-carousel-track[data-no-transition="true"] > .lp-carousel-slide {
+  transition: none !important;
+  will-change: transform;
+}
+.lp-carousel-slide[data-precomposite="true"] {
+  will-change: transform;
+}
+
+@keyframes lp-dropdown-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.lp-dropdown-in {
+  animation: lp-dropdown-in 200ms ease-out forwards;
+}
+
+@keyframes lp-notif-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+.lp-notif-spin-first {
+  animation: lp-notif-spin 700ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+  will-change: transform;
+}
+.lp-notif-spin-loop {
+  animation: lp-notif-spin 600ms linear 1;
+  will-change: transform;
+}
+
+@keyframes lp-notif-flash {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.lp-notif-flash {
+  animation: lp-notif-flash 600ms ease-in-out forwards;
+  will-change: opacity;
+}
+
+@keyframes lp-notif-list-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.lp-notif-list-in {
+  animation: lp-notif-list-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes lp-notif-shake {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-3px, 0, 0);
+  }
+  40% {
+    transform: translate3d(3px, 0, 0);
+  }
+  60% {
+    transform: translate3d(-2px, 0, 0);
+  }
+  80% {
+    transform: translate3d(2px, 0, 0);
+  }
+}
+.lp-notif-shake {
+  animation: lp-notif-shake 350ms ease-in-out 1;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .lp-carousel-track[data-animating="true"] > .lp-carousel-slide {
+    transition: none !important;
+  }
+  .lp-carousel-thumb {
+    transition: none;
+  }
   .lp-load,
   .lp-hero-slide-in,
   .lp-dl-assemble-outer,
@@ -900,8 +1048,16 @@ html {
   .lp-card-in,
   .lp-bar,
   .cmp-enter,
+  .lp-dropdown-in,
+  .lp-carousel-progress,
+  .lp-notif-spin-first,
+  .lp-notif-spin-loop,
+  .lp-notif-shake,
   .lp-shimmer::after {
     animation: none;
+  }
+  .lp-notif-list-in {
+    animation: lp-fade-in 150ms ease-out both;
   }
   .lp-card-sway {
     transform: scale(1.15) rotate(-1.5deg);

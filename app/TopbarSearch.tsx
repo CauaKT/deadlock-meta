@@ -19,6 +19,9 @@ export default function TopbarSearch({ inputRef }: TopbarSearchProps) {
     onSelectResult: () => setIsOpen(false),
   });
 
+  const hasQuery = search.query.trim().length > 0;
+  const showDropdown = isOpen && hasQuery;
+
   useEffect(() => {
     setIsOpen(false);
   }, [pathname]);
@@ -40,9 +43,7 @@ export default function TopbarSearch({ inputRef }: TopbarSearchProps) {
       inputRef.current?.blur();
       return;
     }
-    if (!isOpen) {
-      setIsOpen(true);
-    }
+    if (!showDropdown) return;
     search.handleInputKeyDown(e);
   };
 
@@ -50,8 +51,8 @@ export default function TopbarSearch({ inputRef }: TopbarSearchProps) {
     <div ref={containerRef} className="relative w-full">
       <div
         role="combobox"
-        aria-expanded={isOpen}
-        aria-controls="topbar-search-dropdown"
+        aria-expanded={showDropdown}
+        aria-controls={showDropdown ? "topbar-search-dropdown" : undefined}
         aria-haspopup="listbox"
         className="flex w-full items-center justify-between gap-2.5 rounded-[5px] border border-neutral-800/90 bg-neutral-900/70 px-3 py-1.5 text-xs text-neutral-400 transition-colors focus-within:border-amber-500/50 focus-within:text-[#f4efe6]"
       >
@@ -74,22 +75,22 @@ export default function TopbarSearch({ inputRef }: TopbarSearchProps) {
             type="text"
             value={search.query}
             onChange={(e) => {
-              search.setQuery(e.target.value);
-              if (!isOpen) setIsOpen(true);
+              const next = e.target.value;
+              search.setQuery(next);
+              setIsOpen(next.trim().length > 0);
             }}
-            onFocus={() => setIsOpen(true)}
+            onFocus={() => {
+              if (hasQuery) setIsOpen(true);
+            }}
             onKeyDown={handleKeyDown}
             placeholder="Buscar heróis, itens, @jogadores, IDs..."
             className="w-full min-w-0 bg-transparent text-xs text-[#f4efe6] placeholder:text-neutral-400 focus:outline-none"
           />
         </span>
-        <kbd className="shrink-0 select-none rounded border border-neutral-700 bg-neutral-950 px-1.5 py-0.5 font-mono text-[10px] text-neutral-400">
-          Ctrl K
-        </kbd>
       </div>
 
-      {isOpen && (
-        <div className="absolute left-0 top-full mt-2 z-40 min-w-full w-max max-w-[min(36rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-neutral-800 bg-[#0d0d0d] shadow-[0_24px_60px_rgba(0,0,0,0.95)]">
+      {showDropdown && (
+        <div className="absolute left-0 top-full mt-2 z-40 min-w-full w-max max-w-[min(36rem,calc(100vw-2rem))] origin-top-left lp-dropdown-in motion-reduce:animate-none overflow-hidden rounded-2xl border border-neutral-800 bg-[#0d0d0d] shadow-[0_24px_60px_rgba(0,0,0,0.95)]">
           <div
             id="topbar-search-dropdown"
             role="listbox"

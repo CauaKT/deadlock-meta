@@ -2,13 +2,23 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useDeferredValue, type ReactNode } from "react";
 import { useConfirm } from "@/components/ui/ConfirmModal";
+import HomeBuildsCard, { type BuildSummaryItem } from "./HomeBuildsCard";
+import HomeCommunityCard, {
+  type CommunityFeedItem,
+  type CommunityLfgItem,
+} from "./HomeCommunityCard";
+import HomeLeaderboardCard, {
+  type LeaderboardCardEntry,
+} from "./HomeLeaderboardCard";
+import HomeMetaCard, { type HomeMetaHero } from "./HomeMetaCard";
+import HomePatchNotesCard, { type HomeLatestPatch } from "./HomePatchNotesCard";
+import HomeTournamentsCard, { type TournamentSummaryItem } from "./HomeTournamentsCard";
 import {
   LEADERBOARD_CONFIG,
   LEADERBOARD_REGIONS,
   SLOT_META,
-  formatRankInfo,
 } from "@/lib/data/config";
 
 export interface HomeTrackerHero {
@@ -25,22 +35,7 @@ export interface HomeTrackerItem {
   cost: number;
 }
 
-export interface HomeMetaHero {
-  id: number;
-  name: string;
-  image: string | null;
-  matches: number;
-  winRate: number;
-  tier: string;
-}
-
-export interface HomePatchMover {
-  id: number;
-  name: string;
-  image: string | null;
-  winRateNow: number;
-  winDelta: number;
-}
+export type { HomeMetaHero } from "./HomeMetaCard";
 
 interface RecentSearch {
   label: string;
@@ -50,50 +45,11 @@ interface RecentSearch {
   kind?: "profile" | "player" | "match" | "hero" | "item";
 }
 
-interface LeaderboardEntry {
-  rank: number;
-  accountId: number | null;
-  accountName: string;
-  avatarUrl?: string | null;
-  badgeLevel: number | null;
-  rankedRank?: number | null;
-  rankedSubrank?: number | null;
-  points?: number | null;
-  matches?: number | null;
-  winRate?: number | null;
-  topHeroIds: number[];
-}
+export type LeaderboardEntry = LeaderboardCardEntry;
 
-interface LfgSummaryItem {
-  id: string;
-  region: string;
-  rankTier: string;
-  mode: string;
-  note: string;
-  author: { username: string; handle: string | null };
-}
-
-interface BuildSummaryItem {
-  id: string;
-  heroId: number;
-  title: string;
-  author: string;
-}
-
-interface TournamentSummaryItem {
-  id: string;
-  title: string;
-  region: string;
-  status: "ONGOING" | "UPCOMING" | "FINISHED";
-  prizePool: string | null;
-  startsAt?: string;
-}
-
-interface FeedSummaryItem {
-  id: string;
-  content: string;
-  author: { username: string; handle: string | null };
-}
+export type { CommunityFeedItem, CommunityLfgItem };
+export type LfgSummaryItem = CommunityLfgItem;
+export type FeedSummaryItem = CommunityFeedItem;
 
 const STORAGE_KEY = "lp_recent_tracker_searches";
 const RECENT_TABS_KEY = "lp_recent_tabs";
@@ -222,24 +178,6 @@ const SLOT_BADGE: Record<HomeTrackerItem["slot"], string> = {
   spirit: SLOT_META.spirit.badgeClass,
 };
 
-const TOURNAMENT_STATUS_STYLE: Record<
-  TournamentSummaryItem["status"],
-  { label: string; cls: string }
-> = {
-  ONGOING: {
-    label: "AO VIVO",
-    cls: "border-emerald-500/40 bg-emerald-500/15 text-emerald-300",
-  },
-  UPCOMING: {
-    label: "EM BREVE",
-    cls: "border-amber-500/40 bg-amber-500/15 text-amber-300",
-  },
-  FINISHED: {
-    label: "ENCERRADO",
-    cls: "border-white/15 bg-white/5 text-neutral-400",
-  },
-};
-
 function ArrowRightIcon({ className = "h-3 w-3 shrink-0" }: { className?: string }) {
   return (
     <svg
@@ -279,23 +217,21 @@ export default function HomeTracker({
   heroes,
   items,
   metaTop,
-  risers,
-  fallers,
   patchLabel,
-  prevPatchLabel,
+  latestPatch,
 }: {
   heroes: HomeTrackerHero[];
   items: HomeTrackerItem[];
   metaTop: HomeMetaHero[];
-  risers: HomePatchMover[];
-  fallers: HomePatchMover[];
   patchLabel: string;
-  prevPatchLabel: string;
+  latestPatch: HomeLatestPatch | null;
 }) {
   const router = useRouter();
   const heroMap = useMemo(() => new Map(heroes.map((h) => [h.id, h])), [heroes]);
+  const itemMap = useMemo(() => new Map(items.map((i) => [i.className, i])), [items]);
 
   const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query);
   const [recent, setRecent] = useState<RecentSearch[]>([]);
   const [recentTabs, setRecentTabs] = useState<string[]>(DEFAULT_RECENT_TABS);
   const [searchFocused, setSearchFocused] = useState(false);
@@ -573,7 +509,7 @@ export default function HomeTracker({
   };
 
   const catalogMatches = useMemo(() => {
-    const raw = query.trim();
+    const raw = deferredQuery.trim();
     if (raw.length < 2 || raw.startsWith("@") || isSteamInput(raw) || /^\d+$/.test(raw)) {
       return { heroes: [] as HomeTrackerHero[], items: [] as HomeTrackerItem[] };
     }
@@ -582,7 +518,7 @@ export default function HomeTracker({
       heroes: heroes.filter((h) => normalizeText(h.name).includes(q)).slice(0, 4),
       items: items.filter((i) => normalizeText(i.name).includes(q)).slice(0, 4),
     };
-  }, [query, heroes, items]);
+  }, [deferredQuery, heroes, items]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -805,16 +741,16 @@ export default function HomeTracker({
           </p>
 
           {/* Barra de Busca unificada */}
-          <div ref={searchBoxRef} className="space-y-2">
+          <div ref={searchBoxRef} className="relative z-30 space-y-2">
             <form
               onSubmit={handleSubmit}
-              className="dl-noise relative flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 rounded-[4px] border border-[#f7e9d5]/15 bg-[#0e1316]/95 p-1.5 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)] focus-within:border-[#60cde3]/70 transition-colors"
+              className="dl-noise relative flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 rounded-[4px] border border-[#f7e9d5]/15 bg-[#0a0a0a] p-1.5 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)] focus-within:border-[#d95b2a] focus-within:ring-1 focus-within:ring-[#d95b2a]/40 transition-colors"
             >
               <div className="flex flex-1 items-center gap-2.5 min-w-0 px-2.5">
                 <svg
                   aria-hidden
                   viewBox="0 0 24 24"
-                  className="h-4 w-4 shrink-0 text-[#60cde3]"
+                  className="h-4 w-4 shrink-0 text-[#d95b2a]"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
@@ -856,20 +792,46 @@ export default function HomeTracker({
               </button>
             </form>
 
-            {searchFocused &&
-              recent.length > 0 &&
-              catalogMatches.heroes.length === 0 &&
-              catalogMatches.items.length === 0 &&
-              !disambiguate && (
-                <div className="dl-noise relative rounded-[5px] border border-white/15 bg-[#0d0d0d]/98 shadow-2xl overflow-hidden text-left">
+            {(() => {
+              const isRecentOpen =
+                searchFocused &&
+                recent.length > 0 &&
+                catalogMatches.heroes.length === 0 &&
+                catalogMatches.items.length === 0 &&
+                !disambiguate;
+
+              return (
+                <div
+                  aria-hidden={!isRecentOpen}
+                  className={`dl-noise absolute left-0 right-0 top-full mt-2 z-50 rounded-[5px] border border-white/15 bg-[#0d0d0d] shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,255,255,0.06)] overflow-hidden text-left transition-all duration-200 ease-out origin-top ${
+                    isRecentOpen
+                      ? "opacity-100 scale-100 translate-y-0 pointer-events-auto visible"
+                      : "opacity-0 scale-[0.98] -translate-y-2 pointer-events-none invisible"
+                  }`}
+                >
                   <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.02] px-3 py-2">
-                    <span className="font-deadlock text-[10px] font-black uppercase tracking-wider text-neutral-400">
-                      Pesquisas Recentes
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <svg
+                        aria-hidden
+                        viewBox="0 0 24 24"
+                        className="h-3.5 w-3.5 text-[#d95b2a]"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 16 14" />
+                      </svg>
+                      <span className="font-deadlock text-[10px] font-black uppercase tracking-wider text-neutral-300">
+                        Pesquisas Recentes
+                      </span>
+                    </div>
                     <button
                       type="button"
                       onClick={() => void clearRecent()}
-                      className="text-[10px] font-semibold text-neutral-500 hover:text-rose-400 cursor-pointer"
+                      className="text-[10px] font-semibold text-neutral-500 hover:text-rose-400 cursor-pointer transition-colors"
                     >
                       Limpar
                     </button>
@@ -950,10 +912,11 @@ export default function HomeTracker({
                     })}
                   </div>
                 </div>
-              )}
+              );
+            })()}
 
             {(catalogMatches.heroes.length > 0 || catalogMatches.items.length > 0) && !disambiguate && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 rounded-[5px] border border-white/10 bg-[#0d0d0d]/95 p-2">
+              <div className="absolute left-0 right-0 top-full mt-2 z-50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 rounded-[5px] border border-white/15 bg-[#0d0d0d] shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,255,255,0.06)] p-2">
                 {catalogMatches.heroes.map((h) => (
                   <Link
                     key={`cat-h-${h.id}`}
@@ -961,7 +924,17 @@ export default function HomeTracker({
                     onClick={() => saveRecent({ label: h.name, href: `/heroes/${h.id}` })}
                     className="flex items-center gap-2 rounded-[4px] border border-white/10 bg-black/45 p-2 hover:border-amber-500/50 transition-colors"
                   >
-                    {h.image && <img src={h.image} alt="" className="h-7 w-7 rounded-[3px] object-cover shrink-0" />}
+                    {h.image && (
+                      <img
+                        src={h.image}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        width={28}
+                        height={28}
+                        className="h-7 w-7 rounded-[3px] object-cover shrink-0"
+                      />
+                    )}
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-xs font-bold text-[#f7e9d5]">{h.name}</p>
                       <p className="text-[10px] uppercase tracking-wider text-amber-400">Herói</p>
@@ -975,7 +948,17 @@ export default function HomeTracker({
                     onClick={() => saveRecent({ label: it.name, href: `/items/${it.className}` })}
                     className="flex items-center gap-2 rounded-[4px] border border-white/10 bg-black/45 p-2 hover:border-amber-500/50 transition-colors"
                   >
-                    {it.image && <img src={it.image} alt="" className="h-7 w-7 rounded-[3px] object-cover shrink-0" />}
+                    {it.image && (
+                      <img
+                        src={it.image}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        width={28}
+                        height={28}
+                        className="h-7 w-7 rounded-[3px] object-cover shrink-0"
+                      />
+                    )}
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-xs font-bold text-[#f7e9d5]">{it.name}</p>
                       <span className={`inline-block rounded border px-1 text-[9px] font-bold ${SLOT_BADGE[it.slot]}`}>
@@ -988,7 +971,7 @@ export default function HomeTracker({
             )}
 
             {disambiguate && (
-              <div className="flex flex-wrap items-center gap-2 rounded-[4px] border border-amber-500/35 bg-black/60 px-3 py-2 text-xs">
+              <div className="absolute left-0 right-0 top-full mt-2 z-50 flex flex-wrap items-center gap-2 rounded-[5px] border border-amber-500/35 bg-[#0d0d0d] shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,255,255,0.06)] px-3 py-2 text-xs">
                 <span className="text-neutral-300">Escolha o que deseja abrir:</span>
                 {disambiguate.matchId && (
                   <Link
@@ -1080,7 +1063,7 @@ export default function HomeTracker({
                   className={`inline-flex items-center gap-1.5 rounded-[4px] border px-3 py-1.5 font-deadlock text-[10px] font-black uppercase tracking-wider transition-colors ${
                     idx === 0
                       ? "border-[#d95b2a]/50 bg-[#d95b2a]/15 text-[#ffe14d] hover:bg-[#d95b2a]/25"
-                      : "border-[#f7e9d5]/15 bg-[#121d22]/85 text-[#f7e9d5] hover:border-[#60cde3]/55 hover:text-[#60cde3]"
+                      : "border-white/12 bg-[#0d0d0d] text-[#f7e9d5] hover:border-[#d95b2a]/50 hover:text-[#ffe14d]"
                   }`}
                 >
                   {meta.icon}
@@ -1093,427 +1076,43 @@ export default function HomeTracker({
 
         {/* LINHA 2: LEADERBOARD REGIONAL (ESQUERDA - BLUE LANE) + TORNEIOS & BUILDS (DIREITA - YELLOW/ORANGE) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
-            <div className="flex items-baseline gap-2.5 min-w-0">
-              <h2 className="font-deadlock font-title-official text-sm font-black uppercase tracking-wider text-[#f7e9d5]">
-                Leaderboard Regional
-              </h2>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#60cde3]/80 truncate">
-                .{regionLabel}
-              </span>
-            </div>
-            <div className="flex items-center gap-2.5 shrink-0">
-              <select
-                value={region}
-                onChange={(e) => {
-                  setRegion(e.target.value);
-                  setMmrLoading(true);
-                  setTopLeaders([]);
-                }}
-                aria-label="Região do Leaderboard"
-                className="rounded-[4px] border border-[#60cde3]/25 bg-[#0e1316] px-2 py-1 font-deadlock text-[10px] font-black uppercase text-[#f7e9d5] focus:border-[#60cde3] focus:outline-none cursor-pointer"
-              >
-                {REGIONS.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
-              <Link
-                href="/leaderboard"
-                className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 font-deadlock text-[10px] font-black uppercase tracking-wider text-[#60cde3] hover:text-[#f7e9d5]"
-              >
-                <span>Ranking completo</span>
-                <ArrowRightIcon />
-              </Link>
-            </div>
-          </div>
-
-          <div className="dl-noise relative rounded-[4px] border border-[#f7e9d5]/12 border-t-2 border-t-[#60cde3]/70 bg-[#0e1316]/92 overflow-hidden shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)]">
-            {mmrLoading ? (
-              <div className="p-4 space-y-2">
-                {[0, 1, 2, 3, 4, 5].map((n) => (
-                  <div key={n} className="h-9 rounded-[4px] border border-white/5 bg-black/40 animate-pulse" />
-                ))}
-              </div>
-            ) : topLeaders.length === 0 ? (
-              <p className="p-6 text-center text-xs text-neutral-500">
-                Nenhum dado de leaderboard disponível para {regionLabel}.
-              </p>
-            ) : (
-              <>
-                <div className="divide-y divide-white/[0.07]">
-                  {topLeaders.map((entry, idx) => {
-                    const rk = formatRankInfo(entry);
-                    const pos = idx + 1;
-                    return (
-                      <div
-                        key={`${entry.rank}-${entry.accountName}`}
-                        className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs hover:bg-white/[0.025] transition-colors"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span
-                            className={`w-6 font-mono text-xs font-black shrink-0 ${
-                              pos <= 3 ? "text-amber-400" : "text-neutral-500"
-                            }`}
-                          >
-                            #{pos}
-                          </span>
-                          {entry.avatarUrl ? (
-                            <img
-                              src={entry.avatarUrl}
-                              alt=""
-                              className="h-7 w-7 rounded-full border border-white/15 object-cover shrink-0"
-                            />
-                          ) : (
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/12 bg-black/60 font-deadlock text-[10px] font-black text-amber-400">
-                              {entry.accountName.charAt(0).toUpperCase()}
-                            </span>
-                          )}
-                          <div className="min-w-0">
-                            {entry.accountId ? (
-                              <Link
-                                href={`/player/${entry.accountId}`}
-                                className="block truncate font-bold text-[#f7e9d5] hover:text-amber-400 transition-colors"
-                              >
-                                {entry.accountName}
-                              </Link>
-                            ) : (
-                              <span className="block truncate font-bold text-[#f7e9d5]">
-                                {entry.accountName}
-                              </span>
-                            )}
-                            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-neutral-400">
-                              <img src={rk.iconUrl} alt="" className="h-3.5 w-3.5 object-contain shrink-0" />
-                              <span>{rk.label}</span>
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-3 shrink-0">
-                          <div className="hidden sm:block text-right font-mono leading-tight">
-                            {typeof entry.points === "number" ? (
-                              <p className="text-[11px] font-black text-[#f7e9d5]">
-                                {entry.points.toLocaleString("pt-BR")} pts
-                              </p>
-                            ) : typeof entry.winRate === "number" ? (
-                              <p className={`text-[11px] font-black ${entry.winRate >= 50 ? "text-emerald-400" : "text-rose-400"}`}>
-                                {entry.winRate.toFixed(1)}%
-                              </p>
-                            ) : null}
-                            {typeof entry.matches === "number" && (
-                              <p className="text-[9px] text-neutral-500">
-                                {entry.matches.toLocaleString("pt-BR")}j
-                              </p>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            {entry.topHeroIds.slice(0, 3).map((hid) => {
-                              const h = heroMap.get(hid);
-                              if (!h?.image) return null;
-                              return (
-                                <Link key={hid} href={`/heroes/${hid}`} title={h.name}>
-                                  <img
-                                    src={h.image}
-                                    alt={h.name}
-                                    className="h-7 w-7 rounded-[3px] border border-white/12 object-cover hover:border-amber-400 transition-colors"
-                                  />
-                                </Link>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <Link
-                  href="/leaderboard"
-                  className="flex items-center justify-center gap-1.5 border-t border-white/10 bg-black/30 py-2.5 font-deadlock text-[10px] font-black uppercase tracking-widest text-amber-400 hover:bg-amber-500/10 transition-colors"
-                >
-                  <span>Abrir Leaderboard Completo</span>
-                  <ArrowRightIcon />
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
+        <HomeLeaderboardCard
+          region={region}
+          regionLabel={regionLabel}
+          regions={REGIONS}
+          loading={mmrLoading}
+          entries={topLeaders}
+          heroMap={heroMap}
+          onRegionChange={(nextRegion) => {
+            setRegion(nextRegion);
+            setMmrLoading(true);
+            setTopLeaders([]);
+          }}
+        />
 
         {/* TORNEIOS & BUILDS EMPILHADOS */}
-        <div className="lg:col-span-5 space-y-5">
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between gap-2 px-0.5">
-              <h2 className="font-deadlock font-title-official text-sm font-black uppercase tracking-wider text-[#f7e9d5]">
-                Torneios
-              </h2>
-              <Link
-                href="/tournaments"
-                className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 font-deadlock text-[10px] font-black uppercase tracking-wider text-[#ffe14d] hover:text-[#f7e9d5]"
-              >
-                <span>Ver todos</span>
-                <ArrowRightIcon />
-              </Link>
-            </div>
-
-            <div className="dl-noise relative rounded-[4px] border border-[#f7e9d5]/12 border-t-2 border-t-[#ffe14d]/70 bg-[#0e1316]/92 p-3 space-y-2 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)]">
-              {communityLoading ? (
-                <div className="space-y-2">
-                  {[0, 1, 2].map((n) => (
-                    <div key={n} className="h-12 rounded-[4px] border border-white/5 bg-black/40 animate-pulse" />
-                  ))}
-                </div>
-              ) : tournamentsList.length === 0 ? (
-                <p className="text-xs text-neutral-500 py-4 text-center">
-                  Nenhum torneio cadastrado no momento.
-                </p>
-              ) : (
-                tournamentsList.map((t) => {
-                  const st = TOURNAMENT_STATUS_STYLE[t.status];
-                  return (
-                    <Link
-                      key={t.id}
-                      href="/tournaments"
-                      className="flex items-center justify-between gap-3 rounded-[4px] border border-white/10 bg-black/40 p-2.5 hover:border-amber-500/45 transition-colors"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-[#f7e9d5]">{t.title}</p>
-                        <p className="text-[10px] text-neutral-400 mt-0.5">
-                          {t.region}
-                          {t.prizePool ? ` • ${t.prizePool}` : ""}
-                        </p>
-                      </div>
-                      <span
-                        className={`shrink-0 rounded-[3px] border px-2 py-0.5 font-deadlock text-[9px] font-black uppercase ${st.cls}`}
-                      >
-                        {st.label}
-                      </span>
-                    </Link>
-                  );
-                })
-              )}
-            </div>
-          </div>
-
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between gap-2 px-0.5">
-              <h2 className="font-deadlock font-title-official text-sm font-black uppercase tracking-wider text-[#f7e9d5]">
-                Builds
-              </h2>
-              <Link
-                href="/builds"
-                className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 font-deadlock text-[10px] font-black uppercase tracking-wider text-[#d95b2a] hover:text-[#ffe14d]"
-              >
-                <span>Editor de Builds</span>
-                <ArrowRightIcon />
-              </Link>
-            </div>
-
-            <div className="dl-noise relative rounded-[4px] border border-[#f7e9d5]/12 border-t-2 border-t-[#d95b2a]/75 bg-[#0e1316]/92 p-3 space-y-2 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)]">
-              {communityLoading ? (
-                <div className="space-y-2">
-                  {[0, 1, 2].map((n) => (
-                    <div key={n} className="h-12 rounded-[4px] border border-white/5 bg-black/40 animate-pulse" />
-                  ))}
-                </div>
-              ) : buildsList.length === 0 ? (
-                <p className="text-xs text-neutral-500 py-4 text-center">
-                  Nenhuma build publicada ainda.
-                </p>
-              ) : (
-                buildsList.map((b) => {
-                  const hero = heroMap.get(b.heroId);
-                  return (
-                    <Link
-                      key={b.id}
-                      href={`/builds/${b.id}`}
-                      className="flex items-center gap-2.5 rounded-[4px] border border-white/10 bg-black/40 p-2.5 hover:border-amber-500/45 transition-colors"
-                    >
-                      {hero?.image && (
-                        <img
-                          src={hero.image}
-                          alt=""
-                          className="h-8 w-8 rounded-[3px] border border-white/10 object-cover shrink-0"
-                        />
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-bold text-[#f7e9d5]">{b.title}</p>
-                        <p className="truncate text-[10px] text-neutral-400">
-                          {hero?.name ?? `Herói #${b.heroId}`} • por {b.author}
-                        </p>
-                      </div>
-                    </Link>
-                  );
-                })
-              )}
-            </div>
-          </div>
+        <div className="lg:col-span-5 space-y-6">
+          <HomeTournamentsCard tournaments={tournamentsList} loading={communityLoading} />
+          <HomeBuildsCard
+            builds={buildsList}
+            loading={communityLoading}
+            heroMap={heroMap}
+            itemMap={itemMap}
+          />
         </div>
       </div>
 
-      {/* LINHA 3: META (BLUE LANE), PATCH TRACKER (YELLOW LANE) & COMUNIDADE (GREEN LANE) */}
+      {/* LINHA 3: META (BLUE LANE), PATCH NOTES (ORANGE LANE) & COMUNIDADE (GREEN LANE) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-4 dl-noise dl-halftone relative rounded-[4px] border border-[#f7e9d5]/12 border-t-2 border-t-[#60cde3]/70 bg-[#0e1316]/92 p-4 flex flex-col gap-3 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)]">
-          <div className="flex items-center justify-between gap-2 border-b border-[#60cde3]/15 pb-2.5">
-            <h3 className="font-deadlock text-xs font-black uppercase tracking-wider text-[#f7e9d5] truncate">
-              Meta ({patchLabel})
-            </h3>
-            <Link
-              href="/tier-list"
-              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 font-deadlock text-[10px] font-black uppercase tracking-wider text-[#60cde3] hover:text-[#f7e9d5]"
-            >
-              <span>Tier List</span>
-              <ArrowRightIcon />
-            </Link>
-          </div>
-          <div className="space-y-2 flex-1">
-            {metaTop.slice(0, 5).map((h) => (
-              <Link
-                key={h.id}
-                href={`/heroes/${h.id}`}
-                className="flex items-center justify-between gap-2 rounded-[4px] border border-white/10 bg-black/40 p-2 hover:border-amber-500/45 transition-colors"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  {h.image && (
-                    <img src={h.image} alt="" className="h-7 w-7 rounded-[3px] object-cover shrink-0" />
-                  )}
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-bold text-[#f7e9d5]">{h.name}</p>
-                    <p className="text-[10px] text-neutral-400">
-                      {h.matches.toLocaleString("pt-BR")} jogos
-                    </p>
-                  </div>
-                </div>
-                <div className="text-right shrink-0">
-                  <p className="font-mono text-xs font-black text-emerald-400">
-                    {h.winRate.toFixed(1)}%
-                  </p>
-                  <span className="font-deadlock text-[9px] font-black uppercase text-amber-400">
-                    {h.tier}
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
+        <HomeMetaCard metaTop={metaTop} patchLabel={patchLabel} />
 
-        <div className="lg:col-span-4 dl-noise relative rounded-[4px] border border-[#f7e9d5]/12 border-t-2 border-t-[#ffe14d]/70 bg-[#0e1316]/92 p-4 flex flex-col gap-3 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)]">
-          <div className="flex items-center justify-between gap-2 border-b border-[#ffe14d]/15 pb-2.5">
-            <h3 className="font-deadlock text-xs font-black uppercase tracking-wider text-[#f7e9d5] truncate">
-              Impacto vs {prevPatchLabel}
-            </h3>
-            <Link
-              href="/patches"
-              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 font-deadlock text-[10px] font-black uppercase tracking-wider text-[#ffe14d] hover:text-[#f7e9d5]"
-            >
-              <span>Patch Tracker</span>
-              <ArrowRightIcon />
-            </Link>
-          </div>
+        <HomePatchNotesCard latestPatch={latestPatch} />
 
-          <div className="space-y-3 flex-1">
-            <div className="space-y-1.5">
-              <p className="font-deadlock text-[10px] font-black uppercase tracking-wider text-emerald-400">
-                Em Alta
-              </p>
-              {risers.map((m) => (
-                <Link
-                  key={`rise-${m.id}`}
-                  href={`/heroes/${m.id}`}
-                  className="flex items-center justify-between gap-2 rounded-[4px] border border-emerald-500/20 bg-emerald-950/15 px-2.5 py-1.5 hover:border-emerald-400/55"
-                >
-                  <span className="flex items-center gap-2 min-w-0">
-                    {m.image && <img src={m.image} alt="" className="h-5 w-5 rounded-[3px] object-cover" />}
-                    <span className="truncate text-xs font-bold text-[#f7e9d5]">{m.name}</span>
-                  </span>
-                  <span className="font-mono text-[11px] font-black text-emerald-400 shrink-0">
-                    +{m.winDelta.toFixed(2)}%
-                  </span>
-                </Link>
-              ))}
-            </div>
-
-            <div className="space-y-1.5">
-              <p className="font-deadlock text-[10px] font-black uppercase tracking-wider text-rose-400">
-                Em Queda
-              </p>
-              {fallers.map((m) => (
-                <Link
-                  key={`fall-${m.id}`}
-                  href={`/heroes/${m.id}`}
-                  className="flex items-center justify-between gap-2 rounded-[4px] border border-rose-500/20 bg-rose-950/15 px-2.5 py-1.5 hover:border-rose-400/55"
-                >
-                  <span className="flex items-center gap-2 min-w-0">
-                    {m.image && <img src={m.image} alt="" className="h-5 w-5 rounded-[3px] object-cover" />}
-                    <span className="truncate text-xs font-bold text-[#f7e9d5]">{m.name}</span>
-                  </span>
-                  <span className="font-mono text-[11px] font-black text-rose-400 shrink-0">
-                    {m.winDelta.toFixed(2)}%
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="lg:col-span-4 dl-noise relative rounded-[4px] border border-[#f7e9d5]/12 border-t-2 border-t-[#97da79]/70 bg-[#0e1316]/92 p-4 flex flex-col gap-3 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)]">
-          <div className="flex items-center justify-between gap-2 border-b border-[#97da79]/15 pb-2.5">
-            <h3 className="font-deadlock text-xs font-black uppercase tracking-wider text-[#f7e9d5]">
-              Comunidade & Procurar Duo
-            </h3>
-            <div className="flex items-center gap-2 font-deadlock text-[10px] font-black uppercase tracking-wider shrink-0">
-              <Link href="/lfg" className="text-[#97da79] hover:text-[#f7e9d5]">
-                LFG
-              </Link>
-              <span className="text-[#f7e9d5]/25">•</span>
-              <Link href="/feed" className="text-[#97da79] hover:text-[#f7e9d5]">
-                Feed
-              </Link>
-            </div>
-          </div>
-
-          {communityLoading ? (
-            <div className="space-y-2 flex-1">
-              {[0, 1, 2].map((n) => (
-                <div key={n} className="h-12 rounded-[4px] border border-white/5 bg-black/40 animate-pulse" />
-              ))}
-            </div>
-          ) : lfgList.length === 0 && feedList.length === 0 ? (
-            <p className="text-xs text-neutral-500 py-8 text-center flex-1">
-              Nenhuma publicação recente na comunidade.
-            </p>
-          ) : (
-            <div className="space-y-2 flex-1">
-              {lfgList.map((post) => (
-                <Link
-                  key={post.id}
-                  href="/lfg"
-                  className="block rounded-[4px] border border-white/10 bg-black/40 p-2.5 hover:border-amber-500/45 transition-colors"
-                >
-                  <div className="flex items-center justify-between text-[10px] font-mono text-amber-400">
-                    <span>Procurar Duo • {post.region} • {post.rankTier}</span>
-                    <span>{post.mode}</span>
-                  </div>
-                  <p className="mt-1 truncate text-xs font-bold text-[#f7e9d5]">{post.note}</p>
-                  <p className="text-[10px] text-neutral-400">por {post.author.username}</p>
-                </Link>
-              ))}
-              {feedList.map((post) => (
-                <Link
-                  key={post.id}
-                  href="/feed"
-                  className="block rounded-[4px] border border-white/10 bg-black/40 p-2.5 hover:border-amber-500/45 transition-colors"
-                >
-                  <p className="truncate text-xs text-[#f7e9d5]">{post.content}</p>
-                  <p className="text-[10px] text-neutral-400 mt-0.5">
-                    Feed • {post.author.username}
-                  </p>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
+        <HomeCommunityCard
+          lfgList={lfgList}
+          feedList={feedList}
+          loading={communityLoading}
+        />
       </div>
       {confirmModal}
     </section>

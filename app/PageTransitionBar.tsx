@@ -18,6 +18,14 @@ export default function PageTransitionBar() {
 
   // Intercepta cliques em links internos para dar feedback visual imediato
   useEffect(() => {
+    let failsafeTimer: number | null = null;
+
+    if (loading) {
+      failsafeTimer = window.setTimeout(() => {
+        setLoading(false);
+      }, 15000);
+    }
+
     const handleClick = (e: MouseEvent) => {
       const target = (e.target as HTMLElement)?.closest("a");
       if (!target) return;
@@ -41,8 +49,13 @@ export default function PageTransitionBar() {
     };
 
     document.addEventListener("click", handleClick, { capture: true });
-    return () => document.removeEventListener("click", handleClick, { capture: true });
-  }, []);
+    return () => {
+      document.removeEventListener("click", handleClick, { capture: true });
+      if (failsafeTimer !== null) {
+        window.clearTimeout(failsafeTimer);
+      }
+    };
+  }, [loading]);
 
   if (!loading) return null;
 

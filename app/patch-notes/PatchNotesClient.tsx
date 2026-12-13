@@ -328,6 +328,16 @@ export default function PatchNotesClient({
   const activeNote =
     notes.find((n) => n.id === selectedId) ?? filteredNotes[0] ?? notes[0] ?? null;
   const activeGid = activeNote?.id ?? "";
+
+  // Derivação de animação (ajuste de estado durante o render)
+  const [prevActiveId, setPrevActiveId] = useState(activeGid);
+  const [transitionCount, setTransitionCount] = useState(0);
+
+  if (activeGid && activeGid !== prevActiveId) {
+    setPrevActiveId(activeGid);
+    setTransitionCount((c) => c + 1);
+  }
+
   const activeCached = activeGid ? translationsByGid[activeGid] : undefined;
   const activeFailed = activeGid ? Boolean(failedGids[activeGid]) : false;
 
@@ -494,10 +504,24 @@ export default function PatchNotesClient({
       if (node.kind === "section") {
         flushGridGroup();
         const translatedTitle = translateSectionTitle(node.title);
+        const normalizedTitle = node.title.trim().toLowerCase();
+        const normalizedTranslated = translatedTitle.trim().toLowerCase();
+        const isSameAsCurrent =
+          currentSection !== null &&
+          (currentSection.title.trim().toLowerCase() === normalizedTitle ||
+            currentSection.translatedTitle.trim().toLowerCase() === normalizedTranslated);
+
+        if (isSameAsCurrent && currentSection) {
+          if (currentSection.id === "intro") {
+            currentSection.id = node.id;
+          }
+          return;
+        }
+
         const topicVisual = getPatchTopicVisual(node.title, translatedTitle);
         const sectionMeta =
-          SECTION_STYLE_META[node.title.trim().toLowerCase()] ??
-          SECTION_STYLE_META[translatedTitle.trim().toLowerCase()];
+          SECTION_STYLE_META[normalizedTitle] ??
+          SECTION_STYLE_META[normalizedTranslated];
         const color = topicVisual?.accent ?? sectionMeta?.color ?? "#60cde3";
 
         currentSection = {
@@ -549,25 +573,51 @@ export default function PatchNotesClient({
     const article = articleRef.current;
     if (!root || !article) return;
 
+    let rafId: number | null = null;
+    let lastOffset: string | null = null;
+    let lastWidth: string | null = null;
+    let lastReady: string | null = null;
+
     const updateOffset = () => {
       const rootRect = root.getBoundingClientRect();
       const articleRect = article.getBoundingClientRect();
-      const offset = Math.max(0, articleRect.left - rootRect.left);
-      root.style.setProperty("--wide-offset", `${offset}px`);
-      root.style.setProperty("--wide-w", `${rootRect.width}px`);
-      root.style.setProperty("--wide-ready", "1");
+      const offsetStr = `${Math.max(0, articleRect.left - rootRect.left)}px`;
+      const widthStr = `${rootRect.width}px`;
+      const readyStr = "1";
+
+      if (offsetStr !== lastOffset) {
+        root.style.setProperty("--wide-offset", offsetStr);
+        lastOffset = offsetStr;
+      }
+      if (widthStr !== lastWidth) {
+        root.style.setProperty("--wide-w", widthStr);
+        lastWidth = widthStr;
+      }
+      if (readyStr !== lastReady) {
+        root.style.setProperty("--wide-ready", readyStr);
+        lastReady = readyStr;
+      }
     };
 
-    updateOffset();
+    const scheduleUpdate = () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        updateOffset();
+      });
+    };
+
+    scheduleUpdate();
 
     const observer = new ResizeObserver(() => {
-      updateOffset();
+      scheduleUpdate();
     });
 
     observer.observe(root);
     observer.observe(article);
 
     return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
       observer.disconnect();
     };
   }, [activeNote?.id, lang, !!activeTranslation, editorialNodes.length]);
@@ -676,8 +726,8 @@ export default function PatchNotesClient({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-[290px_minmax(0,1fr)] gap-6 items-start">
-            {/* COLUNA ESQUERDA: LISTA E BUSCA DE PATCHES */}
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_290px] gap-6 items-start">
+            {/* COLUNA SIDEBAR (Direita no Desktop) */}
             <PatchNotesSidebar
               listSearch={listSearch}
               setListSearch={setListSearch}
@@ -690,13 +740,15 @@ export default function PatchNotesClient({
               lang={lang}
               translationsByGid={translationsByGid}
               titleTranslationsByGid={titleTranslationsByGid}
+              className="lg:col-start-2 lg:row-start-1"
             />
 
-            {/* COLUNA DIREITA: EDITORIAL PATCH NOTES */}
+            {/* COLUNA EDITORIAL (Esquerda no Desktop) */}
             {activeNote && (
-              <article ref={articleRef} className="min-w-0 flex flex-col gap-6 relative lg:self-stretch">
-                {/* CABEÇALHO EDITORIAL + BANNER OPCIONAL */}
-                <PatchEditorialHeader
+              <article ref={articleRef} className="min-w-0 flex flex-col gap-6 relative lg:self-stretch lg:col-start-1 lg:row-start-1">
+                <div key={activeNote.id} className={transitionCount > 0 ? "lp-patch-transition flex flex-col gap-6" : "flex flex-col gap-6"}>
+                  {/* CABEÇALHO EDITORIAL + BANNER OPCIONAL */}
+                  <PatchEditorialHeader
                   activeNote={activeNote}
                   activeDisplayTitle={activeDisplayTitle}
                   latestId={latestId}
@@ -810,7 +862,8 @@ export default function PatchNotesClient({
                     )}
                   </>
                 )}
-              </article>
+              </div>
+            </article>
             )}
           </div>
         )}

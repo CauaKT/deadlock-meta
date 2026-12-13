@@ -122,7 +122,7 @@ export type EditorialNode =
   | { kind: "heading"; text: string }
   | { kind: "divider" }
   | { kind: "image"; src: string; alt: string; href?: string }
-  | { kind: "paragraph"; block: Extract<PatchNoteBlock, { type: "paragraph" }> }
+  | { kind: "paragraph"; blocks: Extract<PatchNoteBlock, { type: "paragraph" }>[] }
   | {
       kind: "hero-card";
       hero: PatchHeroRef;

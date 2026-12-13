@@ -39,6 +39,14 @@ interface Props {
   handleAbilityClick: (hero: PatchHeroRef, ab: PatchHeroAbilityRef, el: HTMLElement) => Promise<void>;
 }
 
+function isBoldHeadingParagraph(runs: PatchNoteInline[], plainText: string): boolean {
+  const trimmed = plainText.trim();
+  if (!trimmed || trimmed.length > 90) return false;
+  const nonSpaceRuns = runs.filter((r) => r.text.trim().length > 0);
+  if (nonSpaceRuns.length === 0) return false;
+  return nonSpaceRuns.every((r) => Boolean(r.bold));
+}
+
 export function GroupedEditorialNodesItem({
   group,
   gIdx,
@@ -170,24 +178,45 @@ export function GroupedEditorialNodesItem({
                     }
 
                     if (node.kind === "paragraph") {
-                      const plain = getRunsPlainText(node.block.runs);
-                      const pt = translateText(plain);
                       return (
                         <div
-                          key={`p-${idx}`}
-                          style={{ backgroundColor: "color-mix(in srgb, #60cde3 8%, #070707)" }}
-                          className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_8px_3px_6px] border border-[#60cde3]/25 border-l-[3px] border-l-[#60cde3]/75 px-5 py-4 shadow-[6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.25)] space-y-1.5"
+                          key={`p-group-${idx}`}
+                          className="dl-noise dl-halftone relative overflow-hidden rounded-[3px_8px_3px_6px] border-2 border-white/12 bg-gradient-to-b from-[#0e1316] via-[#0a0d0e] to-[#070707] px-5 py-4.5 sm:px-6 sm:py-5 shadow-[inset_0_0_32px_rgba(0,0,0,0.6),6px_6px_0_rgba(0,0,0,0.25)] sm:shadow-[inset_0_0_32px_rgba(0,0,0,0.6),12px_12px_0_rgba(0,0,0,0.25)] space-y-4"
                         >
                           <div
                             aria-hidden
-                            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-amber-500/50 via-white/12 to-transparent"
+                            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-amber-500/60 via-white/20 to-transparent"
                           />
-                          <p className="relative text-sm leading-relaxed text-neutral-200/95">
-                            {pt
-                              ? renderStatTransitions(pt, highlight)
-                              : renderRuns(node.block.runs, highlight)}
-                          </p>
-                          {pt && renderInlineLinksRow(node.block.runs)}
+                          {node.blocks.map((pb, pIdx) => {
+                            const plain = getRunsPlainText(pb.runs).trim();
+                            const pt = translateText(plain);
+                            const textToDisplay = pt ?? plain;
+                            const isHeading = isBoldHeadingParagraph(pb.runs, plain);
+
+                            if (isHeading) {
+                              return (
+                                <div
+                                  key={pIdx}
+                                  className={pIdx > 0 ? "pt-3 border-t border-white/10" : ""}
+                                >
+                                  <h4 className="font-deadlock text-base sm:text-lg font-black uppercase tracking-wide text-[#f7e9d5]">
+                                    {renderHighlightedText(textToDisplay, highlight)}
+                                  </h4>
+                                </div>
+                              );
+                            }
+
+                            return (
+                              <div key={pIdx} className="space-y-1.5">
+                                <p className="relative text-sm sm:text-[15px] leading-relaxed text-neutral-200/95">
+                                  {pt
+                                    ? renderStatTransitions(pt, highlight)
+                                    : renderRuns(pb.runs, highlight)}
+                                </p>
+                                {pt && renderInlineLinksRow(pb.runs)}
+                              </div>
+                            );
+                          })}
                         </div>
                       );
                     }

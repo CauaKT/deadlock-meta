@@ -223,12 +223,27 @@ export function useEditorialNodes({
 
       if (b.type === "paragraph") {
         const plain = getRunsPlainText(b.runs).trim();
-        if (!seenStructure && !noteSearch.trim() && i < 2 && plain.length < 480) {
+        if (
+          !seenStructure &&
+          !noteSearch.trim() &&
+          i < 2 &&
+          plain.length < 480 &&
+          activeNote.category === "balance"
+        ) {
           generalNodes.push({ kind: "quote", blocks: [b] });
+          i += 1;
         } else {
-          currentBucket.push({ kind: "paragraph", block: b });
+          const paragraphBlocks: Extract<PatchNoteBlock, { type: "paragraph" }>[] = [];
+          while (i < blocks.length && blocks[i].type === "paragraph") {
+            paragraphBlocks.push(
+              blocks[i] as Extract<PatchNoteBlock, { type: "paragraph" }>,
+            );
+            i += 1;
+          }
+          if (paragraphBlocks.length > 0) {
+            currentBucket.push({ kind: "paragraph", blocks: paragraphBlocks });
+          }
         }
-        i += 1;
         continue;
       }
 
@@ -375,10 +390,7 @@ export function useEditorialNodes({
       (n) => n.kind !== "quote" && n.kind !== "divider",
     );
     if (hasGeneralContent && !generalNodes.some((n) => n.kind === "section")) {
-      const insertAt = generalNodes.findIndex((n) => n.kind !== "quote");
-      const secNode: EditorialNode = { kind: "section", id: "general", title: "General" };
-      if (insertAt === -1) generalNodes.push(secNode);
-      else generalNodes.splice(insertAt, 0, secNode);
+      generalNodes.unshift({ kind: "section", id: "general", title: "General" });
     }
     if (heroesNodes.length > 0 && !heroesNodes.some((n) => n.kind === "section")) {
       heroesNodes.unshift({ kind: "section", id: "heroes", title: "Heroes" });

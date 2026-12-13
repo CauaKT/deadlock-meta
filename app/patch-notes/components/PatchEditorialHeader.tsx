@@ -349,7 +349,7 @@ export function PatchEditorialHeader({
                     </div>
                   )}
 
-                  {sections.length > 0 && !highlight && (
+                  {sections.length > 1 && !highlight && (
                     <div className="flex flex-wrap gap-2">
                       {sections.map((sec) => (
                         <a

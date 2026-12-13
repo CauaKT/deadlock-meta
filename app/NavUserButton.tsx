@@ -318,14 +318,16 @@ export default function NavUserButton({
 
       {/* Menu Suspenso Redesenhado */}
       <div
-        className={`absolute w-[270px] max-w-[calc(100vw-1rem)] rounded-2xl border border-neutral-800/90 bg-[#0d0d0d]/98 p-2 shadow-[0_24px_50px_rgba(0,0,0,0.95)] backdrop-blur-md transition-all duration-200 z-50 ${
+        aria-hidden={!open}
+        inert={!open}
+        className={`absolute w-[270px] max-w-[calc(100vw-1rem)] rounded-2xl border border-neutral-800/90 bg-[#0d0d0d]/98 p-2 shadow-[0_24px_50px_rgba(0,0,0,0.95)] backdrop-blur-md transition-all duration-200 ease-out motion-reduce:transition-none z-50 ${
           placement === "sidebar"
             ? compact
               ? "left-full bottom-0 ml-2 origin-bottom-left"
               : "left-0 bottom-full mb-2 origin-bottom-left"
             : "right-0 top-full mt-2 origin-top-right"
         } ${
-          open ? "scale-100 opacity-100 pointer-events-auto" : "scale-95 opacity-0 pointer-events-none"
+          open ? "scale-100 opacity-100 pointer-events-auto" : "scale-95 opacity-0 pointer-events-none invisible"
         }`}
       >
         {/* Cabeçalho do Usuário com Mini-Avatar e Seletor de Status Discord */}
@@ -354,6 +356,7 @@ export default function NavUserButton({
                 setStatusMenuOpen((prev) => !prev);
               }}
               title="Alterar status de atividade"
+              aria-expanded={statusMenuOpen}
               className="group absolute -bottom-0.5 -right-0.5 cursor-pointer outline-none transition-transform hover:scale-125"
             >
               {status === "online" && (
@@ -371,57 +374,63 @@ export default function NavUserButton({
           </div>
 
           {/* Submenu Flutuante de Status Estilo Discord */}
-          {statusMenuOpen && (
-            <div className="absolute left-2.5 top-full z-50 mt-1 w-48 rounded-xl border border-neutral-800 bg-[#0a0a0a] p-1.5 shadow-[0_12px_28px_rgba(0,0,0,0.95)] backdrop-blur-md space-y-1 animate-fade-in">
-              <p className="px-2 py-1 text-[10px] font-black uppercase tracking-wider text-neutral-500 font-deadlock border-b border-neutral-800/80">
-                Definir Status
-              </p>
+          <div
+            aria-hidden={!statusMenuOpen}
+            inert={!statusMenuOpen}
+            className={`absolute left-2.5 top-full z-50 mt-1 w-48 origin-top-left rounded-xl border border-neutral-800 bg-[#0a0a0a] p-1.5 shadow-[0_12px_28px_rgba(0,0,0,0.95)] backdrop-blur-md space-y-1 transition-all duration-200 ease-out motion-reduce:transition-none ${
+              statusMenuOpen
+                ? "scale-100 opacity-100 pointer-events-auto"
+                : "scale-95 opacity-0 pointer-events-none invisible"
+            }`}
+          >
+            <p className="px-2 py-1 text-[10px] font-black uppercase tracking-wider text-neutral-500 font-deadlock border-b border-neutral-800/80">
+              Definir Status
+            </p>
 
-              {/* Opção 1: Disponível */}
-              <button
-                type="button"
-                onClick={() => changeStatus("online")}
-                className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-xs font-bold transition-colors cursor-pointer ${
-                  status === "online"
-                    ? "bg-neutral-800 text-white"
-                    : "text-neutral-300 hover:bg-neutral-800/60 hover:text-white"
-                }`}
-              >
-                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
-                <span>Disponível</span>
-              </button>
+            {/* Opção 1: Disponível */}
+            <button
+              type="button"
+              onClick={() => changeStatus("online")}
+              className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-xs font-bold transition-colors cursor-pointer ${
+                status === "online"
+                  ? "bg-neutral-800 text-white"
+                  : "text-neutral-300 hover:bg-neutral-800/60 hover:text-white"
+              }`}
+            >
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
+              <span>Disponível</span>
+            </button>
 
-              {/* Opção 2: Não Perturbe */}
-              <button
-                type="button"
-                onClick={() => changeStatus("dnd")}
-                className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-xs font-bold transition-colors cursor-pointer ${
-                  status === "dnd"
-                    ? "bg-neutral-800 text-white"
-                    : "text-neutral-300 hover:bg-neutral-800/60 hover:text-white"
-                }`}
-              >
-                <span className="flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-full bg-rose-500">
-                  <span className="h-0.5 w-1.5 rounded-full bg-[#0d0d0d]" />
-                </span>
-                <span>Não Perturbe</span>
-              </button>
+            {/* Opção 2: Não Perturbe */}
+            <button
+              type="button"
+              onClick={() => changeStatus("dnd")}
+              className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-xs font-bold transition-colors cursor-pointer ${
+                status === "dnd"
+                  ? "bg-neutral-800 text-white"
+                  : "text-neutral-300 hover:bg-neutral-800/60 hover:text-white"
+              }`}
+            >
+              <span className="flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-full bg-rose-500">
+                <span className="h-0.5 w-1.5 rounded-full bg-[#0d0d0d]" />
+              </span>
+              <span>Não Perturbe</span>
+            </button>
 
-              {/* Opção 3: Invisível */}
-              <button
-                type="button"
-                onClick={() => changeStatus("invisible")}
-                className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-xs font-bold transition-colors cursor-pointer ${
-                  status === "invisible"
-                    ? "bg-neutral-800 text-white"
-                    : "text-neutral-300 hover:bg-neutral-800/60 hover:text-white"
-                }`}
-              >
-                <span className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-neutral-400 bg-[#0d0d0d]" />
-                <span>Invisível</span>
-              </button>
-            </div>
-          )}
+            {/* Opção 3: Invisível */}
+            <button
+              type="button"
+              onClick={() => changeStatus("invisible")}
+              className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-xs font-bold transition-colors cursor-pointer ${
+                status === "invisible"
+                  ? "bg-neutral-800 text-white"
+                  : "text-neutral-300 hover:bg-neutral-800/60 hover:text-white"
+              }`}
+            >
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-neutral-400 bg-[#0d0d0d]" />
+              <span>Invisível</span>
+            </button>
+          </div>
 
           <div className="min-w-0 flex-1 space-y-0.5">
             <p className="font-deadlock truncate text-sm font-black uppercase tracking-wide text-[#f4efe6]">
