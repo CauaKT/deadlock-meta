@@ -3,6 +3,8 @@
 import Link from "next/link";
 import HomeCardHeader from "./HomeCardHeader";
 
+const ACCENT = "var(--dl-orange)";
+
 export interface BuildSummaryItem {
   id: string;
   heroId: number;
@@ -58,8 +60,8 @@ function extractBuildItemNames(b: BuildSummaryItem): string[] {
 
 function EmptyBuildsState() {
   return (
-    <div className="flex-1 flex flex-col items-center justify-center gap-2.5 py-5 text-center">
-      <div className="flex h-10 w-10 items-center justify-center rounded-[4px] border border-white/12 bg-[#0a0a0a]">
+    <div className="flex-1 flex flex-col items-center justify-center gap-2.5 py-4 text-center">
+      <div className="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[rgba(255,255,255,0.08)] bg-[#0a0a0a] shadow-[inset_0_2px_12px_rgba(0,0,0,0.65)]">
         <WrenchIcon className="h-5 w-5 text-[var(--dl-orange)]" />
       </div>
       <div className="space-y-0.5">
@@ -100,20 +102,23 @@ export default function HomeBuildsCard({
     : [];
 
   return (
-    <div className="dl-noise relative rounded-[4px] border border-[#f7e9d5]/12 border-t-2 border-t-[var(--dl-orange)]/70 bg-[#0d0d0d] p-4 flex flex-col gap-3 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)]">
+    <div
+      style={{ borderTopColor: ACCENT }}
+      className="lg:col-span-4 dl-noise relative rounded-[4px] border border-[#222222] border-t-2 bg-[#0d0d0d] p-4 flex flex-col gap-3 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)]"
+    >
       <HomeCardHeader
         title="Builds"
         href="/builds"
-        dividerClassName="border-[var(--dl-orange)]/15"
+        accentColor={ACCENT}
         linkClassName="hover:text-[var(--dl-orange)] focus-visible:ring-[var(--dl-orange)]"
       />
 
-      <div className="flex-1 flex flex-col gap-2">
+      <div className="flex-1 flex flex-col justify-start gap-2">
         {loading ? (
           <>
-            <div className="h-[92px] rounded-[4px] border border-white/10 bg-[#0a0a0a]" />
-            <div className="h-11 rounded-[4px] border border-white/10 bg-black/40" />
-            <div className="h-11 rounded-[4px] border border-white/10 bg-black/40" />
+            <div className="h-[92px] rounded-[4px] border border-[rgba(255,255,255,0.08)] bg-[#0a0a0a] shadow-[inset_0_2px_12px_rgba(0,0,0,0.65)]" />
+            <div className="h-11 rounded-[4px] border border-[rgba(255,255,255,0.08)] bg-[#0a0a0a] shadow-[inset_0_2px_12px_rgba(0,0,0,0.65)]" />
+            <div className="h-11 rounded-[4px] border border-[rgba(255,255,255,0.08)] bg-[#0a0a0a] shadow-[inset_0_2px_12px_rgba(0,0,0,0.65)]" />
           </>
         ) : !spotlight ? (
           <EmptyBuildsState />
@@ -121,7 +126,7 @@ export default function HomeBuildsCard({
           <>
             <Link
               href={`/builds/${spotlight.id}`}
-              className="group rounded-[4px] border border-white/12 bg-[#0a0a0a] p-3 hover:border-[var(--dl-orange)]/55 transition-colors space-y-2.5"
+              className="group rounded-[4px] border border-[rgba(255,255,255,0.08)] bg-[#0a0a0a] p-2.5 shadow-[inset_0_2px_12px_rgba(0,0,0,0.65)] hover:border-white/25 transition-colors space-y-2"
             >
               <div className="flex items-center gap-3 min-w-0">
                 {spotlightHero?.image ? (
@@ -181,7 +186,7 @@ export default function HomeBuildsCard({
                 <Link
                   key={b.id}
                   href={`/builds/${b.id}`}
-                  className="group flex items-center justify-between gap-2.5 rounded-[4px] border border-white/10 bg-black/40 p-2.5 hover:border-[var(--dl-orange)]/45 transition-colors"
+                  className="group flex items-center justify-between gap-2.5 rounded-[4px] border border-[rgba(255,255,255,0.08)] bg-[#0a0a0a] p-2 shadow-[inset_0_2px_12px_rgba(0,0,0,0.65)] hover:border-white/25 transition-colors"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     {h?.image && (

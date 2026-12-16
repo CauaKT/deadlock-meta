@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { TagLabel } from "@/components/ui/TagLabel";
+import { isFreshPatch } from "./patch-notes/patchText";
 
 interface HomePatchNotesCarouselProps {
   images: string[];
@@ -10,6 +11,8 @@ interface HomePatchNotesCarouselProps {
   patchHref: string;
   dateLabel: string;
   dateTitle?: string;
+  publishedAt?: string | null;
+  nowMs?: number | null;
 }
 
 interface SlideSlot {
@@ -77,6 +80,8 @@ export function HomePatchNotesCarousel({
   patchHref,
   dateLabel,
   dateTitle,
+  publishedAt,
+  nowMs,
 }: HomePatchNotesCarouselProps) {
   const total = images.length;
   const hasMultiple = total > 1;
@@ -938,11 +943,15 @@ export function HomePatchNotesCarousel({
     if (!hasInteracted) setHasInteracted(true);
   }, [hasInteracted]);
 
+  const showFreshBadge = nowMs !== null && isFreshPatch(publishedAt, nowMs);
+
   return (
-    <div className="relative w-full flex-1 aspect-[16/9]">
-      <div className="pointer-events-none absolute -top-1.5 -left-2 z-10">
-        <TagLabel text="MAIS RECENTE" />
-      </div>
+    <div className="relative w-full aspect-[16/7] shrink-0">
+      {showFreshBadge && (
+        <div className="pointer-events-none absolute -top-1.5 -left-2 z-10">
+          <TagLabel text="MAIS RECENTE" />
+        </div>
+      )}
 
       <div
         ref={containerRef}
@@ -1071,7 +1080,7 @@ export function HomePatchNotesCarousel({
         )}
 
         {hasMultiple && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-4 z-[4] flex justify-center">
+          <div className="pointer-events-none absolute inset-x-0 bottom-2 z-[4] flex justify-center">
             <div
               className="relative flex items-center gap-1.5"
               role="group"
@@ -1087,17 +1096,20 @@ export function HomePatchNotesCarousel({
                     onClick={() => handleSelect(idx)}
                     aria-label={`Imagem ${idx + 1} de ${total}`}
                     aria-pressed={isSelected}
-                    className={`relative block h-[5px] w-6 shrink-0 rounded-[1px] bg-[#f7e9d5]/35 transition-colors hover:bg-[#f7e9d5]/70 after:absolute after:-inset-x-[3px] after:-inset-y-2.5 after:content-[''] ${
+                    className={`group/indicator relative flex items-center justify-center px-0.5 py-0 before:content-[''] before:absolute before:-inset-y-2 before:-inset-x-0.5 ${
                       isDragging ? "pointer-events-none" : "pointer-events-auto cursor-pointer"
                     }`}
-                  />
+                  >
+                    <span
+                      className={`block h-[5px] rounded-full transition-[width,background-color] duration-300 ease-out motion-reduce:transition-none ${
+                        isSelected
+                          ? "w-7 bg-[var(--dl-orange)]"
+                          : "w-3.5 bg-[#f7e9d5]/35 group-hover/indicator:bg-[#f7e9d5]/70"
+                      }`}
+                    />
+                  </button>
                 );
               })}
-              <span
-                aria-hidden
-                style={{ "--i": activeIndicatorIdx } as React.CSSProperties}
-                className="lp-carousel-thumb pointer-events-none absolute top-0 left-0 z-10 h-[5px] w-6 rounded-[1px] bg-[var(--dl-orange)]"
-              />
             </div>
           </div>
         )}

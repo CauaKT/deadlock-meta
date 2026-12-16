@@ -68,6 +68,19 @@ export function formatRelativePt(iso: string, nowMs: number): string {
   return formatPatchBadgeDate(iso);
 }
 
+export function isFreshPatch(
+  dateISO?: string | null,
+  nowMs = Date.now(),
+  maxDays = 3,
+): boolean {
+  if (!dateISO) return false;
+  const ts = new Date(dateISO).getTime();
+  if (Number.isNaN(ts)) return false;
+  const diffMs = nowMs - ts;
+  if (diffMs < 0) return true;
+  return Math.floor(diffMs / 86_400_000) <= maxDays;
+}
+
 export function formatShortDate(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
@@ -360,6 +373,95 @@ export function summarizePatchLanes(
   }
   if (heroesGroup && (heroesGroup as GroupAcc).count > 0) result.push(heroesGroup);
   if (itemsGroup && (itemsGroup as GroupAcc).count > 0) result.push(itemsGroup);
+  return result;
+}
+
+export interface PatchDescriptionBlock {
+  kind: "heading" | "paragraph" | "bullet";
+  text: string;
+}
+
+function cleanPatchBlockText(raw: string): string {
+  return raw
+    .replace(/\[\/?[a-z0-9*]+(?:=[^\]]*|\s+[^\]]*)?\]/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\u00a0/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&#x27;/gi, "'")
+    .replace(/[ \t]+/g, " ")
+    .trim();
+}
+
+export function buildPatchDescriptionBlocks(
+  blocks: PatchNoteBlock[],
+  fallbackPlainText: string,
+  translations: Record<string, string>,
+): PatchDescriptionBlock[] {
+  const result: PatchDescriptionBlock[] = [];
+
+  for (const block of blocks) {
+    if (block.type === "image" || block.type === "divider") {
+      continue;
+    }
+
+    if (block.type === "heading") {
+      const original = block.text.trim();
+      if (!original) continue;
+      const translated = lookupPatchTranslation(translations, original);
+      const text = cleanPatchBlockText(translated && translated !== original ? translated : original);
+      if (text) result.push({ kind: "heading", text });
+      continue;
+    }
+
+    if (block.type === "section") {
+      const original = block.title.trim();
+      if (!original) continue;
+      const translated = lookupPatchTranslation(translations, original);
+      const text = cleanPatchBlockText(translated && translated !== original ? translated : original);
+      if (text) result.push({ kind: "heading", text });
+      continue;
+    }
+
+    if (block.type === "paragraph") {
+      const original = getRunsPlainText(block.runs).trim();
+      if (!original) continue;
+      const translated = lookupPatchTranslation(translations, original);
+      const text = cleanPatchBlockText(translated && translated !== original ? translated : original);
+      if (!text) continue;
+      const nonSpaceRuns = block.runs.filter((r) => r.text.trim().length > 0);
+      const isBoldSubheading =
+        original.length <= 90 &&
+        nonSpaceRuns.length > 0 &&
+        nonSpaceRuns.every((r) => Boolean(r.bold));
+      result.push({
+        kind: isBoldSubheading ? "heading" : "paragraph",
+        text,
+      });
+      continue;
+    }
+
+    if (block.type === "bullet") {
+      const original = getRunsPlainText(block.runs).trim();
+      if (!original) continue;
+      const translated = lookupPatchTranslation(translations, original);
+      const text = cleanPatchBlockText(translated && translated !== original ? translated : original);
+      if (text) result.push({ kind: "bullet", text });
+    }
+  }
+
+  if (result.length === 0 && fallbackPlainText) {
+    for (const line of fallbackPlainText.split(/\r?\n+/)) {
+      const text = cleanPatchBlockText(line);
+      if (text) {
+        result.push({ kind: "paragraph", text });
+      }
+    }
+  }
+
   return result;
 }
 

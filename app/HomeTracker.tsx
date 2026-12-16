@@ -5,26 +5,20 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useDeferredValue, type ReactNode } from "react";
 import { useConfirm } from "@/components/ui/ConfirmModal";
 import HomeBuildsCard, { type BuildSummaryItem } from "./HomeBuildsCard";
-import HomeCommunityCard, {
-  type CommunityFeedItem,
-  type CommunityLfgItem,
-} from "./HomeCommunityCard";
 import HomeLeaderboardCard, {
   type LeaderboardCardEntry,
 } from "./HomeLeaderboardCard";
 import HomeMetaCard, { type HomeMetaHero } from "./HomeMetaCard";
 import HomePatchNotesCard, { type HomeLatestPatch } from "./HomePatchNotesCard";
+import HomeSiteUpdatesCard from "./HomeSiteUpdatesCard";
 import HomeTournamentsCard, { type TournamentSummaryItem } from "./HomeTournamentsCard";
-import {
-  LEADERBOARD_CONFIG,
-  LEADERBOARD_REGIONS,
-  SLOT_META,
-} from "@/lib/data/config";
+import { SLOT_META } from "@/lib/data/config";
 
 export interface HomeTrackerHero {
   id: number;
   name: string;
   image: string | null;
+  rgb?: [number, number, number] | null;
 }
 
 export interface HomeTrackerItem {
@@ -46,10 +40,6 @@ interface RecentSearch {
 }
 
 export type LeaderboardEntry = LeaderboardCardEntry;
-
-export type { CommunityFeedItem, CommunityLfgItem };
-export type LfgSummaryItem = CommunityLfgItem;
-export type FeedSummaryItem = CommunityFeedItem;
 
 const STORAGE_KEY = "lp_recent_tracker_searches";
 const RECENT_TABS_KEY = "lp_recent_tabs";
@@ -170,8 +160,6 @@ const TAB_META: Record<string, { label: string; icon: ReactNode }> = {
   },
 };
 
-const REGIONS = LEADERBOARD_REGIONS;
-
 const SLOT_BADGE: Record<HomeTrackerItem["slot"], string> = {
   weapon: SLOT_META.weapon.badgeClass,
   vitality: SLOT_META.vitality.badgeClass,
@@ -249,15 +237,12 @@ export default function HomeTracker({
     item?: HomeTrackerItem;
   } | null>(null);
 
-  const [region, setRegion] = useState<string>(LEADERBOARD_CONFIG.defaultRegion);
   const [mmrLoading, setMmrLoading] = useState(true);
   const [topLeaders, setTopLeaders] = useState<LeaderboardEntry[]>([]);
 
   const [communityLoading, setCommunityLoading] = useState(true);
-  const [lfgList, setLfgList] = useState<LfgSummaryItem[]>([]);
   const [buildsList, setBuildsList] = useState<BuildSummaryItem[]>([]);
   const [tournamentsList, setTournamentsList] = useState<TournamentSummaryItem[]>([]);
-  const [feedList, setFeedList] = useState<FeedSummaryItem[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -426,28 +411,45 @@ export default function HomeTracker({
   useEffect(() => {
     let cancelled = false;
 
-    fetch(`/api/backend/external-data/leaderboard/${encodeURIComponent(region)}`, {
-      cache: "no-store",
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((lb: { entries?: LeaderboardEntry[] } | null) => {
+    const loadGlobalLeaderboard = async () => {
+      for (let attempt = 1; attempt <= 3; attempt += 1) {
         if (cancelled) return;
-        const entries = Array.isArray(lb?.entries) ? [...lb.entries] : [];
-        entries.sort((a, b) => {
-          const diff = (b.points ?? -1) - (a.points ?? -1);
-          return diff !== 0 ? diff : a.rank - b.rank;
-        });
-        setTopLeaders(entries.slice(0, 8));
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setMmrLoading(false);
-      });
+        try {
+          const res = await fetch("/api/backend/external-data/leaderboard/Global", {
+            cache: "no-store",
+          });
+          if (res.status >= 500 && attempt < 3) {
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+            continue;
+          }
+          const lb = (res.ok ? await res.json() : null) as {
+            entries?: LeaderboardEntry[];
+          } | null;
+          if (!cancelled) {
+            const entries = Array.isArray(lb?.entries) ? [...lb.entries] : [];
+            entries.sort((a, b) => {
+              const diff = (b.points ?? -1) - (a.points ?? -1);
+              return diff !== 0 ? diff : a.rank - b.rank;
+            });
+            setTopLeaders(entries.slice(0, 10));
+          }
+          return;
+        } catch {
+          if (attempt < 3 && !cancelled) {
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+          }
+        }
+      }
+    };
+
+    void loadGlobalLeaderboard().finally(() => {
+      if (!cancelled) setMmrLoading(false);
+    });
 
     return () => {
       cancelled = true;
     };
-  }, [region]);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -459,19 +461,11 @@ export default function HomeTracker({
       fetch("/api/backend/builds", { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : []))
         .catch(() => []),
-      fetch("/api/backend/lfg", { cache: "no-store" })
-        .then((r) => (r.ok ? r.json() : []))
-        .catch(() => []),
-      fetch("/api/backend/feed?page=1&limit=3", { cache: "no-store" })
-        .then((r) => (r.ok ? r.json() : null))
-        .catch(() => null),
     ])
-      .then(([tournaments, builds, lfg, feed]) => {
+      .then(([tournaments, builds]) => {
         if (cancelled) return;
         setTournamentsList(Array.isArray(tournaments) ? tournaments.slice(0, 3) : []);
         setBuildsList(Array.isArray(builds) ? builds.slice(0, 3) : []);
-        setLfgList(Array.isArray(lfg) ? lfg.slice(0, 2) : []);
-        setFeedList(Array.isArray(feed?.items) ? feed.items.slice(0, 2) : []);
       })
       .finally(() => {
         if (!cancelled) setCommunityLoading(false);
@@ -710,8 +704,6 @@ export default function HomeTracker({
       setResolving(false);
     }
   };
-
-  const regionLabel = REGIONS.find((r) => r.id === region)?.label ?? "Regional";
 
   return (
     <section className="space-y-8">
@@ -1074,44 +1066,36 @@ export default function HomeTracker({
           </div>
         </div>
 
-        {/* LINHA 2: LEADERBOARD REGIONAL (ESQUERDA - BLUE LANE) + TORNEIOS & BUILDS (DIREITA - YELLOW/ORANGE) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* LINHA 2: LEADERBOARD GLOBAL (ESQUERDA) + PATCH NOTES & ATUALIZAÇÕES DO SITE (DIREITA) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <HomeLeaderboardCard
-          region={region}
-          regionLabel={regionLabel}
-          regions={REGIONS}
           loading={mmrLoading}
           entries={topLeaders}
           heroMap={heroMap}
-          onRegionChange={(nextRegion) => {
-            setRegion(nextRegion);
-            setMmrLoading(true);
-            setTopLeaders([]);
-          }}
         />
 
-        {/* TORNEIOS & BUILDS EMPILHADOS */}
-        <div className="lg:col-span-5 space-y-6">
-          <HomeTournamentsCard tournaments={tournamentsList} loading={communityLoading} />
-          <HomeBuildsCard
-            builds={buildsList}
-            loading={communityLoading}
-            heroMap={heroMap}
-            itemMap={itemMap}
-          />
+        {/* PATCH NOTES & ATUALIZAÇÕES DO SITE EMPILHADOS */}
+        <div className="lg:col-span-5 relative lg:min-h-[500px]">
+          <div className="flex flex-col gap-6 lg:absolute lg:inset-0">
+            <HomePatchNotesCard latestPatch={latestPatch} />
+            <div className="shrink-0">
+              <HomeSiteUpdatesCard />
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* LINHA 3: META (BLUE LANE), PATCH NOTES (ORANGE LANE) & COMUNIDADE (GREEN LANE) */}
+      {/* LINHA 3: META, TORNEIOS & BUILDS */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <HomeMetaCard metaTop={metaTop} patchLabel={patchLabel} />
 
-        <HomePatchNotesCard latestPatch={latestPatch} />
+        <HomeTournamentsCard tournaments={tournamentsList} loading={communityLoading} />
 
-        <HomeCommunityCard
-          lfgList={lfgList}
-          feedList={feedList}
+        <HomeBuildsCard
+          builds={buildsList}
           loading={communityLoading}
+          heroMap={heroMap}
+          itemMap={itemMap}
         />
       </div>
       {confirmModal}

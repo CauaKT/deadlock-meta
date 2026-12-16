@@ -3,16 +3,19 @@ import { getServerCachedPatchNoteTranslation } from "@/lib/backend/server";
 import {
   calculateTier,
   computeHeroMatchStats,
+  extractColor,
   fetchHeroesAnalytics,
   fetchHeroesAssets,
   fetchShopItems,
   fetchSteamPatchNotes,
+  fetchWikiColors,
   getDefaultRank,
   getPlayableHeroes,
   isPlayableHero,
   minMatchesForRank,
   resolveActivePatches,
   resolvePatchWindow,
+  type WikiHeroTheme,
 } from "@/lib/deadlock";
 import type { HomeLatestPatch } from "./HomePatchNotesCard";
 import HomeTracker, {
@@ -22,7 +25,7 @@ import HomeTracker, {
 } from "./HomeTracker";
 import { SECTION_STYLE_META } from "./patch-notes/patchShared";
 import {
-  buildTranslatedPatchPlainText,
+  buildPatchDescriptionBlocks,
   cleanPatchTitle,
   extractPatchImages,
   extractPatchSummary,
@@ -49,19 +52,21 @@ export default async function Home() {
   const currentPatch = datedPatches[0];
   const { patchUntil } = resolvePatchWindow(allPatches, currentPatch?.id);
 
-  const [heroesMap, shopItems, statsNow, patchNotes] = await Promise.all([
+  const [heroesMap, shopItems, statsNow, patchNotes, wikiColors] = await Promise.all([
     fetchHeroesAssets(),
     fetchShopItems(),
     currentPatch
       ? fetchHeroesAnalytics(currentPatch.since, patchUntil, defaultRank.minBadge)
       : fetchHeroesAnalytics(undefined, undefined, defaultRank.minBadge),
     fetchSteamPatchNotes().catch(() => []),
+    fetchWikiColors().catch(() => ({} as Record<string, WikiHeroTheme>)),
   ]);
 
   const heroes: HomeTrackerHero[] = getPlayableHeroes(heroesMap).map((h) => ({
     id: h.id,
     name: h.name,
     image: h.images?.icon_image_small ?? h.images?.icon_hero_card ?? null,
+    rgb: extractColor(h, wikiColors),
   }));
 
   const metaTop: HomeMetaHero[] = statsNow
@@ -82,7 +87,7 @@ export default async function Home() {
     })
     .filter((x): x is HomeMetaHero => x !== null)
     .sort((a, b) => b.winRate - a.winRate)
-    .slice(0, 6);
+    .slice(0, 14);
 
   const heroKeys = new Set<string>();
   for (const h of Object.values(heroesMap)) {
@@ -138,29 +143,32 @@ export default async function Home() {
         ? translatedTitleRaw
         : fallbackTitle;
 
-    let summary: string | null = null;
-    if (lanes.length === 0) {
-      const fallbackSummary = extractPatchSummary(latestNote.plainText, 360, false) || null;
-      if (Object.keys(trMap).length > 0) {
-        const { text: plainForSummary, translatedAny } = buildTranslatedPatchPlainText(
-          latestNote.blocks,
-          latestNote.plainText,
-          trMap,
-        );
-        summary = translatedAny
-          ? extractPatchSummary(plainForSummary, 360, false) || null
-          : fallbackSummary;
-      } else {
-        summary = fallbackSummary;
-      }
-    }
+    const summaryBlocks =
+      lanes.length === 0
+        ? buildPatchDescriptionBlocks(
+            latestNote.blocks,
+            latestNote.plainText,
+            trMap,
+          )
+        : [];
+
+    const paragraphText = summaryBlocks
+      .filter((b) => b.kind === "paragraph")
+      .map((b) => b.text)
+      .join(" ");
+
+    const summaryText = extractPatchSummary(
+      paragraphText || latestNote.plainText,
+      900,
+      false,
+    );
 
     latestPatch = {
       id: latestNote.id,
       title,
       publishedAt: latestNote.publishedAt,
       images: extractPatchImages(latestNote.blocks, latestNote.heroImage, 4),
-      summary,
+      summaryText,
       lanes,
     };
   }
