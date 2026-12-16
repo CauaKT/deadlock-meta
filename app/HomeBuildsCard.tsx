@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
+import { ArrowRightIcon } from "@/components/ui/ArrowIcon";
 import HomeCardHeader from "./HomeCardHeader";
 
 const ACCENT = "var(--dl-orange)";
@@ -209,8 +210,9 @@ export default function HomeBuildsCard({
                       </p>
                     </div>
                   </div>
-                  <span className="font-deadlock text-[10px] font-black uppercase text-neutral-400 group-hover:text-[var(--dl-orange)] shrink-0">
-                    Abrir →
+                  <span className="inline-flex items-center gap-1 font-deadlock text-[10px] font-black uppercase text-neutral-400 group-hover:text-[var(--dl-orange)] shrink-0">
+                    <span>Abrir</span>
+                    <ArrowRightIcon className="h-3 w-3 shrink-0 transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </Link>
               );

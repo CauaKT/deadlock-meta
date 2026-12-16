@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ArrowRightIcon } from "@/components/ui/ArrowIcon";
 import { searchCommunityProfiles } from "@/lib/backend/client";
 import type { CommunityProfileItem } from "@/lib/backend/types";
 
@@ -121,7 +122,10 @@ export default function CommunitySearchModal({
                       </p>
                       <p className="truncate text-[11px] text-neutral-400">@{p.handle}</p>
                     </div>
-                    <span className="text-[11px] font-bold text-amber-400">Ver perfil →</span>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-400">
+                      <span>Ver perfil</span>
+                      <ArrowRightIcon className="h-3 w-3 shrink-0" />
+                    </span>
                   </Link>
                 </li>
               ))}

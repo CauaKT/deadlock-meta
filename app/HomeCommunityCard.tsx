@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
+import { ArrowRightIcon } from "@/components/ui/ArrowIcon";
 import HomeCardHeader from "./HomeCardHeader";
 
 export interface CommunityLfgItem {
@@ -258,8 +259,9 @@ export default function HomeCommunityCard({
                     </p>
                   </div>
                 </div>
-                <span className="font-deadlock text-[10px] font-black uppercase text-neutral-400 group-hover:text-[#97da79] shrink-0">
-                  Ver →
+                <span className="inline-flex items-center gap-1 font-deadlock text-[10px] font-black uppercase text-neutral-400 group-hover:text-[#97da79] shrink-0">
+                  <span>Ver</span>
+                  <ArrowRightIcon className="h-3 w-3 shrink-0 transition-transform group-hover:translate-x-0.5" />
                 </span>
               </Link>
             ))}
@@ -268,11 +270,13 @@ export default function HomeCommunityCard({
       </div>
 
       <div className="flex items-center justify-between pt-1 border-t border-white/5 font-deadlock text-[10px] font-black uppercase tracking-wider">
-        <Link href="/lfg" className="text-neutral-400 hover:text-[#97da79] transition-colors">
-          Procurar Duo →
+        <Link href="/lfg" className="group/link inline-flex items-center gap-1 text-neutral-400 hover:text-[#97da79] transition-colors">
+          <span>Procurar Duo</span>
+          <ArrowRightIcon className="h-3 w-3 shrink-0 transition-transform group-hover/link:translate-x-0.5" />
         </Link>
-        <Link href="/feed" className="text-neutral-400 hover:text-[#97da79] transition-colors">
-          Abrir Feed →
+        <Link href="/feed" className="group/link inline-flex items-center gap-1 text-neutral-400 hover:text-[#97da79] transition-colors">
+          <span>Abrir Feed</span>
+          <ArrowRightIcon className="h-3 w-3 shrink-0 transition-transform group-hover/link:translate-x-0.5" />
         </Link>
       </div>
     </div>

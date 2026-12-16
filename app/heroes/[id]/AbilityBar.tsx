@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useState } from "react";
+import { ArrowUpRightIcon } from "@/components/ui/ArrowIcon";
 import type { HeroAbilityFull } from "@/lib/deadlock";
 const TIER_COSTS = [1, 2, 5];
 const COOLDOWN_KEY = "AbilityCooldown";
@@ -39,7 +40,7 @@ const BOX_STYLES: Record<string, { box: string; badge: string; glyph: string }> 
   other: {
     box: "border-[#3f8574] bg-[radial-gradient(ellipse_at_center,#0d2119_25%,#1f4a3b_100%)]",
     badge: "text-[#99ffd6]",
-    glyph: "↗",
+    glyph: "arrow",
   },
   none: {
     box: "border-transparent bg-[#3a3731]",
@@ -406,7 +407,7 @@ export default function AbilityBar({
                                   <span
                                     className={`absolute -top-2.5 right-1 z-10 flex items-center gap-0.5 rounded-[3px] border border-black/40 bg-[#181124] px-1 py-0.5 text-[0.72rem] font-black shadow-md ${st.badge}`}
                                   >
-                                    {st.glyph} x{fmt(r.scale)}
+                                    {st.glyph === "arrow" ? <ArrowUpRightIcon className="inline-block h-2.5 w-2.5 shrink-0" /> : st.glyph} x{fmt(r.scale)}
                                   </span>
                                 ) : null}
                                 <div className="flex items-center justify-center gap-1.5 font-bold text-[#ffefd7]">
@@ -505,7 +506,7 @@ export default function AbilityBar({
                               <span
                                 className={`absolute -right-1 -top-2.5 z-10 rounded px-1 text-[0.75rem] font-black drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)] ${st.badge}`}
                               >
-                                {st.glyph} x{fmt(r.scale)}
+                                {st.glyph === "arrow" ? <ArrowUpRightIcon className="inline-block h-2.5 w-2.5 shrink-0" /> : st.glyph} x{fmt(r.scale)}
                               </span>
                             ) : null}
                             <div className="flex items-center justify-center gap-1.5 font-bold text-[#ffefd7]">

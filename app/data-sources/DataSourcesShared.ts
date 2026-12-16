@@ -19,11 +19,12 @@ export const DATA_SOURCES_CONFIG = {
     translation: "180 dias (DB)",
   },
 
-  // Frequências de Automação (Origem: GitHub Actions do Backend)
+  // Frequências de Automação e Renovação
+  // Origem: .github/workflows do Backend (snapshot/warm) e TTL 24h sob demanda no Front (assets)
   automation: {
     leaderboardSnapshot: "Diária (07:00 UTC)",
     patchWarmup: "A cada 6 horas",
-    assetsRefresh: "A cada 24 horas",
+    assetsRefresh: "A cada 24 horas (TTL)",
   },
 };
 

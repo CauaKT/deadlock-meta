@@ -150,7 +150,7 @@ export default function HomeMetaCard({
   return (
     <div
       style={{ borderTopColor: ACCENT }}
-      className="lg:col-span-4 h-full dl-noise dl-halftone relative rounded-[4px] border border-[#222222] border-t-2 bg-[#0d0d0d] p-4 flex flex-col justify-between gap-2.5 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)]"
+      className="lg:col-span-4 h-full dl-noise relative rounded-[4px] border border-[#222222] border-t-2 bg-[#0d0d0d] p-4 flex flex-col justify-between gap-2.5 shadow-[6px_6px_0_rgba(0,0,0,0.3)] sm:shadow-[12px_12px_0_rgba(0,0,0,0.3)]"
     >
       <HomeCardHeader
         title="TIER LIST"
@@ -233,19 +233,6 @@ export default function HomeMetaCard({
               );
             })}
           </div>
-
-          {/* Rodapé preenchendo a altura */}
-          <Link
-            href="/tier-list"
-            className="flex items-center justify-center gap-1.5 rounded-[4px] border border-[rgba(255,255,255,0.08)] bg-[#0a0a0a] py-2 px-3 shadow-[inset_0_2px_12px_rgba(0,0,0,0.65)] hover:border-white/20 transition-colors group/foot"
-          >
-            <span className="font-deadlock font-title-official text-xs font-black uppercase tracking-wider text-[#f7e9d5] group-hover/foot:text-[#60cde3] transition-colors">
-              Ver tier list completa
-            </span>
-            <span className="font-deadlock text-xs font-black text-[#60cde3] group-hover/foot:translate-x-0.5 transition-transform">
-              →
-            </span>
-          </Link>
         </div>
       )}
     </div>

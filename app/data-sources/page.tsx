@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { DATA_SOURCES_CONFIG, type ExternalStatusPayload } from "./DataSourcesShared";
 import SourcesAccordion, { BackButton } from "./SourcesAccordion";
-import { TACTICAL_PLATE_CLASS } from "@/components/ui/TacticalPlate";
 import DataFlow from "./DataFlow";
 import InternalDataCards from "./InternalDataCards";
 
@@ -52,7 +51,7 @@ export default async function DataSourcesPage() {
           <h1 className="font-deadlock font-title-official text-3xl md:text-5xl font-black tracking-tight text-[#f7e9d5]">
             FONTES DE <span className="text-[#d95b2a]">DADOS</span>
           </h1>
-          <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-neutral-500 font-bold">
+          <p className="font-mono text-[9px] uppercase tracking-wider text-neutral-500 font-bold">
             Transparência & Metodologia
           </p>
         </div>
@@ -91,7 +90,7 @@ export default async function DataSourcesPage() {
       </section>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className={`${TACTICAL_PLATE_CLASS} bg-[#0a0a0a] border-white/8 p-5 space-y-3`}>
+        <div className="bg-[#0a0a0a] border border-white/8 rounded-[4px] p-5 space-y-3">
           <div className="flex items-center gap-2.5 border-b border-white/5 pb-2.5">
             <div className="w-1 h-3.5 bg-[#d95b2a]" />
             <h3 className="font-deadlock text-xs md:text-sm font-black uppercase tracking-wider text-[#f7e9d5]">
@@ -124,7 +123,7 @@ export default async function DataSourcesPage() {
           </ul>
         </div>
 
-        <div className={`${TACTICAL_PLATE_CLASS} bg-[#0a0a0a] border-white/8 p-5 space-y-3`}>
+        <div className="bg-[#0a0a0a] border border-white/8 rounded-[4px] p-5 space-y-3">
           <div className="flex items-center gap-2.5 border-b border-white/5 pb-2.5">
             <div className="w-1 h-3.5 bg-[#d95b2a]" />
             <h3 className="font-deadlock text-xs md:text-sm font-black uppercase tracking-wider text-[#f7e9d5]">
@@ -135,15 +134,15 @@ export default async function DataSourcesPage() {
             <li className="flex gap-2.5">
               <span className="text-[#d95b2a] font-bold">•</span>
               <span>
-                <strong>Sessão Segura:</strong> Autenticação gerenciada via cookie <code>httpOnly</code> em 
-                contexto seguro (<code>lockpro_session</code>).
+                <strong>Sessão Segura:</strong> Autenticação gerenciada via cookie <code className="text-[#f7e9d5]">httpOnly</code> em 
+                contexto seguro (<code className="text-[#f7e9d5]">lockpro_session</code>).
               </span>
             </li>
             <li className="flex gap-2.5">
               <span className="text-[#d95b2a] font-bold">•</span>
               <span>
                 <strong>Minimização de Dados:</strong> Endereços de e-mail nunca são expostos em rotas públicas. 
-                Utilizamos <code>@handles</code> únicos para identificação.
+                Utilizamos <code className="text-[#f7e9d5]">@handles</code> únicos para identificação.
               </span>
             </li>
             <li className="flex gap-2.5">
@@ -173,15 +172,15 @@ function SectionTitle({ title }: { title: string }) {
 
 function StatusChip({ label, value, isStatus, isError }: { label: string; value: string; isStatus?: boolean; isError?: boolean }) {
   return (
-    <div className="bg-[#0a0a0a] border border-white/8 rounded-[3px] px-3 py-1.5 flex flex-col gap-0.5">
-      <span className="font-mono text-[8px] uppercase tracking-wider text-neutral-500 font-bold">
+    <div className="bg-[#0a0a0a] border border-white/8 rounded-[4px] px-3 py-1.5 flex flex-col gap-0.5">
+      <span className="font-mono text-[9px] uppercase tracking-wider text-neutral-500 font-bold">
         {label}
       </span>
       <div className="flex items-center gap-1.5">
         {isStatus && (
           <div className={`w-1.5 h-1.5 rounded-full ${isError ? "bg-red-500" : "bg-emerald-500"}`} />
         )}
-        <span className="font-mono text-[10px] md:text-[11px] font-bold text-white/90">
+        <span className="font-mono text-[10px] md:text-[11px] font-bold text-[#f7e9d5]">
           {value}
         </span>
       </div>

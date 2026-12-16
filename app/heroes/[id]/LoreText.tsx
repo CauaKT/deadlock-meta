@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { ArrowUpIcon } from "@/components/ui/ArrowIcon";
 
 // text-sm + leading-relaxed = 22.75px por linha; a 7ª linha aparece pela metade sob o fade
 const LINE_PX = 22.75;
@@ -43,9 +44,16 @@ export default function LoreText({ text }: { text: string }) {
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className="mt-3.5 font-deadlock text-xs font-extrabold uppercase tracking-wider text-amber-400 hover:text-amber-300 transition-colors cursor-pointer"
+          className="mt-3.5 inline-flex items-center gap-1.5 font-deadlock text-xs font-extrabold uppercase tracking-wider text-amber-400 hover:text-amber-300 transition-colors cursor-pointer"
         >
-          {open ? "- Recolher texto ↑" : "+ Ler mais da história"}
+          {open ? (
+            <>
+              <span>- Recolher texto</span>
+              <ArrowUpIcon className="h-3 w-3 shrink-0" />
+            </>
+          ) : (
+            "+ Ler mais da história"
+          )}
         </button>
       )}
     </div>

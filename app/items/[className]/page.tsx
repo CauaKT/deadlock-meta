@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeftIcon } from "@/components/ui/ArrowIcon";
 import { SLOT_META } from "@/lib/data/config";
 import { fetchShopItemByClassName, fetchShopItems } from "@/lib/deadlock";
 
@@ -51,7 +52,8 @@ export default async function ItemDetailPage({
           href="/items"
           className="inline-flex items-center gap-2 rounded-[3px] border border-neutral-800 bg-black/50 px-3.5 py-2 text-xs font-black uppercase tracking-wider text-neutral-300 transition-colors hover:border-amber-500/60 hover:text-white"
         >
-          ← Voltar para Itens
+          <ArrowLeftIcon className="h-3.5 w-3.5 shrink-0" />
+          <span>Voltar para Itens</span>
         </Link>
         <span className="text-[11px] font-bold uppercase tracking-widest text-neutral-500">
           {slot.vendor} · {slot.label}

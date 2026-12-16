@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { TagLabel } from "@/components/ui/TagLabel";
+import { HomePatchImageLightbox } from "./HomePatchImageLightbox";
 import { isFreshPatch } from "./patch-notes/patchText";
 
 interface HomePatchNotesCarouselProps {
@@ -102,6 +103,7 @@ export function HomePatchNotesCarousel({
   const [isSettling, setIsSettling] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [slots, setSlots] = useState<SlideSlot[]>(() => getIdleSlots(0, total, hasMultiple));
 
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -174,7 +176,8 @@ export function HomePatchNotesCarousel({
     prefersReducedMotion ||
     pendingTarget !== null ||
     isDragging ||
-    isSettling;
+    isSettling ||
+    lightboxIndex !== null;
 
   const clearTimers = useCallback(() => {
     if (windowClickCaptureCleanupRef.current !== null) {
@@ -1058,13 +1061,33 @@ export function HomePatchNotesCarousel({
           className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-10 bg-gradient-to-t from-black/60 to-transparent"
         />
 
-        <div className="pointer-events-none absolute top-1 right-1 z-[3] flex">
+        <div className="pointer-events-none absolute top-1 right-1 z-[3] flex flex-col items-end gap-1">
           <span
             title={dateTitle}
             className="inline-flex items-center justify-center whitespace-nowrap rounded-[3px] border border-[#f7e9d5]/20 bg-[#0a0a0a] px-1.5 py-0.5 font-deadlock text-[9px] font-black uppercase tracking-[0.1em] leading-none text-[#f7e9d5]"
           >
             {dateLabel}
           </span>
+          <button
+            type="button"
+            onClick={() => setLightboxIndex(activeIndicatorIdx)}
+            title="Ver imagem completa"
+            aria-label="Ver imagem completa"
+            className="pointer-events-auto inline-flex h-5 w-5 items-center justify-center rounded-[3px] border border-[#f7e9d5]/20 bg-[#0a0a0a]/90 text-[#f7e9d5]/85 transition-colors hover:border-[#f7e9d5]/50 hover:text-[#f7e9d5] cursor-pointer"
+          >
+            <svg
+              aria-hidden
+              viewBox="0 0 16 16"
+              className="h-3 w-3"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M10 2h4v4M14 2l-4.5 4.5M6 14H2v-4M2 14l4.5-4.5" />
+            </svg>
+          </button>
         </div>
 
         {hasMultiple && pendingTarget === null && !prefersReducedMotion && (
@@ -1114,6 +1137,14 @@ export function HomePatchNotesCarousel({
           </div>
         )}
       </div>
+
+      <HomePatchImageLightbox
+        images={images}
+        title={title}
+        index={lightboxIndex}
+        onChangeIndex={setLightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+      />
     </div>
   );
 }

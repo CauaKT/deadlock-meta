@@ -4,6 +4,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import type { HeroWeapon } from "@/lib/deadlock";
 import SlantFrame, { type Slant } from "@/components/ui/SlantFrame";
 import { TACTICAL_PLATE_CLASS } from "@/components/ui/TacticalPlate";
+import { ArrowRightIcon } from "@/components/ui/ArrowIcon";
 
 const PLATE = TACTICAL_PLATE_CLASS;
 const MAX_BOONS = 35;
@@ -484,7 +485,7 @@ export default function HeroStats({
               <span className="font-deadlock text-sm font-black text-[#f4efe6]">
                 {Math.round(weapon.falloffStart)} m
               </span>
-              <span aria-hidden className="text-[#d6c9b4]/80">→</span>
+              <ArrowRightIcon className="h-3.5 w-3.5 shrink-0 text-[#d6c9b4]/80" />
               <span className="font-deadlock text-sm font-black text-[#f4efe6]">
                 {Math.round(weapon.falloffEnd)} m
               </span>
